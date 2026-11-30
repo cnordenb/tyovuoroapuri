@@ -8,12 +8,51 @@
   margin: 0;
 }
 
+.browse {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.steps {
+  flex-wrap: nowrap;
+}
+
 .period {
+  min-width: 18rem;
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.dated {
+  text-align: right;
+}
+
+@media (max-width: 56rem) {
+  .browse {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .period {
+    min-width: 0;
+    font-size: 1.125rem;
+    text-align: center;
+  }
+
+  .steps {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }
 
 .legend {
+  gap: 0.25rem 0.5rem;
+  justify-content: flex-end;
+  font-size: 0.875rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -26,6 +65,8 @@
 }
 
 .grid {
+  min-width: 68rem;
+  table-layout: fixed;
   border-spacing: 0;
   border-collapse: separate;
 }
@@ -38,7 +79,7 @@
 .grid th:first-child {
   position: sticky;
   left: 0;
-  width: 4.5rem;
+  width: 7rem;
   background: var(--paper);
 }
 
@@ -50,22 +91,9 @@
   z-index: 1;
 }
 
-.hours td {
-  min-width: 9rem;
+.grid td {
   height: 3rem;
-}
-
-.days {
-  table-layout: fixed;
-  min-width: 56rem;
-}
-
-.days th:first-child {
-  width: 7rem;
-}
-
-.weeks {
-  height: 100%;
+  padding: 0.25rem;
 }
 
 span.day {
@@ -78,6 +106,10 @@ span.day {
   background: var(--accent);
 }
 
+.grid th[aria-current] a {
+  color: inherit;
+}
+
 .today {
   background: color-mix(in srgb, var(--accent) 8%, var(--paper));
 }
@@ -86,30 +118,24 @@ span.day {
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));
 }
 
-.block,
 .chip {
   background: color-mix(in srgb, var(--accent) 18%, var(--paper));
 }
 
-.block {
-  background-clip: padding-box;
-  border-bottom-color: transparent;
-  border-left: 0.25rem solid transparent;
-}
-
-.block.ends {
-  border-bottom-color: var(--line);
-}
-
-.block span,
 .chip,
 .number,
-.sum {
+.sum,
+.who {
   display: block;
 }
 
 .chip {
-  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.chip .time {
+  white-space: normal;
 }
 
 .number {
@@ -132,10 +158,6 @@ span.day {
   background: color-mix(in srgb, var(--ink) 8%, var(--paper));
 }
 
-.block.ongoing {
-  box-shadow: inset 0.25rem 0 var(--accent), inset -0.25rem 0 var(--accent);
-}
-
 .chip.ongoing,
 .legend .ongoing {
   outline: 2px solid var(--accent);
@@ -143,8 +165,87 @@ span.day {
 }
 
 .mark,
-.state {
+.who,
+.needs,
+.assigned,
+.tend {
   font-size: 0.875rem;
+}
+
+.recurring,
+.oneoff {
+  border-left: 0.5rem solid var(--accent);
+}
+
+.oneoff {
+  border-left-color: var(--oneoff);
+}
+
+.needs {
+  display: block;
+}
+
+.assigned {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.tend > form,
+.tend label {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.25rem 0;
+}
+
+.tend .button,
+.tend select,
+.tend > form > button {
+  display: block;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.tend .button {
+  margin-top: 0.25rem;
+  text-align: center;
+}
+
+.grid td {
+  position: relative;
+}
+
+.slot {
+  display: block;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0;
+  font-size: 1.25rem;
+  color: var(--accent);
+  background: none;
+  border: 0;
+}
+
+td:not(:has(.chip)) > .slot {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.slot::before {
+  content: "+";
+  opacity: 0;
+}
+
+.slot:hover,
+.slot:focus-visible {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.slot:hover::before,
+.slot:focus-visible::before {
+  opacity: 1;
 }
 
 .mark {

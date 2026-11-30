@@ -1,0 +1,13 @@
+<form class="finder" method="get" role="search">
+<label>{{t list.search}}
+<input type="search" name="search" value="{{finder.search}}" maxlength="{{finder.limit}}">
+</label>
+<label>{{t list.city}}
+<select name="city">
+<option value="">{{t list.all}}</option>
+{{#each finder.cities}}<option value="{{name}}"{{#if chosen}} selected{{/if}}>{{name}}</option>{{/each}}
+</select>
+</label>
+<input type="hidden" name="sort" value="{{finder.sort}}">
+<input type="hidden" name="order" value="{{finder.order}}">
+</form>

@@ -2,8 +2,10 @@
 SELECT
   customer.id,
   customer.name,
+  customer.address,
   customer.customer_since,
   next.date,
+  next.date || ' ' || next.start_time AS next_shift,
   next.start_time,
   next.end_time,
   coalesce(next.staffed, 0) AS staffed
@@ -18,7 +20,19 @@ LEFT JOIN staffing AS next ON next.id = (
 ORDER BY coalesce(next.staffed, 0), next.date IS NULL, next.date, next.start_time, customer.name
 
 [customer.get]
-SELECT id, name, address, contact, customer_since FROM customer WHERE id = :id
+SELECT
+  id,
+  name,
+  address,
+  contact,
+  customer_since,
+  coalesce((SELECT notes FROM customer_note WHERE customer_id = customer.id), '') AS notes
+FROM customer
+WHERE id = :id
+
+[customer.note]
+INSERT INTO customer_note (customer_id, notes) VALUES (:id, :notes)
+ON CONFLICT (customer_id) DO UPDATE SET notes = excluded.notes
 
 [customer.add]
 INSERT INTO customer (name, address, contact, customer_since)

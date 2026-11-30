@@ -1,20 +1,18 @@
-import { rangeOf, weekFrom, weekOf, weekdayOf, weeklyDates } from './dates.ts'
+import { pathOf, rangeOf, weekFrom, weekOf, weekdayOf, weeklyDates } from './dates.ts'
 import type { Period, Range } from './dates.ts'
 
 export type Slot = {
+  id: number
   date: string
   start_time: string
   end_time: string
-  customer_id: number
-  name: string
+  address: string
   unassigned: number
 }
 
-export type Setting = Range & { date: string; hour: string; fits: number }
+export type Setting = Range & { date: string; hour: string; fits: number; city: RegExp; hours: number[] }
 
 type Grid = { columns: object[]; rows: object[] }
-
-type Within<Column> = (slot: Slot, column: Column, hour: number) => boolean
 
 const hourDigits = 2
 const monday = 1
@@ -24,47 +22,53 @@ function firstHour(slot: Slot): number {
   return hour
 }
 
-function endHour(slot: Slot): number {
+function lastHour(slot: Slot): number {
   const [hour, minute] = slot.end_time.split(':').map(Number)
-  return minute > 0 ? hour + 1 : hour
+  return minute > 0 ? hour : hour - 1
 }
 
-function hoursOf(slots: Slot[]): number[] {
-  if (slots.length === 0) return []
-  const first = Math.min(...slots.map(firstHour))
-  const end = Math.max(...slots.map(endHour))
-  return Array.from({ length: end - first }, (_, index) => first + index)
+function hoursOf(slots: Slot[], always: number[]): number[] {
+  const closing = always.length > 0 ? firstHour : lastHour
+  const hours = [...slots.flatMap((slot) => [firstHour(slot), closing(slot)]), ...always]
+  if (hours.length === 0) return []
+  const first = Math.min(...hours)
+  return Array.from({ length: Math.max(...hours) - first + 1 }, (_, index) => first + index)
 }
 
-function hourRows<Column>(slots: Slot[], columns: Column[], setting: Setting, within: Within<Column>): object[] {
-  return hoursOf(slots).map((hour) => {
+function hourRows<Placed extends Slot, Column>(
+  slots: Placed[],
+  columns: Column[],
+  setting: Setting,
+  key: keyof Placed & keyof Column,
+): object[] {
+  return hoursOf(slots, setting.hours).map((hour) => {
     const label = String(hour).padStart(hourDigits, '0')
-    const placed = (column: Column): object[] => {
-      const here = slots.filter((slot) => within(slot, column, hour))
-      return here.map((slot) => ({ ...slot, begins: firstHour(slot) === hour, ends: endHour(slot) === hour + 1 }))
-    }
-    const cells = columns.map((column) => ({ ...column, shifts: placed(column) }))
+    const begun = slots.filter((slot) => firstHour(slot) === hour)
+    const cells = columns.map((column) => {
+      return { ...column, shifts: begun.filter((slot) => String(slot[key]) === String(column[key])) }
+    })
     return { hour: label, now: label === setting.hour, cells }
   })
 }
 
-function byCustomer(slots: Slot[], setting: Setting): Grid {
-  const customers = new Map(slots.map(({ customer_id, name }) => [customer_id, { customer_id, name }]))
-  const columns = [...customers.values()]
-  const rows = hourRows(slots, columns, setting, (slot, column, hour) => {
-    return slot.customer_id === column.customer_id && firstHour(slot) <= hour && hour < endHour(slot)
-  })
-  return { columns, rows }
+function located(slot: Slot, pattern: RegExp): Slot & { city: string } {
+  const { city = '', rest = slot.address } = pattern.exec(slot.address)?.groups ?? {}
+  return { ...slot, city, address: rest }
+}
+
+function byCity(slots: Slot[], setting: Setting): Grid {
+  const placed = slots.map((slot) => located(slot, setting.city))
+  const cities = [...new Set(placed.map((slot) => slot.city))]
+  cities.sort((one, other) => Number(!one) - Number(!other) || one.localeCompare(other))
+  const columns = cities.map((city) => ({ city }))
+  return { columns, rows: hourRows(placed, columns, { ...setting, hours: [] }, 'city') }
 }
 
 function byDay(slots: Slot[], setting: Setting): Grid {
   const columns = weekFrom(setting.from).map((date) => {
-    return { date, weekday: weekdayOf(date), today: date === setting.date }
+    return { date, path: pathOf(date), weekday: weekdayOf(date), today: date === setting.date }
   })
-  const rows = hourRows(slots, columns, setting, (slot, column, hour) => {
-    return slot.date === column.date && firstHour(slot) === hour
-  })
-  return { columns, rows }
+  return { columns, rows: hourRows(slots, columns, setting, 'date') }
 }
 
 function dayCell(slots: Slot[], setting: Setting, date: string): object {
@@ -73,6 +77,7 @@ function dayCell(slots: Slot[], setting: Setting, date: string): object {
   const crowded = shifts.length > setting.fits
   return {
     number,
+    path: pathOf(date),
     outside: date < setting.from || date > setting.to,
     today: date === setting.date,
     count: crowded ? shifts.length : 0,
@@ -85,13 +90,14 @@ function byWeek(slots: Slot[], setting: Setting): Grid {
   const mondays = weeklyDates(monday, rangeOf('week', setting.from).from, setting.to)
   const columns = weekFrom(mondays[0]).map((date) => ({ weekday: weekdayOf(date) }))
   const rows = mondays.map((first) => {
-    return { week: weekOf(first), cells: weekFrom(first).map((date) => dayCell(slots, setting, date)) }
+    const cells = weekFrom(first).map((date) => dayCell(slots, setting, date))
+    return { week: weekOf(first), path: pathOf(first), cells }
   })
   return { columns, rows }
 }
 
 const grids: Record<Period, (slots: Slot[], setting: Setting) => Grid> = {
-  today: byCustomer,
+  day: byCity,
   week: byDay,
   month: byWeek,
 }

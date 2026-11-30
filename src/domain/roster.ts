@@ -13,7 +13,7 @@ export type NewRecurrence = Slot & {
   until_date: string | null
 }
 
-export type Person = { name: string; phone: string; email: string; username: string }
+export type Person = { name: string; phone: string; email: string; city: string; username: string }
 
 export type Pair = { shift_id: number; cleaner_id: number }
 
@@ -66,18 +66,20 @@ export function addAccount(config: Config, store: Store, username: string, passw
 }
 
 export function addCleaner(config: Config, store: Store, person: Person, password: string): number {
-  const { username, ...cleaner } = person
+  const { username, city, ...cleaner } = person
   return transaction(store, () => {
     const id = run(store, 'cleaner.add', cleaner)
+    run(store, 'cleaner.home', { id, city })
     addAccount(config, store, username, password, id)
     return id
   })
 }
 
 export function changeCleaner(config: Config, store: Store, id: number, person: Person, password: string | null): void {
-  const { username, ...cleaner } = person
+  const { username, city, ...cleaner } = person
   transaction(store, () => {
     run(store, 'cleaner.change', { ...cleaner, id })
+    run(store, 'cleaner.home', { id, city })
     run(store, 'account.rename', { username, cleaner_id: id })
     if (password === null) return
     run(store, 'account.setPassword', { password_hash: hashPassword(config, password), cleaner_id: id })

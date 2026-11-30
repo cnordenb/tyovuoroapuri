@@ -1,38 +1,14 @@
 <div class="head">
 <h1>{{t title.schedule}}</h1>
 <nav class="tabs" aria-label="{{t schedule.period}}">
-{{#if period.today}}
-<span aria-current="page">{{t schedule.today}}</span>
+{{#each tabs}}
+{{#if current}}
+<span aria-current="page">{{t schedule name}}</span>
 {{else}}
-<a href="{{base}}/">{{t schedule.today}}</a>
+<a href="{{base}}{{route}}">{{t schedule name}}</a>
 {{/if}}
-{{#if period.week}}
-<span aria-current="page">{{t schedule.week}}</span>
-{{else}}
-<a href="{{base}}/week">{{t schedule.week}}</a>
-{{/if}}
-{{#if period.month}}
-<span aria-current="page">{{t schedule.month}}</span>
-{{else}}
-<a href="{{base}}/month">{{t schedule.month}}</a>
-{{/if}}
+{{/each}}
 </nav>
 </div>
-<div class="head">
-{{#if period.today}}
-<p class="period clock">
-{{day today.date}} <span>{{clock.hour}}</span>:<span>{{clock.minute}}</span>:<span>{{clock.second}}</span>
-</p>
-{{/if}}
-{{#if period.week}}<p class="period">{{t schedule.weekNumber}} {{week}}</p>{{/if}}
-{{#if period.month}}<p class="period">{{t month month}}</p>{{/if}}
-<ul class="legend">
-{{#if account.supervisor}}<li class="open">{{t status.unassigned}}</li>{{/if}}
-<li class="ongoing">{{t state.ongoing}}</li>
-<li class="ended">{{t state.ended}}</li>
-</ul>
-</div>
-{{#if period.today}}{{view daygrid}}{{/if}}
-{{#if period.week}}{{view weekgrid}}{{/if}}
-{{#if period.month}}{{view monthgrid}}{{/if}}
-{{#if period.today}}<script type="module" src="{{base}}/clock.js?v={{version}}"></script>{{/if}}
+{{view browse}}
+{{#if period.month}}{{view monthgrid}}{{else}}{{view hourgrid}}{{/if}}

@@ -10,8 +10,11 @@
   "locales": "locales",
   "assets": {
     "/style.css": "public/style.css",
+    "/bar.css": "public/bar.css",
     "/grid.css": "public/grid.css",
     "/clock.js": "public/clock.js",
+    "/finder.js": "public/finder.js",
+    "/slots.js": "public/slots.js",
     "/flags/fi.svg": "public/flags/fi.svg",
     "/flags/sv.svg": "public/flags/sv.svg",
     "/flags/en.svg": "public/flags/en.svg",
@@ -39,6 +42,9 @@
   "dayFormat": "{weekday} {day}.{month}.{year}",
   "horizonWeeks": 8,
   "scheduleDayFits": 3,
+  "weekFirstHour": 6,
+  "weekLastHour": 18,
+  "cityPattern": "^(?<rest>.*\\d{5})\\s+(?<city>.+)$",
   "places": {
     "schedule": "schedule",
     "myshifts": "myshifts",
@@ -46,12 +52,30 @@
     "customer": "customers",
     "customerform": "customers",
     "shiftform": "customers",
-    "recurrenceform": "customers",
     "cleaners": "cleaners",
     "cleaner": "cleaners",
     "cleanerform": "cleaners",
     "absenceform": "cleaners"
   },
+  "sheets": {
+    "schedule": "/grid.css",
+    "customer": "/grid.css",
+    "cleaner": "/grid.css"
+  },
+  "scripts": {
+    "overview": "/finder.js",
+    "customer": "/slots.js",
+    "cleaners": "/finder.js"
+  },
+  "searches": {
+    "overview": ["name", "address"],
+    "cleaners": ["name", "city", "phone", "email", "username"]
+  },
+  "sorts": {
+    "overview": ["name", "address", "next_shift", "customer_since", "staffed"],
+    "cleaners": ["name", "city", "phone", "email", "username"]
+  },
+  "sortOrders": ["ascending", "descending"],
   "sessionCookie": "tyovuoroapuri_session",
   "sessionSeconds": 43200,
   "languageCookie": "tyovuoroapuri_language",
@@ -66,6 +90,7 @@
   "signInWindowSeconds": 900,
   "maxBodyBytes": 20000,
   "maxFieldLength": 200,
+  "maxNotesLength": 2000,
   "maxCleanersNeeded": 20,
   "pageType": "text/html; charset=utf-8",
   "assetTypes": {
@@ -78,7 +103,7 @@
     "Cache-Control": "public, max-age=86400"
   },
   "headers": {
-    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin",
     "Cache-Control": "no-store"

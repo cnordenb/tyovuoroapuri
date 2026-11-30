@@ -9,7 +9,6 @@
     "customer": "Asiakas",
     "customerform": "Asiakkaan tiedot",
     "shiftform": "Työvuoro",
-    "recurrenceform": "Toistuva työvuoro",
     "cleaners": "Siivoojat",
     "cleaner": "Siivooja",
     "cleanerform": "Siivoojan tiedot",
@@ -46,13 +45,21 @@
   },
   "schedule": {
     "period": "Ajanjakso",
-    "today": "Tänään",
-    "week": "Tämä viikko",
-    "month": "Tämä kuukausi",
+    "day": "Päivä",
+    "week": "Viikko",
+    "month": "Kuukausi",
+    "current": {
+      "day": "Tänään",
+      "week": "Tämä viikko",
+      "month": "Tämä kuukausi"
+    },
+    "browse": "Selaa",
+    "earlier": "← Edellinen",
+    "later": "Seuraava →",
     "none": "Ei työvuoroja tällä ajanjaksolla.",
-    "weekNumber": "Viikko",
     "shifts": "työvuoroa",
-    "unassigned": "avointa"
+    "unassigned": "avointa",
+    "elsewhere": "Muu"
   },
   "state": {
     "ended": "Päättynyt",
@@ -74,12 +81,10 @@
     "contact": "Yhteystieto",
     "since": "Asiakas alkaen",
     "add": "Lisää asiakas",
-    "change": "Muokkaa asiakasta",
-    "remove": "Poista asiakas"
+    "change": "Muokkaa asiakasta"
   },
   "shift": {
-    "upcoming": "Tulevat työvuorot",
-    "add": "Lisää yksittäinen työvuoro",
+    "add": "Lisää työvuoro",
     "date": "Päivä",
     "time": "Kellonaika",
     "start": "Alkaa",
@@ -88,23 +93,25 @@
     "assigned": "Määrätyt siivoojat",
     "actions": "Toiminnot",
     "change": "Muokkaa",
-    "remove": "Poista"
+    "week": "Viikon työvuorot",
+    "recurring": "Toistuva",
+    "oneoff": "Yksittäinen",
+    "hint": "Lisää työvuoro napsauttamalla aikataulun ruutua."
   },
   "assign": {
     "heading": "Määrää siivooja",
-    "cleaner": "Siivooja",
+    "cleaner": "Vapaa siivooja",
     "replaces": "Korvaa",
     "nobody": "Ei ketään",
-    "submit": "Määrää"
+    "submit": "Määrää",
+    "none": "Ei vapaita siivoojia."
   },
   "recurrence": {
     "heading": "Toistuvat työvuorot",
-    "add": "Lisää toistuva työvuoro",
     "weekday": "Viikonpäivä",
-    "from": "Alkaen",
     "until": "Päättyen (valinnainen)",
     "open": "Toistaiseksi",
-    "remove": "Poista"
+    "weekly": "Toistuu viikoittain"
   },
   "weekday": {
     "1": "maanantai",
@@ -138,17 +145,17 @@
     "passwordKeep": "Jätä salasana tyhjäksi, jos sitä ei vaihdeta.",
     "add": "Lisää siivooja",
     "change": "Muokkaa siivoojaa",
-    "remove": "Poista siivooja"
+    "city": "Paikkakunta"
   },
   "absence": {
     "heading": "Poissaolot",
     "add": "Lisää poissaolo",
     "from": "Alkaa",
-    "to": "Päättyy",
-    "remove": "Poista"
+    "to": "Päättyy"
   },
   "form": {
-    "save": "Tallenna"
+    "save": "Tallenna",
+    "cancel": "Peruuta"
   },
   "notice": {
     "missing": "Sivua ei löytynyt.",
@@ -158,5 +165,45 @@
   "refused": {
     "overlap": "Siivoojalla on jo päällekkäinen työvuoro.",
     "absent": "Siivooja on poissa työvuoron päivänä."
+  },
+  "list": {
+    "search": "Haku",
+    "none": "Ei hakutuloksia.",
+    "city": "Sijainti",
+    "all": "Kaikki"
+  },
+  "sort": {
+    "staffed": "Tila",
+    "name": "Nimi",
+    "address": "Osoite",
+    "next_shift": "Seuraava työvuoro",
+    "customer_since": "Asiakas alkaen",
+    "username": "Käyttäjätunnus",
+    "email": "Sähköposti",
+    "phone": "Puhelin",
+    "city": "Paikkakunta"
+  },
+  "notes": {
+    "heading": "Muistiinpano",
+    "add": "Lisää muistiinpano",
+    "edit": "Muokkaa muistiinpanoa"
+  },
+  "remove": {
+    "customer": "Poista asiakas",
+    "cleaner": "Poista siivooja",
+    "shift": "Poista",
+    "recurrence": "Poista",
+    "absence": "Poista"
+  },
+  "sure": {
+    "customer": "Haluatko varmasti poistaa tämän asiakkaan?",
+    "cleaner": "Haluatko varmasti poistaa tämän siivoojan?",
+    "shift": "Haluatko varmasti poistaa tämän työvuoron?",
+    "recurrence": "Haluatko varmasti poistaa tämän toistuvan työvuoron?",
+    "absence": "Haluatko varmasti poistaa tämän poissaolon?"
+  },
+  "confirm": {
+    "yes": "Kyllä",
+    "no": "Ei"
   }
 }

@@ -48,6 +48,7 @@ export type Context = {
   today: Moment
   clock: Clock
   form: URLSearchParams
+  query: URLSearchParams
   params: Record<string, number>
 }
 
@@ -115,6 +116,7 @@ function contextOf(app: App, request: Request, route: string): Context {
   const { config, store } = app
   const { cookies } = request
   const token = cookies[config.sessionCookie] ?? ''
+  const [, ...asked] = request.url.split('?')
   const now = app.now()
   const account = get<Account>(store, 'session.account', { token_hash: digest(token), now: seconds(app) })
   return {
@@ -126,6 +128,7 @@ function contextOf(app: App, request: Request, route: string): Context {
     today: momentOf(now, config.timeZone, config.defaultLanguage),
     clock: clockOf(now, config.timeZone, config.defaultLanguage),
     form: request.form,
+    query: new URLSearchParams(asked.join('?')),
     params: {},
   }
 }
@@ -152,7 +155,7 @@ function decide(context: Context, method: string): Outcome {
 }
 
 function frame(context: Context): Model {
-  const { app, account, language, theme, route } = context
+  const { app, account, language, theme, route, today, clock } = context
   const languages = Object.entries(app.config.languages)
   const themes = Object.entries(app.config.themes)
   return {
@@ -160,6 +163,7 @@ function frame(context: Context): Model {
     back: route,
     version: app.version,
     account,
+    clock: { ...clock, date: today.date, zone: app.config.timeZone, format: app.config.dateFormat },
     language,
     languages: languages.map(([code, name]) => ({ code, name, current: code === language })),
     theme,
@@ -184,8 +188,10 @@ function present(context: Context, outcome: Outcome): Reply {
     date: (value: string) => showDate(value, config.dateFormat),
     day: (value: string) => showDate(value, config.dayFormat, said(['weekday', weekdayOf(value)].join('.'))),
   }
-  const where = { here: { [outcome.page]: true }, place: { [config.places[outcome.page]]: true } }
-  const body = renderPage(app.views, outcome.page, { ...frame(context), ...where, ...outcome.model }, speech)
+  const { page } = outcome
+  const extras = { sheet: config.sheets[page], script: config.scripts[page] }
+  const where = { here: { [page]: true }, place: { [config.places[page]]: true }, ...extras }
+  const body = renderPage(app.views, page, { ...frame(context), ...where, ...outcome.model }, speech)
   return reply(config, outcome.status ?? status.ok, [['Content-Type', config.pageType]], body)
 }
 

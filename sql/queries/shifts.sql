@@ -54,6 +54,9 @@ SELECT
   staffing.date,
   staffing.start_time,
   staffing.end_time,
+  staffing.cleaners_needed,
+  iif(staffing.recurrence_id IS NULL, 'oneoff', 'recurring') AS kind,
+  (staffing.date, staffing.end_time) > (:date, :time) AS upcoming,
   (:cleaner_id IS NULL AND NOT staffing.staffed) AS unassigned,
   customer.id AS customer_id,
   customer.name,
@@ -76,6 +79,7 @@ SELECT
 FROM staffing
 JOIN customer ON customer.id = staffing.customer_id
 WHERE staffing.date BETWEEN :from AND :to
+AND (:customer_id IS NULL OR staffing.customer_id = :customer_id)
 AND (
   :cleaner_id IS NULL
   OR EXISTS (

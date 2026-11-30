@@ -10,9 +10,12 @@
 <label>{{t customer.contact}}
 <input name="contact" value="{{values.contact}}" required>
 </label>
+{{#if adding}}
+{{else}}
 <label>{{t customer.since}}
 <input type="date" name="customer_since" value="{{values.customer_since}}" required>
 </label>
+{{/if}}
 <button>{{t form.save}}</button>
 </form>
 {{#if error}}<p role="alert">{{t error error}}</p>{{/if}}

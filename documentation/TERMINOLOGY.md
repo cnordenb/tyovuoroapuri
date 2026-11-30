@@ -25,20 +25,32 @@ coming - of a shift: not yet begun
 assigned - the status of a shift that has at least as many cleaners as it needs; otherwise it is unassigned
 customers page - the supervisor's page that lists the customers
 overview - the list on the customers page, one customer a row, each with its next upcoming shift
-period - today, this week from Monday to Sunday, or this month of the calendar
+cleaners page - the supervisor's page that lists the cleaners
+search - to keep in the list of the customers page or the cleaners page only the rows that hold the words typed
+sort - to put the rows of such a list in the order of one of its columns, chosen by the heading of that column
+period - a day, a week from Monday to Sunday, or a month of the calendar
+city - the town of a customer's address, or the town a cleaner is from, e.g. "Kerava"
+location - a choice of city on the customers page or the cleaners page that keeps only the rows of that city
 schedule - the landing page: the shifts of a period laid out by time, each of them ended, ongoing or coming
-grid - the table of the schedule: hours by customers for today, hours by days for the week, weeks by days for the month
-tab - an item on the schedule that chooses its period
-clock - the weekday, date and time of the moment on the schedule of today, e.g. "Maanantai 30.11.2026 17:51:32"
+grid - the table of the schedule: hours by cities for a day, hours by days for a week, weeks by days for a month
+slot - a cell of the grid of a week: one hour of one day, e.g. Tuesday 09:00
+tab - an item on the schedule that chooses its period: day, week or month
+browse - to move the schedule to the period before or after the one shown, or back to the present one
 week number - the number of a week in its year, counted as ISO 8601 counts it, e.g. "Viikko 49"
 top bar - the strip at the top of every page, with the name of the program and what leads to other pages
+clock - the date and time of the moment, in the top bar of every page, e.g. "30.11.2026 17:51:32"
 navigation - the items of the top bar that lead to the schedule and to the lists of customers, cleaners or own shifts
 place - the item of the navigation that a page belongs to, `places` in config/app.json
 one-off shift - a shift added by itself, for one date
 recurrence - a weekly recurring shift: a weekday and a time for which a shift is made for a customer every week
 absence - a range of dates during which a cleaner cannot have an assignment
 blocked - of a cleaner for a shift: not assignable, because of an overlapping shift of theirs or an absence
+free - of a cleaner for a shift: neither blocked nor already holding an assignment to it
 horizon - how many weeks ahead a recurrence makes its shifts, `horizonWeeks` in config/app.json
+note - a text that the supervisor keeps about one customer or one cleaner, e.g. "cannot work Mondays"
+kind - of a shift: whether it is a one-off shift or was made by a recurrence, each shown by a colour of its own
+customer page - the supervisor's page of one customer: their note, the shifts of a week in a grid, their recurrences
+cleaner page - the supervisor's page of one cleaner: their note, their absences, the shifts of a week in a grid
 locale - a file in locales/ with every text of the pages in one language
 view - a file in views/ with the HTML of a page or of a part of one, naming the values and texts to put in it
 route - an address of the program, with who may open it and the handler that answers it

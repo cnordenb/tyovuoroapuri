@@ -10,6 +10,8 @@
    - [How a request is answered](#how-a-request-is-answered)
    - [Pages](#pages)
    - [The schedule](#the-schedule)
+   - [Search and sort in the lists](#search-and-sort-in-the-lists)
+   - [The pages of a customer and of a cleaner](#the-pages-of-a-customer-and-of-a-cleaner)
    - [The top bar and scrolling](#the-top-bar-and-scrolling)
    - [Themes, icons and the font](#themes-icons-and-the-font)
    - [SQL](#sql)
@@ -99,13 +101,17 @@ The service listens on `127.0.0.1` only, so nothing reaches it except through ng
 - **A setting.** `config/app.json` holds the port, the address (`basePath`, and `aliasPaths` that redirect to it), the
   time zone, how dates are written (`dateFormat`, and `dayFormat` for a date with its weekday), how many weeks
   ahead recurrences make shifts (`horizonWeeks`), how many shifts a day of the month's schedule
-  shows before it counts them instead (`scheduleDayFits`), which item of the navigation each page belongs to
-  (`places`), how long a session lasts, the limits of the forms, the headers sent with every page, and the
-  assets: the files of `public/` and the address of each. The program refuses to start if a setting is missing,
-  and names it.
+  shows before it counts them instead (`scheduleDayFits`), the first and the last hour that a week
+  always shows (`weekFirstHour`, `weekLastHour`), how the city is read from an address (`cityPattern`), which
+  item of the navigation each page belongs to (`places`), which pages load a style sheet
+  or a script of their own (`sheets`, `scripts`), what the lists are searched in and which columns they have
+  (`searches`, `sorts`), how long a session lasts, the limits of the forms (`maxNotesLength` for notes), the
+  headers sent with every page, and the assets: the files of `public/` and the address of each. The program
+  refuses to start if a setting is missing, and names it.
 - **Start the demo data afresh.** Stop the service, move `data/tyovuoroapuri.db` out of the way, and start the
   service: an empty database is filled from `seed/demo.json` again. The dates in that file are counted in days from
-  the day the database is filled (`in_days`, `from_in_days`), so the demo never starts out of date.
+  the day the database is filled (`in_days`, `from_in_days`), so the demo never starts out of date. Every
+  cleaner in the file has a `city`.
 - **Keep the demo data fabricated.** No name, address, telephone number or e-mail address of a real person goes
   into `seed/demo.json` or `tests/support/`. A name is a common first name and a common surname put together at
   random. An e-mail address ends in `example.com`, which belongs to nobody. A telephone number begins with `00`,
@@ -117,8 +123,10 @@ Restart the service after any of these: files are read once, when the program st
 ## How the code works
 
 Työvuoroapuri is one small web server. It keeps its data in one SQLite file, builds every page on the server and
-sends plain HTML. One small script runs in the browser, `public/clock.js`, and only makes the clock of the schedule
-run; everything works without it. The supervisor's pages change the data; a cleaner's page only reads it.
+sends plain HTML. Three small scripts run in the browser: `public/clock.js` makes the clock of the top bar run,
+`public/finder.js` searches a list while the user types, and `public/slots.js` fills the form of a new shift
+from the slot that was clicked. Everything works without them. The supervisor's pages change the data; a
+cleaner's page only reads it.
 
 ### Files and folders
 
@@ -129,13 +137,13 @@ run; everything works without it. The supervisor's pages change the data; a clea
 | `src/app.ts` | Opens everything (`openApp`) and answers one request (`respond`). |
 | `src/routes.ts` | The list of addresses: which function answers which address, and who may open it. |
 | `src/handlers/` | One function per address: `session.ts` (sign in, sign out, language, theme), `schedule.ts` (the schedule), `customers.ts`, `shifts.ts`, `cleaners.ts`, and `outcomes.ts` with what they share. |
-| `src/domain/` | What the program knows about its subject: `roster.ts` (assigning, recurrences, cleaners' accounts), `dates.ts`, `grid.ts` (lays shifts out as the schedule's grid), `parse.ts` (checks what a form sent), `password.ts`, `seed.ts` (fills an empty database). |
+| `src/domain/` | What the program knows about its subject: `roster.ts` (assigning, recurrences, cleaners' accounts), `dates.ts`, `grid.ts` (lays shifts out as the schedule's grid), `listing.ts` (searches and sorts a list), `parse.ts` (checks what a form sent), `password.ts`, `seed.ts` (fills an empty database). |
 | `src/store.ts`, `src/template.ts`, `src/web.ts`, `src/config.ts` | The database, the pages, HTTP, and the settings. |
 | `sql/schema.sql` | The tables, views and triggers of the database. |
 | `sql/queries/` | Every SQL statement the program runs, each under a name. |
 | `views/` | The HTML of the pages: `layout.html` around every page, `pages/`, `forms/`, and `schedule/` with the schedule and its parts. |
 | `locales/` | Every text of the pages, one file per language. |
-| `public/` | The assets: `style.css`, the style sheet of every page; `grid.css`, the style sheet of the schedule; `clock.js`, the one script; in `flags/` one flag per language; in `icons/` the icons of the two menus; in `fonts/` the font and its licence, `OFL.txt`. |
+| `public/` | The assets: `style.css` and `bar.css`, the style sheets of every page and of its top bar; `grid.css`, the style sheet of the pages with a grid; `clock.js`, `finder.js` and `slots.js`, the three scripts; in `flags/` one flag per language; in `icons/` the icons of the two menus; in `fonts/` the font and its licence, `OFL.txt`. |
 | `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types. |
 | `seed/demo.json` | Fabricated customers (homes in and around Helsinki), cleaners, shifts and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
 | `tests/` | The tests, and in `tests/support/` what they share: `harness.ts`, `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
@@ -220,6 +228,7 @@ The HTML files use a small notation of their own, read by `template.ts`:
 | `{{date customer_since}}` | A date, always as DD.MM.YYYY: `dateFormat` in `config/app.json`. |
 | `{{day date}}` | A date with its weekday before it, in the visitor's language: `dayFormat`. |
 | `{{view chip}}` | The whole of another view, here `chip.html`, in this place. |
+| `{{view sure customer}}` | The view `sure.html`, told that `what` is "customer"; inside, the values of `customer` come first. |
 | `{{#each shifts}}` … `{{/each}}` | Once for each item; inside, the item's own values come first. |
 | `{{#if staffed}}` … `{{else}}` … `{{/if}}` | One part or the other. |
 
@@ -231,33 +240,128 @@ A view never holds a text of its own (Test 30): it names a key, and the text is 
 only their own. It holds no list; the lists are on pages of their own, `/customers` and `/cleaners` for the
 supervisor, `/myshifts` for a cleaner.
 
-- **Tabs and periods.** The three tabs are three routes: `/` is today, `/week` the week from Monday to Sunday,
-  `/month` the calendar month. `rangeOf` in `dates.ts` gives the first and the last day of a period.
-- **The line under the heading** says which period it is: for today the clock, for the week its week number
-  (`weekOf` in `dates.ts`, counted as ISO 8601 does), for the month its name, from `month` in the locale files.
-- **The clock** shows the moment the page was made, in the time zone of `config/app.json`. `public/clock.js`
-  then counts the seconds on in the browser, and fetches the page again at midnight. Without the script the time
-  stands still. Only the tab of today loads the script.
+- **Tabs and periods.** The three tabs are the three periods, `day`, `week` and `month`, each a route. `rangeOf`
+  in `dates.ts` gives the first and the last day of a period.
+- **Browsing.** `/`, `/day`, `/week` and `/month` show the present period. A date after it shows the period that
+  holds that date: `/day/2026/12/01`, `/week/2026/12/01`, `/month/2026/12/01`. `schedule.ts` builds the links
+  to the period before and after with `stepped` in `dates.ts`, and the link back to the present one. The tabs
+  keep the date, so the week of a chosen day is one step away. A date that does not exist gives "not found".
+- **The line in the middle** names the period shown: the weekday and date of a day, the week number of a week
+  (`weekOf` in `dates.ts`, counted as ISO 8601 does), the name and year of a month. A day's line stands at the
+  right, against the link to the next day, so that the date stays in place and only the weekday changes.
+- **The parts.** `browse.html` holds the links and the line in the middle; `schedule.html` puts the tabs above
+  it and a grid below it.
 - **The shifts** are read by the statement `shift.during`. It marks each `ended`, `ongoing` or `coming`, as of
   the moment the page was made, and `unassigned` when the supervisor looks and the shift lacks cleaners.
-- **The grid.** `gridOf` in `src/domain/grid.ts` turns the shifts into `columns` and `rows` of cells, and one view
-  of `views/schedule/` draws each period:
+- **A shift** is drawn by `chip.html`: its times and the address of its customer, for the supervisor a link to
+  the customer's page, and on a day also its cleaners. On a day the address stands without its city, which the
+  column already names.
+- **The grid.** `gridOf` in `src/domain/grid.ts` turns the shifts into `columns` and `rows` of cells, and a view
+  of `views/schedule/` draws them:
 
 | Period | View | A row | A column | A cell holds |
 | --- | --- | --- | --- | --- |
-| today | `daygrid.html` | an hour | a customer with a shift today | the shift, in every hour it touches |
-| week | `weekgrid.html` | an hour | a day | the shifts that begin in that hour, each drawn by `chip.html` |
-| month | `monthgrid.html` | a week | a day | the day's shifts, or how many there are and how many are unassigned |
+| day | `hourgrid.html` | an hour | a city with a shift that day | the shifts that begin in that hour |
+| week | `hourgrid.html` | an hour | a day, a link to that day | the shifts that begin in that hour |
+| month | `monthgrid.html` | a week, a link to it | a weekday | the day, a link to it, with its shifts or their numbers |
 
-The hours run from the earliest beginning to the latest end of the period's shifts. A day of the month shows its
-shifts one by one up to `scheduleDayFits` of them, 3 now; above that it shows the two numbers instead.
+- **The city** of a shift is what `cityPattern` in `config/app.json` finds in the customer's address. The
+  pattern names two parts: `city`, the text after a postal code of five digits, and `rest`, what is shown of the
+  address on a day. An address the pattern does not fit comes whole under a last column, "Muu".
+- **The hours** of a day run from the earliest beginning to the latest end of its shifts. A week always shows
+  the hours from `weekFirstHour` to `weekLastHour`, 06:00 to 18:00 now, also when it has no shifts, and an
+  hour before or after them only when a shift begins there.
+- **A day of the month** shows its shifts one by one up to `scheduleDayFits` of them, 3 now; above that it shows
+  how many there are and how many are unassigned.
+
+- **The width.** The schedule is wider than the other pages: `main.wide` in `public/style.css`, half-way between
+  their 72rem and the whole window. A grid is as high as its rows need; when it is higher than the window, it
+  scrolls under its headings.
+- **The week of one person.** The customer page, `/customers/14`, and the cleaner page, `/cleaners/7`, show the
+  same grid of a week with the shifts of that customer or that cleaner only, and
+  `/customers/14/week/2026/12/07` another week. `scheduleOf` in `schedule.ts` makes the model for the schedule
+  and for both pages; their views draw it with `browse.html` and `hourgrid.html`. `sheets` in `config/app.json`
+  says which pages load `grid.css`.
+- **On the customer page** the model carries `managed`, and `chip.html` then draws a shift for managing it: a
+  stripe in the colour of its kind, `recurring` or `oneoff`, which `shift.during` gives; how many cleaners it
+  needs; its cleaners; and, while the shift is upcoming, `tending.html`: the button "Toiminnot", which is the
+  `summary` of a `details`, and under it the forms to assign, change and remove. `customerView` in
+  `customers.ts` gives each shift its `assigned` and `free` cleaners; only free cleaners are offered. After any
+  of the forms the browser comes back to the week of that shift (`toCustomer` in `outcomes.ts`). The two
+  colours are `--accent` and `--oneoff` in `public/style.css`.
+- **Adding a shift.** On the customer page every slot holds a button, `.slot` in `hourgrid.html`. It opens
+  `views/forms/newshift.html`, a `dialog` with the attribute `popover`, which the browser shows above the page
+  without a script; `public/slots.js` only writes the day and the hour of the slot into the form. The form is
+  sent to `/customers/14/shifts`. `addShift` in `shifts.ts` makes a one-off shift, or, when "Toistuu
+  viikoittain" is ticked, a recurrence on the weekday of that day, from that day on. A form that cannot be
+  right, such as an end before the start, gives the customer page again with the text `error.invalid`.
 
 Example: to show up to five shifts in a day of the month, set `scheduleDayFits` to 5 in `config/app.json`.
+
+### Search and sort in the lists
+
+The customers page and the cleaners page each have a field to search and a menu of cities above the list,
+`views/pages/finder.html`, and column headings that are links, `views/pages/heads.html`. All send their choice
+in the address, as in `/customers?search=katu&city=Espoo&sort=name&order=descending`.
+
+- **The list** comes whole from the database, in the order of its statement. `listPage` in
+  `src/handlers/outcomes.ts` then searches and sorts it with `found` and `sorted` in `src/domain/listing.ts`.
+- **Search.** A row stays when every word typed is found in one of its columns named in `searches` in
+  `config/app.json`. Capitals and small letters count as the same.
+- **City.** The menu offers every city found in the rows, `citiesOf` in `listing.ts`, and "Kaikki" first; a
+  chosen city keeps only its rows. A customer's `city` is read from the address with `cityPattern` (`cityOf`),
+  a cleaner's is their own, from the table `cleaner_home`.
+- **While typing.** `public/finder.js` asks the server for the page again 150 milliseconds after the last key,
+  and puts the `#list` of the answer in place of the one shown; the address follows. The server stays the only
+  place that searches. `scripts` in `config/app.json` says which pages load the script. Without the script,
+  Enter sends the field.
+- **Sort.** `sorts` lists the columns of a list in the order they stand in: each becomes a heading, with the
+  text `sort.<column>` of the three locale files. The cells of a row in `overview.html` or `cleaners.html` must
+  stand in the same order. A heading sorts by its column in rising order and, chosen again, in falling order;
+  `sortOrders` holds the two words, which are also the values of `aria-sort` that mark the heading in use.
+  Until a heading is chosen the list keeps the order of its statement. The rows are ordered as the alphabet of
+  the page's language has it, and rows without a value come last.
+
+Example: to give the cleaners page a new column, add it to the statement `cleaner.list`, its name to
+`sorts.cleaners`, a text `sort.<name>` to the three locale files, and a `<td>` in the same place in
+`views/pages/cleaners.html`.
+
+### The pages of a customer and of a cleaner
+
+- **The heading** says what the person is: the text `title.customer` or `title.cleaner`, a colon and the name.
+- **The note.** Each of the two pages holds one note, a text such as "cannot work Mondays", drawn by
+  `views/forms/notesform.html`. Without a note there is only the button "Lisää muistiinpano". It is the
+  `summary` of a `details`: pressed, it shows the field and "Tallenna". A saved note stands as text under the
+  heading "Muistiinpano", and the button reads "Muokkaa muistiinpanoa". Saving an empty field takes the note
+  away. The text is sent to `/customers/14/notes` or `/cleaners/7/notes`; `noting` in
+  `src/handlers/outcomes.ts` checks it with `parseNotes` and stores it. Only the supervisor sees a note. A text
+  longer than `maxNotesLength`, 2000 now, is not stored.
+- **Where notes and cities are kept.** In tables of their own: `customer_note`, `cleaner_note`, and
+  `cleaner_home` for the city of a cleaner. `sql/schema.sql` makes a table that is missing at every start, so a
+  database made before them needs nothing done to it; its cleaners have no city until each is changed, or the
+  demo data is started afresh.
+- **Removing asks first.** Every button that removes is drawn by `views/forms/sure.html`, as in
+  `{{view sure customer}}`. It opens a `dialog` with the attribute `popover` that asks the text
+  `sure.customer` and has "Kyllä", which sends the form to `/customers/14/remove`, and "Ei". No script is
+  needed. A new thing that can be removed needs a route `/<name>s/:id/remove` and the texts `remove.<name>` and
+  `sure.<name>`.
+- **Customer since** is not asked for a new customer: `addCustomer` in `customers.ts` sets it to the day the
+  customer is added. The form that changes a customer still has the field.
+- **The week** below them is described in [The schedule](#the-schedule).
+
+Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
 
 ### The top bar and scrolling
 
 - **The top bar** is in `views/layout.html`: the navigation on the left, the name of the program in the middle
-  as a label, and on the right the username, the button to sign out and the two menus.
+  as a label with the clock to its right, and on the far right the username, the button to sign out and the two
+  menus. In a window narrower than 112rem the name and the clock have a row of their own. The bar has a padding
+  of up to 7.5rem at both ends. Its styles are in `public/bar.css`.
+- **The clock** shows the date and time of the moment the page was made, in the time zone of `config/app.json`.
+  `public/clock.js` then keeps it running in the browser: it reads the moment, the time zone and `dateFormat`
+  from the clock's `data-` values, so the date turns by itself at midnight. On the schedule it also fetches the
+  page again at midnight; other pages are left alone, so that nothing typed into a form is lost. Without the
+  script the time stands still.
 - **Where the user is.** `present` in `app.ts` gives every page two values: `here`, the name of the page, and
   `place`, the item of the navigation the page belongs to, looked up in `places` in `config/app.json`. In
   `layout.html` the item of the page itself is not a link and carries `aria-current="page"`; the item above a page
@@ -266,6 +370,10 @@ Example: to show up to five shifts in a day of the month, set `scheduleDayFits` 
 - **The page never scrolls.** `body` is as high as the window and hides what does not fit. `main`, below the top
   bar, scrolls by itself when it must. A page that is one long table puts the table in `<div class="scroll">`:
   then only the table scrolls, under its headings, which stay in place.
+
+- **Scrollbars** are drawn by the pages, at the end of `public/style.css`: shown without hovering wherever
+  something scrolls, and always `--bar` wide, 2rem now, about twice the usual. This works in Chrome, Edge and
+  Safari. Firefox lets a page choose only between its usual and a thinner scrollbar, and keeps its own.
 
 Example: a new page with one long list wraps its table in `<div class="scroll">`, like `views/pages/cleaners.html`.
 
@@ -292,11 +400,11 @@ Example: a new page with one long list wraps its table in `<div class="scroll">`
 A file in `sql/queries/` holds several statements, each under a name in square brackets:
 
 ```
-[customer.get]
-SELECT id, name, address, contact, customer_since FROM customer WHERE id = :id
+[customer.remove]
+DELETE FROM customer WHERE id = :id
 ```
 
-The code runs a statement by its name, `get(store, 'customer.get', { id })`, and gives the values for the `:names`.
+The code runs a statement by its name, `run(store, 'customer.remove', { id })`, and gives the values for the `:names`.
 Every statement is prepared when the program starts, so a mistake in one stops the start and names itself.
 
 ### What the database itself enforces
@@ -408,9 +516,11 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 - No comments in the code. Explain what needs explaining in this guide instead.
 - The page itself never scrolls; see [The top bar and scrolling](#the-top-bar-and-scrolling). Try a new page in a
   low and in a narrow window.
-- `public/style.css` is close to its 400 lines. What only the schedule needs goes in `public/grid.css`.
-- `public/clock.js` is plain JavaScript, because a browser cannot run TypeScript. No test runs it and nothing
-  checks its types: keep it short, and try it in a browser after changing it.
+- Three style sheets, to stay within 400 lines each: `public/style.css` for every page, `public/bar.css` for the
+  top bar, and `public/grid.css`, which only the pages with a grid load.
+- `public/clock.js`, `public/finder.js` and `public/slots.js` are plain JavaScript, because a browser cannot run
+  TypeScript. No test runs them and nothing checks their types: keep them short, and try them in a browser
+  after changing them.
 - No data in the code; see [No data in the code](#no-data-in-the-code).
 - TypeScript only of the kind Node.js can run by removing the types: no `enum`, no `namespace`, and imports end
   in `.ts`.

@@ -9,7 +9,6 @@
     "customer": "Customer",
     "customerform": "Customer details",
     "shiftform": "Shift",
-    "recurrenceform": "Recurring shift",
     "cleaners": "Cleaners",
     "cleaner": "Cleaner",
     "cleanerform": "Cleaner details",
@@ -46,13 +45,21 @@
   },
   "schedule": {
     "period": "Period",
-    "today": "Today",
-    "week": "This week",
-    "month": "This month",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "current": {
+      "day": "Today",
+      "week": "This week",
+      "month": "This month"
+    },
+    "browse": "Browse",
+    "earlier": "← Previous",
+    "later": "Next →",
     "none": "No shifts in this period.",
-    "weekNumber": "Week",
     "shifts": "shifts",
-    "unassigned": "unassigned"
+    "unassigned": "unassigned",
+    "elsewhere": "Other"
   },
   "state": {
     "ended": "Ended",
@@ -74,12 +81,10 @@
     "contact": "Contact",
     "since": "Customer since",
     "add": "Add customer",
-    "change": "Change customer",
-    "remove": "Remove customer"
+    "change": "Change customer"
   },
   "shift": {
-    "upcoming": "Upcoming shifts",
-    "add": "Add one-off shift",
+    "add": "Add shift",
     "date": "Day",
     "time": "Time",
     "start": "Starts",
@@ -88,23 +93,25 @@
     "assigned": "Assigned cleaners",
     "actions": "Actions",
     "change": "Change",
-    "remove": "Remove"
+    "week": "Shifts of the week",
+    "recurring": "Recurring",
+    "oneoff": "One-off",
+    "hint": "Add a shift by clicking a slot in the schedule."
   },
   "assign": {
     "heading": "Assign cleaner",
-    "cleaner": "Cleaner",
+    "cleaner": "Available cleaner",
     "replaces": "Replaces",
     "nobody": "Nobody",
-    "submit": "Assign"
+    "submit": "Assign",
+    "none": "No available cleaners."
   },
   "recurrence": {
     "heading": "Recurring shifts",
-    "add": "Add recurring shift",
     "weekday": "Weekday",
-    "from": "From",
     "until": "Until (optional)",
     "open": "Until further notice",
-    "remove": "Remove"
+    "weekly": "Repeats weekly"
   },
   "weekday": {
     "1": "Monday",
@@ -138,17 +145,17 @@
     "passwordKeep": "Leave the password empty to keep it unchanged.",
     "add": "Add cleaner",
     "change": "Change cleaner",
-    "remove": "Remove cleaner"
+    "city": "City"
   },
   "absence": {
     "heading": "Absences",
     "add": "Add absence",
     "from": "Starts",
-    "to": "Ends",
-    "remove": "Remove"
+    "to": "Ends"
   },
   "form": {
-    "save": "Save"
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "notice": {
     "missing": "The page was not found.",
@@ -158,5 +165,45 @@
   "refused": {
     "overlap": "The cleaner already has an overlapping shift.",
     "absent": "The cleaner is absent on the day of the shift."
+  },
+  "list": {
+    "search": "Search",
+    "none": "No matches.",
+    "city": "Location",
+    "all": "All"
+  },
+  "sort": {
+    "staffed": "Status",
+    "name": "Name",
+    "address": "Address",
+    "next_shift": "Next shift",
+    "customer_since": "Customer since",
+    "username": "Username",
+    "email": "Email",
+    "phone": "Phone",
+    "city": "City"
+  },
+  "notes": {
+    "heading": "Note",
+    "add": "Add note",
+    "edit": "Edit note"
+  },
+  "remove": {
+    "customer": "Remove customer",
+    "cleaner": "Remove cleaner",
+    "shift": "Remove",
+    "recurrence": "Remove",
+    "absence": "Remove"
+  },
+  "sure": {
+    "customer": "Are you sure you want to remove this customer?",
+    "cleaner": "Are you sure you want to remove this cleaner?",
+    "shift": "Are you sure you want to remove this shift?",
+    "recurrence": "Are you sure you want to remove this recurring shift?",
+    "absence": "Are you sure you want to remove this absence?"
+  },
+  "confirm": {
+    "yes": "Yes",
+    "no": "No"
   }
 }

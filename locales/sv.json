@@ -9,7 +9,6 @@
     "customer": "Kund",
     "customerform": "Kundens uppgifter",
     "shiftform": "Arbetspass",
-    "recurrenceform": "Återkommande arbetspass",
     "cleaners": "Städare",
     "cleaner": "Städare",
     "cleanerform": "Städarens uppgifter",
@@ -46,13 +45,21 @@
   },
   "schedule": {
     "period": "Period",
-    "today": "I dag",
-    "week": "Denna vecka",
-    "month": "Denna månad",
+    "day": "Dag",
+    "week": "Vecka",
+    "month": "Månad",
+    "current": {
+      "day": "I dag",
+      "week": "Denna vecka",
+      "month": "Denna månad"
+    },
+    "browse": "Bläddra",
+    "earlier": "← Föregående",
+    "later": "Nästa →",
     "none": "Inga arbetspass under perioden.",
-    "weekNumber": "Vecka",
     "shifts": "arbetspass",
-    "unassigned": "ej tillsatta"
+    "unassigned": "ej tillsatta",
+    "elsewhere": "Övriga"
   },
   "state": {
     "ended": "Avslutat",
@@ -74,12 +81,10 @@
     "contact": "Kontaktuppgift",
     "since": "Kund sedan",
     "add": "Lägg till kund",
-    "change": "Ändra kund",
-    "remove": "Ta bort kund"
+    "change": "Ändra kund"
   },
   "shift": {
-    "upcoming": "Kommande arbetspass",
-    "add": "Lägg till enskilt arbetspass",
+    "add": "Lägg till arbetspass",
     "date": "Dag",
     "time": "Klockslag",
     "start": "Börjar",
@@ -88,23 +93,25 @@
     "assigned": "Tilldelade städare",
     "actions": "Åtgärder",
     "change": "Ändra",
-    "remove": "Ta bort"
+    "week": "Veckans arbetspass",
+    "recurring": "Återkommande",
+    "oneoff": "Enstaka",
+    "hint": "Lägg till ett arbetspass genom att klicka på en ruta i schemat."
   },
   "assign": {
     "heading": "Tilldela städare",
-    "cleaner": "Städare",
+    "cleaner": "Ledig städare",
     "replaces": "Ersätter",
     "nobody": "Ingen",
-    "submit": "Tilldela"
+    "submit": "Tilldela",
+    "none": "Inga lediga städare."
   },
   "recurrence": {
     "heading": "Återkommande arbetspass",
-    "add": "Lägg till återkommande arbetspass",
     "weekday": "Veckodag",
-    "from": "Från och med",
     "until": "Till och med (valfritt)",
     "open": "Tills vidare",
-    "remove": "Ta bort"
+    "weekly": "Återkommer varje vecka"
   },
   "weekday": {
     "1": "måndag",
@@ -138,17 +145,17 @@
     "passwordKeep": "Lämna lösenordet tomt om det inte ska bytas.",
     "add": "Lägg till städare",
     "change": "Ändra städare",
-    "remove": "Ta bort städare"
+    "city": "Ort"
   },
   "absence": {
     "heading": "Frånvaro",
     "add": "Lägg till frånvaro",
     "from": "Börjar",
-    "to": "Slutar",
-    "remove": "Ta bort"
+    "to": "Slutar"
   },
   "form": {
-    "save": "Spara"
+    "save": "Spara",
+    "cancel": "Avbryt"
   },
   "notice": {
     "missing": "Sidan hittades inte.",
@@ -158,5 +165,45 @@
   "refused": {
     "overlap": "Städaren har redan ett överlappande arbetspass.",
     "absent": "Städaren är frånvarande den dag arbetspasset infaller."
+  },
+  "list": {
+    "search": "Sök",
+    "none": "Inga träffar.",
+    "city": "Plats",
+    "all": "Alla"
+  },
+  "sort": {
+    "staffed": "Status",
+    "name": "Namn",
+    "address": "Adress",
+    "next_shift": "Nästa arbetspass",
+    "customer_since": "Kund sedan",
+    "username": "Användarnamn",
+    "email": "E-post",
+    "phone": "Telefon",
+    "city": "Ort"
+  },
+  "notes": {
+    "heading": "Anteckning",
+    "add": "Lägg till anteckning",
+    "edit": "Redigera anteckning"
+  },
+  "remove": {
+    "customer": "Ta bort kund",
+    "cleaner": "Ta bort städare",
+    "shift": "Ta bort",
+    "recurrence": "Ta bort",
+    "absence": "Ta bort"
+  },
+  "sure": {
+    "customer": "Vill du verkligen ta bort den här kunden?",
+    "cleaner": "Vill du verkligen ta bort den här städaren?",
+    "shift": "Vill du verkligen ta bort det här arbetspasset?",
+    "recurrence": "Vill du verkligen ta bort det här återkommande arbetspasset?",
+    "absence": "Vill du verkligen ta bort den här frånvaron?"
+  },
+  "confirm": {
+    "yes": "Ja",
+    "no": "Nej"
   }
 }

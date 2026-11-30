@@ -1,40 +1,40 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import fi from '../locales/fi.json' with { type: 'json' }
-import { addDays, addWeeks, showDate, weekdayOf } from '../src/domain/dates.ts'
-import { actions, cells, config, dated, fixture, follow, idOf, optionOf, rows } from './support/harness.ts'
-import { setup, signIn, supervising, supervisor, today } from './support/harness.ts'
+import { addWeeks, pathOf } from '../src/domain/dates.ts'
+import { actions, cells, config, dated, fixture, follow, idOf, optionOf, recurringOn, rows } from './support/harness.ts'
+import { setup, signIn, supervising, supervisor, today, upcoming } from './support/harness.ts'
 import type { Client } from './support/harness.ts'
 
 const [first, second, third] = fixture.customers
 const [aino, bertil, cecilia] = fixture.cleaners
 const { inputs } = setup
 const assigning = '/assign'
+const addingShift = '/shifts'
+const weekly = 'weekly'
 const removingShift = 'shifts/\\d+/remove'
 const removingCustomer = 'customers/\\d+/remove'
+const everyWeek = [...Array.from({ length: config.horizonWeeks + 1 }, () => 1), 0]
 
 async function recurring(client: Client): Promise<void> {
   const { in_days, ...slot } = inputs.shift
-  const form = await follow(client, first.name, fi.recurrence.add)
-  await client.post(form.route, { ...slot, weekday: String(weekdayOf(today)), next_date: today })
+  const { page } = await follow(client, first.name)
+  await client.post(actions(page.body, addingShift)[0], { ...slot, date: today, repeat: weekly })
 }
 
-function shown(day: string): string {
-  return showDate(day, config.dayFormat, Object.values(fi.weekday)[weekdayOf(day) - 1])
+async function recurringWeeks(client: Client, from: string): Promise<number[]> {
+  const { route } = await follow(client, first.name)
+  const counts: number[] = []
+  for (const week of everyWeek.keys()) {
+    const page = await client.get([route, 'week', pathOf(addWeeks(from, week))].join('/'))
+    counts.push(recurringOn(page.body))
+  }
+  return counts
 }
 
-function weekly(from: string, count: number): string[] {
-  return Array.from({ length: count }, (_, week) => shown(addWeeks(from, week)))
-}
-
-function recurringDays(body: string): string[] {
-  const others = first.shifts.map((shift) => shown(addDays(today, shift.in_days)))
-  return cells(body, 'day').filter((day) => !others.includes(day))
-}
-
-test(async function test_13_customer_page_lists_the_upcoming_shifts(context) {
+test(async function test_13_customer_page_shows_the_upcoming_shifts(context) {
   const { page } = await follow(await supervising(context), first.name)
-  assert.equal(rows(page.body, 'shifts').length, first.shifts.filter((shift) => shift.in_days >= 0).length)
+  assert.equal(upcoming(page.body).length, first.shifts.filter((shift) => shift.in_days >= 0).length)
 })
 
 test(async function test_14_shift_states_how_many_cleaners_it_needs(context) {
@@ -75,17 +75,15 @@ test(async function test_18_absent_cleaner_is_not_assigned(context) {
 
 test(async function test_19_supervisor_adds_a_one_off_shift(context) {
   const client = await supervising(context)
-  const form = await follow(client, third.name, fi.shift.add)
-  await client.post(form.route, dated(inputs.shift))
-  const { page } = await follow(client, third.name)
-  assert.equal(rows(page.body, 'shifts').length, third.shifts.length + 1)
+  const { route, page } = await follow(client, third.name)
+  await client.post(actions(page.body, addingShift)[0], dated(inputs.shift))
+  assert.equal(upcoming((await client.get(route)).body).length, third.shifts.length + 1)
 })
 
 test(async function test_20_supervisor_adds_a_weekly_recurring_shift(context) {
   const client = await supervising(context)
   await recurring(client)
-  const { page } = await follow(client, first.name)
-  assert.deepEqual(recurringDays(page.body), weekly(today, config.horizonWeeks + 1))
+  assert.deepEqual(await recurringWeeks(client, today), everyWeek)
 })
 
 test(async function test_21_recurring_shift_goes_on_weekly_as_time_passes(context) {
@@ -93,8 +91,7 @@ test(async function test_21_recurring_shift_goes_on_weekly_as_time_passes(contex
   await recurring(client)
   client.later()
   await signIn(client, supervisor)
-  const { page } = await follow(client, first.name)
-  assert.deepEqual(recurringDays(page.body), weekly(addWeeks(today, 1), config.horizonWeeks + 1))
+  assert.deepEqual(await recurringWeeks(client, addWeeks(today, 1)), everyWeek)
 })
 
 test(async function test_22_supervisor_changes_a_shift(context) {
@@ -102,14 +99,14 @@ test(async function test_22_supervisor_changes_a_shift(context) {
   const form = await follow(client, third.name, fi.shift.change)
   await client.post(form.route, dated(inputs.change))
   const { page } = await follow(client, third.name)
-  assert.ok(rows(page.body, 'shifts')[0].includes(inputs.change.start_time))
+  assert.ok(upcoming(page.body)[0].includes(inputs.change.start_time))
 })
 
 test(async function test_23_supervisor_removes_a_shift(context) {
   const client = await supervising(context)
   const { route, page } = await follow(client, third.name)
   await client.post(actions(page.body, removingShift)[0])
-  assert.equal(rows((await client.get(route)).body, 'shifts').length, third.shifts.length - 1)
+  assert.equal(upcoming((await client.get(route)).body).length, third.shifts.length - 1)
 })
 
 test(async function test_24_supervisor_adds_a_customer(context) {

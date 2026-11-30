@@ -1,19 +1,17 @@
 <h1>{{t title.cleaners}}</h1>
+<div class="tools">
+{{view finder}}
 <p class="actions"><a href="{{base}}/cleaners/new">{{t cleaner.add}}</a></p>
-<div class="scroll">
+</div>
+<div class="scroll" id="list">
+{{#if rows}}
 <table id="cleaners">
-<thead>
-<tr>
-<th scope="col">{{t cleaner.name}}</th>
-<th scope="col">{{t cleaner.phone}}</th>
-<th scope="col">{{t cleaner.email}}</th>
-<th scope="col">{{t cleaner.username}}</th>
-</tr>
-</thead>
+{{view heads}}
 <tbody>
-{{#each cleaners}}
+{{#each rows}}
 <tr>
 <th scope="row"><a href="{{base}}/cleaners/{{id}}">{{name}}</a></th>
+<td>{{city}}</td>
 <td>{{phone}}</td>
 <td>{{email}}</td>
 <td>{{username}}</td>
@@ -21,4 +19,7 @@
 {{/each}}
 </tbody>
 </table>
+{{else}}
+<p>{{t list.none}}</p>
+{{/if}}
 </div>

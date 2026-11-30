@@ -1,12 +1,13 @@
 export type Moment = { date: string; time: string }
 
-export type Clock = { hour: string; minute: string; second: string }
+export type Clock = { hour: string; minute: string; second: string; stamp: number }
 
 export type Range = { from: string; to: string }
 
 const dayMilliseconds = 24 * 60 * 60 * 1000
 const daysPerWeek = 7
 const thursday = 4
+const dateDigits = [4, 2, 2]
 const datePattern = /^\d{4}-\d{2}-\d{2}$/
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/
 const token = /\{(\w+)\}/g
@@ -50,26 +51,52 @@ export function weeklyDates(weekday: number, from: string, to: string): string[]
   return dates
 }
 
-const ranges = {
-  today: (date: string): Range => ({ from: date, to: date }),
-  week: (date: string): Range => {
-    const from = addDays(date, 1 - weekdayOf(date))
-    return { from, to: addDays(from, daysPerWeek - 1) }
+function monthFrom(date: string, months: number): string {
+  const [year, month] = date.split('-').map(Number)
+  return isoDay(Date.UTC(year, month - 1 + months, 1))
+}
+
+const periods = {
+  day: {
+    range: (date: string): Range => ({ from: date, to: date }),
+    step: addDays,
   },
-  month: (date: string): Range => {
-    const [year, month] = date.split('-').map(Number)
-    return { from: isoDay(Date.UTC(year, month - 1, 1)), to: isoDay(Date.UTC(year, month, 0)) }
+  week: {
+    range: (date: string): Range => {
+      const from = addDays(date, 1 - weekdayOf(date))
+      return { from, to: addDays(from, daysPerWeek - 1) }
+    },
+    step: addWeeks,
+  },
+  month: {
+    range: (date: string): Range => ({ from: monthFrom(date, 0), to: addDays(monthFrom(date, 1), -1) }),
+    step: monthFrom,
   },
 }
 
-export type Period = keyof typeof ranges
+export type Period = keyof typeof periods
+
+export const periodNames = Object.keys(periods) as Period[]
 
 export function rangeOf(period: Period, date: string): Range {
-  return ranges[period](date)
+  return periods[period].range(date)
+}
+
+export function stepped(period: Period, date: string, count: number): string {
+  return periods[period].step(date, count)
+}
+
+export function pathOf(date: string): string {
+  return date.split('-').join('/')
 }
 
 export function isDate(text: string): boolean {
   return datePattern.test(text) && !Number.isNaN(Date.parse(text)) && addDays(text, 0) === text
+}
+
+export function dateOf(...numbers: number[]): string | undefined {
+  const date = numbers.map((number, index) => String(number).padStart(dateDigits[index], '0')).join('-')
+  return isDate(date) ? date : undefined
 }
 
 export function isTime(text: string): boolean {
@@ -97,7 +124,7 @@ export function momentOf(now: Date, timeZone: string, locale: string): Moment {
 
 export function clockOf(now: Date, timeZone: string, locale: string): Clock {
   const { hour, minute, second } = partsOf(now, timeZone, locale)
-  return { hour, minute, second }
+  return { hour, minute, second, stamp: now.getTime() }
 }
 
 export function showDate(date: string, pattern: string, weekday = ''): string {

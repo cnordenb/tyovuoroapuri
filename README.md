@@ -36,13 +36,19 @@ The first start makes the database in `data/` and fills it from `seed/demo.json`
 supervisor's is under `supervisors`, each cleaner's under `cleaners`. In the database the passwords are kept only as
 hashes.
 
-- **The schedule** is the first page after signing in. It lays the shifts out by time: today by hour and
-  customer, this week by hour and day, this month by week and day. A cleaner sees only their own shifts there.
-- **The supervisor** has a page of customers, with the customers whose next shift lacks cleaners first.
-  A customer's page lists its upcoming shifts; there cleaners are assigned and reassigned, and shifts added, changed
-  and removed. Customers, cleaners and their absences are added, changed and removed in the same way.
+- **The schedule** is the first page after signing in. It lays the shifts out by time: a day by hour and city,
+  a week by hour and day, a month by week and day, each shift under its address. It opens on today and can be
+  browsed to other days, weeks and months. A cleaner sees only their own shifts there.
+- **The supervisor** has a page of customers, with the customers whose next shift lacks cleaners first, and a
+  page of cleaners. Both lists are searched while typing, narrowed to a city, and sorted by clicking a column
+  heading. A customer's page and a cleaner's page each show the shifts of a week as a grid, from 06:00 to
+  18:00, and a note about that person. On a customer's page one-off and recurring shifts have a colour each; a
+  shift is added by clicking a slot of the week, and cleaners are assigned and reassigned, and shifts changed
+  and removed, in the shift itself. Customers, cleaners and their absences are added, changed and removed in
+  the same way. Removing anything asks first.
 - **A cleaner** has a page that lists the shifts assigned to them, and sees nothing else.
-- **The top bar** stays in place and marks the page the user is on; the page itself never scrolls.
+- **The top bar** stays in place, shows the date and time, and marks the page the user is on; the page itself
+  never scrolls.
 - **Dates** are written as DD.MM.YYYY in every language.
 - **The language**, Finnish, Swedish or English, is chosen at the top of every page and remembered for the account.
 - **The theme**, light or dark, is chosen beside it; left on automatic, it follows the setting of the browser or system.

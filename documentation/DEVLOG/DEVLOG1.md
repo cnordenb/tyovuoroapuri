@@ -1,6 +1,7 @@
 # Development log, part 1
 
-Part 1 of the development log. The decisions made in the log are listed in [DECISIONS.md](../DECISIONS.md).
+Part 1 of the development log. It goes on in [part 2](DEVLOG2.md). The decisions made in the log are listed in
+[DECISIONS.md](../DECISIONS.md).
 
 - [2026-11-30](#2026-11-30)
 
@@ -626,3 +627,361 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
 6. **Pages further in.** On a customer's page "Asiakkaat" is marked and still a link. Is that wanted?
 7. **The year.** Should the month have its year, "Marraskuu 2026", and the week too?
 8. **Other days.** Should a day of the week or of the month open that day's grid by customer?
+
+### 21:24:33: the schedule is browsed by day, week and month, and the clock is in the top bar
+
+#### What changed
+
+- **Why.** Seven things were wanted: the date and time in the top bar, to the right of the name of the program,
+  on every page; the tabs renamed to day, week and month, and a way to browse days, weeks and months, not only
+  the present ones; a schedule that does not take the whole width of the window; cities in place of customers
+  as the columns of a day; a customer shown in the schedule as its address, not its name; the day, week or month
+  named in the middle, not on the left; and the navigation a little further from the left edge.
+- **Answers.** Of the questions of 20:53:18, in
+  [the schedule is a grid](#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls):
+  other days, weeks and months can be opened (8). The wish for a running clock on every page was read as the
+  answer to question 4 of 18:19:07, in
+  [the landing page shows a clock and a snapshot](#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes):
+  one script in the browser is accepted. The other questions of both sections stay open.
+- **The clock.** It left the schedule and stands in the top bar of every page, the sign-in page too, as
+  "30.11.2026 10:47:15", without the weekday. `frame` in `src/app.ts` gives every page `clock`, with the moment
+  as a number, the time zone and `dateFormat`. `public/clock.js` was written again: it reads those three from
+  the clock and tells the time with the browser's own `Intl`, so the date turns at midnight and the clock
+  follows a change of summer time. At midnight it fetches the schedule again; any other page it leaves alone.
+- **Periods.** `today` became `day` in `src/domain/dates.ts`, where one table, `periods`, now holds the range
+  and the step of each period. New there: `stepped`, `dateOf`, `pathOf` and `periodNames`. The tabs read
+  "Päivä", "Viikko" and "Kuukausi".
+- **Browsing.** New routes `/day`, and `/day/:year/:month/:day` and the same for `week` and `month`, show the
+  period that holds that date. The schedule has a link to the period before and one to the period after, on
+  either side of the name of the period, and on the left "Tänään", "Tämä viikko" or "Tämä kuukausi", which
+  leads back and is marked while the present period is shown. The tabs keep the chosen date. In the week a day's
+  heading leads to that day; in the month a day's number leads to that day and a week number to that week.
+- **The line of the period.** In the middle: "Maanantai 30.11.2026" for a day, "Viikko 49" for a week,
+  "Marraskuu 2026" for a month.
+- **Cities.** The grid of a day has a column for each city with a shift that day, in the order of the alphabet.
+  `cityPattern` in `config/app.json` reads the city from the customer's address. A shift stands in the hour it
+  begins in, as in the week; `daygrid.html` was moved to `deletion/`, and `weekgrid.html` became `hourgrid.html`,
+  which draws both.
+- **Addresses.** `chip.html` shows the address of the customer in place of the name, in all three grids. On a
+  day the supervisor's chip also names the cleaners.
+- **Width.** The schedule has the width of the other pages, 72rem at most. The top bar keeps the whole width,
+  with a padding of up to 3rem at its ends, which moves the navigation in from the edge.
+- **The top bar.** The name of the program and the clock are one part of `views/layout.html`, laid over the
+  middle of the bar in a window of 100rem or more, and on a row of their own in a narrower one.
+- **Style sheets.** The styles of the top bar moved from `public/style.css`, which had 397 lines, to the new
+  `public/bar.css`. `style.css` has 208 lines now.
+- **Texts.** The group `schedule` of the locale files: `day`, `week`, `month`, `current` with the three names
+  of the present period, `browse`, `earlier`, `later` and `elsewhere` are new; `today` and `weekNumber` went.
+- **Tests.** 41, as before. The helper `crawl` of `tests/support/harness.ts`, which Test 5 uses, now opens one
+  page of every kind: it takes two routes that differ only in their numbers for the same kind. Without that it
+  would follow the links to the next day without end.
+- **Checked.** All 41 tests, `npm run check` and `check-rules.sh` passed. crapper's highest score is 8.7, after
+  `show` in `clock.js`, which scored 20, was split in three; dryer found nothing. Of 241 changes of the code
+  by mutator the tests noticed 135 and missed 105, and 1 was in code that no test runs. By hand:
+  `dateOf` gave no date for 30.02.2026, for month 0 and for the year 99999, and one for 29.02.2024; `stepped`
+  went from 31.12.2026 to 01.01.2027 by day, from 31.01.2026 to 01.02.2026 and from 31.12.2026 to 01.01.2027 by
+  month; the week of 01.01.2027 ran from 28.12.2026 to 03.01.2027; four shifts in two cities and at one address
+  without a postal code gave the columns Espoo, Helsinki and one without a name, last. A second copy of the
+  program on port 8318 was driven in Chrome by a script through 21 pages, as the supervisor and as a cleaner,
+  at widths of 1920, 1440 and 390: no page was higher or wider than its window; the name of the program stood
+  in the middle at every width, with the clock to its right or below it; the grid was 1152 wide in windows of
+  1920 and 1440; a day had the columns Espoo, Helsinki, Järvenpää, Kauniainen, Kerava, Nurmijärvi, Tuusula and
+  Vantaa; the links led from 30.11. to `/day/2026/12/01`, from there to the week 49, from the week to
+  `/day/2026/12/02`, from November to December and to a day of it, and back to the present month;
+  `/day/2026/02/30` gave "not found"; the clock read 07:45:16 and two seconds later 07:45:18. With the copy's
+  clock set to 23:59:35, the schedule fetched itself again at midnight and showed "Tiistai 01.12.2026", and the
+  customers page stayed as it was while its clock went on to "01.12.2026 00:00:01". A fault found this way was
+  mended: in the week the heading of today, now a link, had the colour of its background.
+- **Documents.** `MAINTAINER.md`: "The schedule" written again, the clock and the top bar, the settings, the
+  table of files and the three style sheets. `TERMINOLOGY.md`: city and browse are new; period, grid, tab and
+  clock changed. `TESTS.md`: the expectation of Test 5. `README.md`. `DECISIONS.md`.
+- **Replaced.** Of 20:53:18, in
+  [the schedule is a grid](#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls):
+  a column for each customer in the grid of today, where a shift filled its hours; the clock under the heading
+  of the schedule; the periods as today, this week and this month only; and two style sheets. Of 18:19:07: the
+  page fetched again at midnight wherever the clock ran.
+
+#### Assumptions
+
+- **A day is named with its date,** "Maanantai 30.11.2026", though the wish said "Monday": without the date a
+  browsed day could not be told from the same weekday of another week. See question 1.
+- **A month is named with its year,** since nothing else on its grid says it. A week is not: its columns carry
+  their dates. See question 1.
+- **The city is read from the address,** because a customer has no field for it. See question 2.
+- **The whole address stands in a chip,** postal code and city too, also under the column of its city.
+- **In a day a shift stands only in the hour it begins in,** as in the week: a city has several shifts at once,
+  so one shift can no longer fill a column. Its times stand in its chip.
+- **The supervisor's chip of a day names the cleaners,** as the grid of today did before.
+- **The address of a period is a date in it,** as year, month and day, so that the routes need only numbers.
+- **The tabs keep a chosen date,** and lead to the present period when none was chosen.
+- **The clock in the top bar has no weekday,** as the wish wrote it: "DD.MM.2026 hh:mm:ss".
+- **Below a width of 100rem the name and the clock have their own row:** on one row a long username would run
+  into the clock. See question 4.
+- **The schedule is at most 72rem wide,** as the other pages are. See question 3.
+- **A page with a form is not fetched again at midnight;** only its clock goes on.
+- **The texts** are "Päivä", "Viikko", "Kuukausi", "← Edellinen", "Seuraava →", "Selaa" and "Muu", with Swedish
+  and English beside them in `locales/`.
+
+#### Not done
+
+- No test checks the clock, the browsing, the cities or the addresses in the schedule: no requirement covers
+  them (Rule 25). The tests open the schedule of the present day, week and month, and one dated page of each.
+- `public/clock.js` is run by no test; it was tried in Chrome only.
+- Recurrences make shifts for `horizonWeeks` ahead of today only: a month far ahead is empty, and so is the
+  time before the database was filled.
+- A city of two words, or an address written another way than "street, 00000 City", was not tried with real
+  data; such an address may come under "Muu".
+- The schedule is still not renewed while it stays open, except at midnight.
+- Tried in Chrome on Windows only, with Node.js 26; not with Node.js 22, and not on the server.
+- The accessibility checklist was not gone through. The clock moves every second and cannot be paused.
+- A running server shows nothing of this until it is started again; that was left to a human.
+
+#### Questions
+
+1. **The name of the period.** Is "Maanantai 30.11.2026" right for a day, or is the weekday alone wanted? And is
+   the year wanted after the month, "Marraskuu 2026"?
+2. **The city.** Should a customer get a field of its own for the city, in place of reading it from the address?
+   That changes the database, the form of a customer and the demo data. Proposal: yes, when the demo goes on.
+3. **The width.** Is 72rem, 1152 points, the right width for the schedule?
+4. **A window narrower than 1600 points.** The name and the clock then stand on a row above the navigation. Is
+   that wanted, or should the clock give way first?
+5. **The address in a chip.** Should it be the street only, without postal code and city, under a city's column?
+6. **Requirements.** Should the clock and the browsing get requirements, so that tests can be written? Proposal:
+   "Every page will show the current date and time.", "The user will be able to browse the schedule by day, by
+   week and by month.", "The schedule of a day will have one column for each city."
+
+### 22:22:55: the lists are searched and sorted, a cleaner's page shows their week, and the month is compact
+
+#### What changed
+
+- **Why.** Seven things were wanted: a month that is not half empty space; a schedule a little wider, half-way
+  back to what it was before; the date of a day at the right, against the link to the next day, so that it
+  stays in place while browsing; no city in a shift of a day, since the column names it; the navigation further
+  from the left edge; a field to search and a menu to sort by on the customers page and the cleaners page; and
+  the week's schedule of a cleaner on the cleaner page.
+- **Answers.** Of the questions of 21:24:33, in
+  [the schedule is browsed by day, week and month](#212433-the-schedule-is-browsed-by-day-week-and-month-and-the-clock-is-in-the-top-bar):
+  the weekday and date stay in the name of a day (1, in part: the year of the month was not spoken of); the
+  width was too small (3); the city goes from the address in a day's grid (5, in part: see question 1 below).
+  Questions 2, 4 and 6 stay open.
+- **The month.** The fault was reproduced on a copy of the database in use: the grid of the month was stretched
+  to the height of the window, so that in a window of 1920 by 1000 a row of December was 148 points high where
+  its content needs 84. The stretching was taken out of `public/grid.css` and `public/style.css`: a grid is now
+  as high as its rows need, and the box around it ends where it ends. December is 461 points high in the same
+  window, where it was 781.
+- **Width.** `main.wide` in `public/style.css`, which `views/layout.html` gives the schedule, is half-way between
+  72rem and the whole window: 1520 points in a window of 1920, where it was 1152 and before that 1888.
+- **The name of a day.** `.dated` in `public/grid.css` sets it against the right. Its place is 18rem wide, so
+  that the links on both sides stay where they are.
+- **The city.** `cityPattern` in `config/app.json` now names two parts, `city` and `rest`. `located` in
+  `src/domain/grid.ts` gives a shift of a day the `rest` as its address: "Mallikodinkatu 18, 02230". The week
+  and the month keep the whole address.
+- **The top bar.** Its padding grew from 3rem at most to 7.5rem: the navigation begins 115 points from the edge
+  in a window of 1920, where it began at 48. The name of the program and the clock have a row of their own below
+  112rem, where it was 100rem.
+- **Search and sort.** New: `src/domain/listing.ts` with `found` and `sorted`, `listPage` in
+  `src/handlers/outcomes.ts`, the view `views/pages/finder.html`, and the settings `searches` and `sorts`.
+  `Context` in `src/app.ts` has `query`, what follows the question mark of the address. The overview has a
+  column for the address, and its statement gives `address` and `next_shift`.
+- **A cleaner's week.** `scheduleOf` in `src/handlers/schedule.ts` makes the model of a period for any cleaner
+  and any address; the schedule and `cleanerPage` both use it. New route `/cleaners/:id/week/:year/:month/:day`.
+  `views/schedule/browse.html` was cut out of `schedule.html` so that `views/pages/cleaner.html` can use it. The
+  setting `sheets` says which pages load `grid.css`.
+- **Texts.** New groups `list` and `sort` in the locale files, and `cleaner.week`.
+- **Tests.** 41, as before; none was added or changed.
+- **Checked.** All 41 tests, `npm run check` and `check-rules.sh` passed. crapper's highest score is 8.7; dryer
+  found nothing. Of 258 changes of the code by mutator the tests noticed 139 and missed 118, and
+  1 was in code that no test runs. By hand: `found` kept "Äkäkuja" for "ÄKÄ", one row of four for
+  "espoo koe", none for "xyz" and all for nothing; `sorted` put Å and Ö after Z in Finnish and after A and O in
+  English, rows without a next shift last, and left its input as it was; a day's grid gave "Koetie 3 B 12, 02100"
+  under Espoo and the whole of an address without a postal code. A second copy of the program on port 8318 was
+  driven in Chrome through 30 pages, as the supervisor and as the cleaner with the longest username, at widths of
+  1920, 1792, 1440 and 390: no page was higher or wider than its window; the date of a day ended 16 points
+  before the link to the next day for Monday and for Wednesday alike; the grid ran from 200 to 1720 of 1920; the
+  customers page gave 5 rows for "ESPOO katu" sorted by name, 40 for "ä", none for a search with a quotation
+  mark and angle brackets, which came back in the field as typed, and its first order for a column that is not
+  offered; the cleaners page gave 8 rows for "lehto"; a cleaner page showed week 49 with two shifts, the next
+  week at `/cleaners/21/week/2026/12/07`, and "not found" for 30.02.2026; at 1792 the clock ended 44 points
+  before the longest username.
+- **Documents.** `MAINTAINER.md`: the new chapter "Search and sort in the lists", and in "The schedule" the
+  width, the parts, the name of a day, the city and a cleaner's week; the settings; the table of files; the top
+  bar. `TERMINOLOGY.md`: cleaners page, cleaner page, search and sort are new. `README.md`. `DECISIONS.md`.
+- **Replaced.** Of 21:24:33, in
+  [the schedule is browsed by day, week and month](#212433-the-schedule-is-browsed-by-day-week-and-month-and-the-clock-is-in-the-top-bar):
+  the schedule as wide as the other pages; the name of a day in the middle; the whole address in a shift of a
+  day; the row of the name and the clock below 100rem. Of 20:53:18, in
+  [the schedule is a grid](#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls):
+  a grid that fills the height of the window.
+
+#### Assumptions
+
+- **"Half the table is empty space" was read as the stretched rows.** The other reading, that most days of the
+  present month have no shifts, is true of a database filled today, and was left as it is. See question 2.
+- **The postal code stays in a shift of a day;** only the city was named as redundant. See question 1.
+- **Only the name of a day stands at the right.** A week and a month are named in the middle as before. See
+  question 3.
+- **The padding of the top bar grew at both ends,** so that the bar stays even.
+- **A list is searched and sorted when its button is pressed,** not while typing: the pages work without a script.
+- **Search looks in the name and the address of a customer,** and in the name, phone, email and username of a
+  cleaner. The overview got a column for the address, so that what is found can be seen.
+- **Sorting is in rising order only.** The first choice of the customers page is the status, the order of
+  Requirement 2; of the cleaners page, the name.
+- **A cleaner's week can be browsed** like the schedule, and stands below the absences.
+- **No shift is marked unassigned on a cleaner page:** it shows what that cleaner does, not what a shift lacks.
+- **The texts** are "Haku", "Järjestys", "Näytä", "Ei hakutuloksia." and "Viikon työvuorot", with Swedish and
+  English beside them in `locales/`.
+
+#### Not done
+
+- No test checks the search, the sorting, a cleaner's week or the look of the schedule: no requirement covers
+  them (Rule 25).
+- The present month of a database filled today is still empty before today.
+- A list of 120 rows is searched and sorted in the program at every request; that was not timed with more rows.
+- Tried in Chrome on Windows only, with Node.js 26; not with Node.js 22, and not on the server.
+- The accessibility checklist was not gone through.
+- A running server shows nothing of this until it is started again; that was left to a human.
+
+#### Questions
+
+1. **The postal code.** Should a shift of a day show "Mallikodinkatu 18" only, without "02230"? It is one
+   setting: `cityPattern` would be `^(?<rest>.*?),?\s*\d{5}\s+(?<city>.+)$`.
+2. **Demo data in the past.** Should the seed also make the shifts of some weeks before the day the database is
+   filled, so that the present month is never empty? That changes how a recurrence makes its shifts.
+3. **The name of a month.** Should "Marraskuu 2026" stand at the right as well, so that the year stays in place?
+4. **Sorting.** Is a falling order wanted too, and should the list follow the menu without the button? The
+   second needs a script in the browser.
+5. **Requirements.** Should search, sorting and a cleaner's week get requirements, so that tests can be written?
+   Proposal: "The supervisor will be able to search the list of customers.", "The supervisor will be able to
+   sort the list of customers.", the same two for cleaners, and "A cleaner page will show the shifts of the
+   cleaner's week."
+
+### 23:40:54: lists are searched while typing and sorted by their headings, and a customer page shows a week and notes
+
+#### What changed
+
+- **Why.** Seven changes were wanted: a search that needs no button; sorting by the column headings in place of
+  the menu; a schedule on the customer page, with one-off and recurring shifts told apart by colour; a heading
+  that says whether a page is of a customer or of a cleaner; notes on both; scrollbars that always show and are
+  twice as wide; and no "customer since" in the form of a new customer.
+- **Search while typing.** New: `public/finder.js`. It fetches the page again 150 milliseconds after the last
+  key and puts the `#list` of the answer in place of the one shown; the address follows. `listPage` in
+  `src/handlers/outcomes.ts` stays the one place that searches and sorts. The button is gone from
+  `views/pages/finder.html`. The new setting `scripts` says which pages load a script, and `connect-src 'self'`
+  was added to the content security policy so that the script may fetch.
+- **Sorting by headings.** The menu is gone. New: `views/pages/heads.html` makes the headings of a list from
+  the setting `sorts`, each a link that sends `sort` and `order`. A heading sorts in rising order and, chosen
+  again, in falling order; the heading in use carries `aria-sort` and an arrow. New setting `sortOrders`.
+  `sorted` in `src/domain/listing.ts` takes the direction.
+- **The customer page shows a week.** `scheduleOf` in `src/handlers/schedule.ts` takes a customer as well as a
+  cleaner. The statement `shift.during` gives each shift its `kind`, `recurring` or `oneoff`, whether it is
+  upcoming, and how many cleaners it needs. On the customer page `views/schedule/chip.html` draws a shift with
+  a stripe in the colour of its kind, the number of cleaners it needs and its cleaners. An upcoming shift also
+  has `views/schedule/tending.html`, a closed `details` with the forms to assign, change and remove; an ended
+  shift shows who was assigned. The legend names the two kinds. New route
+  `/customers/:id/week/:year/:month/:day`. After a shift is added, changed, removed or assigned, the week of
+  that shift is shown. The table of upcoming shifts is gone. The table of recurrences stays, in a box that
+  scrolls sideways in a narrow window. `sheets` gives the customer page `grid.css`.
+- **Headings.** A customer page is headed "Asiakas:" and the name, a cleaner page "Siivooja:" and the name.
+- **Notes.** New: the tables `customer_note` and `cleaner_note` in `sql/schema.sql`, the statements
+  `customer.note` and `cleaner.note`, the routes `/customers/:id/notes` and `/cleaners/:id/notes`, `noting` and
+  `notesOf` in `outcomes.ts`, `parseNotes` in `src/domain/parse.ts`, the view `views/forms/notesform.html` and
+  the setting `maxNotesLength`, 2000. On both pages the details stand at the left and the notes at the right.
+- **Scrollbars.** `public/style.css` draws every scrollbar: `--bar` wide, 2rem, and shown without hovering.
+- **Customer since.** The form of a new customer has no such field; `addCustomer` in
+  `src/handlers/customers.ts` sets it to the day of adding. `parseNewCustomer` in `parse.ts` reads that form,
+  `parseCustomer` the form of a change.
+- **Texts.** New: `shift.week`, `shift.recurring`, `shift.oneoff`, `notes.heading`. Removed: `list.sort`,
+  `list.show`, `cleaner.week`, `shift.upcoming`.
+- **Tests.** 41, as before. Tests 13, 19, 22 and 23 now read the upcoming shifts of the customer page from its
+  grid. Tests 20 and 21 count the recurring shifts of each week up to the horizon and of one week past it. In
+  `tests/support/harness.ts`, `upcoming` and `recurringOn` are new, `cells` reads any element, and `links`
+  reads an address with a query.
+- **Checked.** All 41 tests, `npm run check` and `check-rules.sh` passed. With the customer taken out of
+  `shift.during`, Tests 13, 14, 15, 17, 18, 19, 22 and 23 failed; with every kind `oneoff`, Tests 20 and 21;
+  with `tending.html` cut before its `details`, Tests 15, 16, 22 and 23; each breakage was undone. crapper's
+  highest score is 8.7, after `renew` in `finder.js` was split in three; dryer found nothing. Of 272 changes of
+  the code by mutator the tests noticed 147 and missed 120, and 5 were in code that no test runs: `parseNotes`,
+  `noting`, and one older line of `session.ts`. By hand: `sorted` gave "Åke, Zorro, anna" in falling Finnish
+  order and its reverse in rising order, a row without a date last both ways, and left its input as it was;
+  `parseNotes` gave "ei maanantaisin" for the same with blanks around it, an empty text for blanks, a text of
+  2000 characters whole and nothing for 2001; a customer added without "customer since" showed 01.12.2026, the
+  day of the tests' clock; notes of 2001 characters were answered "not found". A second copy of the program on
+  port 8318 was driven in Chrome through 24 pages at widths of 1920, 1440 and 390, with scrollbars shown: no
+  page was higher or wider than its window; "espoo katu" typed key by key gave 5 rows without a new page, with
+  the field still in use and the address holding `search=espoo+katu`; "lehto" gave 8 cleaners; a search with
+  a quotation mark and angle brackets gave "Ei hakutuloksia."; the heading of the address with "espoo" typed
+  gave 22 rows by address with `aria-sort="ascending"`; the heading of the name chosen twice gave the names from Ville
+  backwards; a customer page was headed "Asiakas: Kari Leinonen" and showed week 49 with a one-off shift
+  striped in `#a21caf` and a recurring one in `#0b5cad`, in the dark theme `#f0abfc` and `#8fc2ff`; the next
+  week was at `/customers/14/week/2026/12/07`; assigning a second cleaner there came back to
+  `/customers/14/week/2026/12/12` with both cleaners; notes with angle brackets, an ampersand, quotation marks
+  and a new line came back as typed; a cleaner page was headed "Siivooja: Aada Johansson" and kept its notes;
+  the form of a new customer had no "customer since" and the form of a change had it; the scrollbars of a
+  list, of `main` and of a grid were 32 points wide.
+- **Documents.** `TESTS.md`: the lines of Tests 13 to 26, and what Tests 13 and 15 to 23 expect.
+  `TERMINOLOGY.md`: notes, kind and customer page are new; cleaner page and sort were changed, and cleaner page
+  was moved below the terms it uses. `MAINTAINER.md`: the new chapter "The pages of a customer and of a
+  cleaner"; "Search and sort in the lists"; in "The schedule" the week of one person and the customer page;
+  scrollbars; the settings; the two scripts; the example of "SQL". `README.md`. `AGENTS.md`: two scripts run in
+  the browser. `DECISIONS.md`.
+- **Answers.** Of the questions of 22:22:55, in
+  [the lists are searched and sorted](#222255-the-lists-are-searched-and-sorted-a-cleaners-page-shows-their-week-and-the-month-is-compact):
+  the list follows what is typed, without a button (4). Questions 1, 2, 3 and 5 are still open.
+- **Replaced.** Of 22:22:55, in
+  [the lists are searched and sorted](#222255-the-lists-are-searched-and-sorted-a-cleaners-page-shows-their-week-and-the-month-is-compact):
+  the form with a menu to sort by and a button; the first of `sorts` as the order when none is chosen. Of
+  21:24:33, in
+  [the schedule is browsed by day, week and month](#212433-the-schedule-is-browsed-by-day-week-and-month-and-the-clock-is-in-the-top-bar):
+  one script in the browser. Of 13:40:08, in
+  [the first version of the demo runs and is tested](#134008-the-first-version-of-the-demo-runs-and-is-tested):
+  the table of upcoming shifts on the customer page; "customer since" asked for a new customer.
+
+#### Assumptions
+
+- **"Instant" was read as while typing:** the list follows 150 milliseconds after the last key. A heading
+  sorts by a link, which loads the page.
+- **A heading chosen again turns the order.** A falling order was not asked for.
+- **Until a heading is chosen the list keeps its first order,** on the customers page that of Requirement 2.
+- **The first column of the overview is headed "Nimi",** where it was "Asiakas": the headings are the texts of
+  `sort`.
+- **The schedule of the customer page is a week that can be browsed,** like that of the cleaner page. The ended
+  shifts of the week show too, without forms.
+- **The colour of a kind is a stripe at the left of a shift,** blue for recurring and purple for one-off,
+  because the background already tells unassigned, ongoing and ended. Kinds are coloured on the customer page
+  only.
+- **The forms of a shift are in a closed `details`, "Toiminnot",** so that a shift stays small in its cell.
+- **Notes are one text for each person,** of at most 2000 characters, seen and saved by the supervisor only,
+  with a button of its own. The demo data holds none.
+- **"Customer since" stays** on the customer page, in the overview and in the form that changes a customer.
+- **"Always visible" was read as shown without hovering wherever something scrolls,** and of one size. Nothing
+  that does not scroll got a scrollbar. 2rem is about twice the 15 to 17 points of a usual scrollbar.
+- **The details and the notes stand side by side** in a wide window, so that the week comes higher on the page.
+
+#### Not done
+
+- No test checks the search, the sorting, the notes, the headings, the colours or the scrollbars: no
+  requirement covers them (Rule 25). No test runs `public/finder.js`.
+- Requirement 11 says "list", and the customer page no longer lists; see question 1.
+- In Firefox the scrollbars keep their own width. Only Chrome on Windows was tried, with Node.js 26; not
+  Firefox, Safari, Node.js 22 or the server.
+- The forms inside a shift were not tried with the keyboard alone, and the accessibility checklist was not gone
+  through.
+- At a width of 390 the week of the customer page is read by scrolling its box sideways.
+- A running server shows nothing of this until it is started again; that was left to a human. The tables of the
+  notes are made at that start.
+
+#### Questions
+
+1. **Requirement 11.** It reads "A customer page will list the upcoming shifts of the customer." The page now
+   shows the shifts of one week in a grid, ended ones too, and later weeks by browsing. Proposal: "A customer
+   page will show the shifts of the customer as a schedule of a week."
+2. **Notes.** Should a cleaner see the notes of the customers of their shifts, such as "extra attention to the
+   living room"? Now only the supervisor sees notes. Should the demo data hold some? And should notes get a
+   requirement, so that a test can be written? Proposal: "The supervisor will be able to keep notes about a
+   customer.", and the same for a cleaner.
+3. **"Customer since" when changing a customer.** The form of a change still has the field. Should it go from
+   there too, so that the date is only ever the day of adding? Proposal: keep it, to mend a mistake.
+4. **Scrollbars.** Is 2rem the width meant? And should a place that has nothing to scroll show an empty
+   scrollbar as well? Proposal: no. Firefox cannot be given a wider scrollbar by a page.
+5. **The table of recurrences** still stands below the week of the customer page: it is the only place where a
+   recurrence is removed. Should it stay there? Proposal: yes.

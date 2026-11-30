@@ -5,8 +5,6 @@ export type Form = URLSearchParams
 
 type Parsed<Fields> = { [Key in keyof Fields]: Exclude<Fields[Key], undefined> }
 
-const daysPerWeek = 7
-
 function complete<Fields extends Record<string, unknown>>(fields: Fields): Parsed<Fields> | undefined {
   return Object.values(fields).includes(undefined) ? undefined : (fields as Parsed<Fields>)
 }
@@ -42,13 +40,25 @@ function slot(config: Config, form: Form) {
   }
 }
 
-export function parseCustomer(config: Config, form: Form) {
-  return complete({
+function details(config: Config, form: Form) {
+  return {
     name: text(form, 'name', config.maxFieldLength),
     address: text(form, 'address', config.maxFieldLength),
     contact: text(form, 'contact', config.maxFieldLength),
-    customer_since: matching(form, 'customer_since', isDate),
-  })
+  }
+}
+
+export function parseNewCustomer(config: Config, form: Form) {
+  return complete(details(config, form))
+}
+
+export function parseCustomer(config: Config, form: Form) {
+  return complete({ ...details(config, form), customer_since: matching(form, 'customer_since', isDate) })
+}
+
+export function parseNotes(config: Config, form: Form): string | undefined {
+  const notes = field(form, 'notes').trim()
+  return notes.length <= config.maxNotesLength ? notes : undefined
 }
 
 export function parseShift(config: Config, form: Form) {
@@ -56,14 +66,9 @@ export function parseShift(config: Config, form: Form) {
   return ordered(shift, (fields) => fields.start_time < fields.end_time)
 }
 
-export function parseRecurrence(config: Config, form: Form) {
-  const recurrence = complete({
-    weekday: whole(form, 'weekday', daysPerWeek),
-    next_date: matching(form, 'next_date', isDate),
-    until_date: field(form, 'until_date') ? matching(form, 'until_date', isDate) : null,
-    ...slot(config, form),
-  })
-  return ordered(recurrence, (fields) => fields.start_time < fields.end_time)
+export function parseRepeat(form: Form) {
+  const until_date = field(form, 'until_date') ? matching(form, 'until_date', isDate) : null
+  return complete({ weekly: field(form, 'repeat') !== '', until_date })
 }
 
 export function parseAbsence(form: Form) {
@@ -79,6 +84,7 @@ export function parseCleaner(config: Config, form: Form) {
     name: text(form, 'name', config.maxFieldLength),
     phone: text(form, 'phone', config.maxFieldLength),
     email: text(form, 'email', config.maxFieldLength),
+    city: text(form, 'city', config.maxFieldLength),
     username: text(form, 'username', config.maxFieldLength),
   })
 }

@@ -40,7 +40,7 @@ Functional completeness & correctness tests:
 - [Test 10](#test-10): supervisor removes a cleaner
 - [Test 11](#test-11): supervisor adds an absence
 - [Test 12](#test-12): supervisor removes an absence
-- [Test 13](#test-13): customer page lists upcoming shifts
+- [Test 13](#test-13): customer page shows upcoming shifts
 - [Test 14](#test-14): shift states cleaners needed
 - [Test 15](#test-15): supervisor assigns a cleaner
 - [Test 16](#test-16): supervisor reassigns a shift
@@ -128,7 +128,7 @@ A cleaner's request for the page of a customer answers 403.
 Verify that every page offers a choice between Finnish, Swedish and English (Req. 30).
 
 ### Assertion expectation:
-Every page reached by links, signed out, as a cleaner and as the supervisor, has the three language buttons.
+One page of every kind reached by links, signed out, as a cleaner and as the supervisor, has the three buttons.
 
 ## Test 6
 
@@ -216,7 +216,7 @@ The cleaner's page lists one absence fewer after the absence's remove form is se
 Verify that a customer page lists the upcoming shifts of the customer (Req. 11).
 
 ### Assertion expectation:
-The first customer's page has as many shift rows as the fixture gives it shifts that are not in the past.
+The first customer's page shows as many upcoming shifts as the fixture gives it shifts that are not in the past.
 
 ## Test 14
 
@@ -238,7 +238,7 @@ The "needed" cells of the second customer's page equal the `cleaners_needed` of 
 Verify that the supervisor can assign a cleaner to a shift on the customer page (Req. 6).
 
 ### Assertion expectation:
-After the assign form is sent with a free cleaner, the shift's "assigned" cell holds that cleaner's name.
+After the assign form is sent with a free cleaner, the shift's "assigned" list holds that cleaner's name.
 
 ## Test 16
 
@@ -249,7 +249,7 @@ After the assign form is sent with a free cleaner, the shift's "assigned" cell h
 Verify that the supervisor can reassign a shift to another cleaner on the customer page (Req. 6).
 
 ### Assertion expectation:
-After the assign form is sent with a cleaner to replace, the "assigned" cell holds only the new cleaner.
+After the assign form is sent with a cleaner to replace, the "assigned" list holds only the new cleaner.
 
 ## Test 17
 
@@ -260,7 +260,7 @@ After the assign form is sent with a cleaner to replace, the "assigned" cell hol
 Verify that a cleaner is not assignable to a shift that overlaps another shift of theirs (Req. 20).
 
 ### Assertion expectation:
-After the assign form is sent with such a cleaner, the "assigned" cell still holds only the earlier cleaner.
+After the assign form is sent with such a cleaner, the "assigned" list still holds only the earlier cleaner.
 
 ## Test 18
 
@@ -271,67 +271,67 @@ After the assign form is sent with such a cleaner, the "assigned" cell still hol
 Verify that a cleaner is not assignable to a shift during an absence of theirs (Req. 21).
 
 ### Assertion expectation:
-After the assign form is sent with a cleaner absent that day, the shift's "assigned" cell is still empty.
+After the assign form is sent with a cleaner absent that day, the shift's "assigned" list is still empty.
 
 ## Test 19
 
 ### File residence:
-`tests/customer.test.ts`, lines 76-82
+`tests/customer.test.ts`, lines 76-81
 
 ### Purpose:
 Verify that the supervisor can add a one-off shift to a customer (Req. 12).
 
 ### Assertion expectation:
-The customer's page has one shift row more after the form of a new shift is sent.
+The customer's page shows one upcoming shift more after its form of a new shift is sent with a date.
 
 ## Test 20
 
 ### File residence:
-`tests/customer.test.ts`, lines 84-89
+`tests/customer.test.ts`, lines 83-87
 
 ### Purpose:
 Verify that the supervisor can add a weekly recurring shift to a customer (Req. 13).
 
 ### Assertion expectation:
-The days added to the customer's page are today and the same weekday of each week up to the horizon.
+Sent with "repeat", that form gives one recurring shift in this week and each week up to the horizon, none after.
 
 ## Test 21
 
 ### File residence:
-`tests/customer.test.ts`, lines 91-98
+`tests/customer.test.ts`, lines 89-95
 
 ### Purpose:
 Verify that a weekly recurring shift goes on being made as time passes (Req. 13).
 
 ### Assertion expectation:
-A week later its days are that day and each week after it up to the new horizon, each day once.
+A week later it shows one in that week and in each week up to the new horizon, and none after it.
 
 ## Test 22
 
 ### File residence:
-`tests/customer.test.ts`, lines 100-106
+`tests/customer.test.ts`, lines 97-103
 
 ### Purpose:
 Verify that the supervisor can change a shift (Req. 14).
 
 ### Assertion expectation:
-The customer's first shift row shows the new start time after the change form is sent.
+The customer's first upcoming shift shows the new start time after the change form is sent.
 
 ## Test 23
 
 ### File residence:
-`tests/customer.test.ts`, lines 108-113
+`tests/customer.test.ts`, lines 105-110
 
 ### Purpose:
 Verify that the supervisor can remove a shift (Req. 15).
 
 ### Assertion expectation:
-The customer's page has one shift row fewer after the shift's remove form is sent.
+The customer's page shows one upcoming shift fewer after the shift's remove form is sent.
 
 ## Test 24
 
 ### File residence:
-`tests/customer.test.ts`, lines 115-120
+`tests/customer.test.ts`, lines 112-117
 
 ### Purpose:
 Verify that the supervisor can add a customer (Req. 24).
@@ -342,7 +342,7 @@ The overview has one row more after the form of a new customer is sent.
 ## Test 25
 
 ### File residence:
-`tests/customer.test.ts`, lines 122-127
+`tests/customer.test.ts`, lines 119-124
 
 ### Purpose:
 Verify that the supervisor can change a customer (Req. 25).
@@ -353,7 +353,7 @@ The customer's page shows the new address after the change form is sent.
 ## Test 26
 
 ### File residence:
-`tests/customer.test.ts`, lines 129-134
+`tests/customer.test.ts`, lines 126-131
 
 ### Purpose:
 Verify that the supervisor can remove a customer (Req. 26).

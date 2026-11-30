@@ -3,12 +3,13 @@ import { entered, parseAbsence, parseCleaner, parseNewPassword, parsePassword } 
 import { addCleaner, changeCleaner, usernameTaken } from '../domain/roster.ts'
 import { all, get, run } from '../store.ts'
 import type { Model } from '../template.ts'
-import { editing, formPage, removing, toCleaner } from './outcomes.ts'
+import { cleanerRoute, editing, formPage, listPage, notesOf, noting, removing, toCleaner } from './outcomes.ts'
+import { scheduleOf } from './schedule.ts'
 
 const adding = { adding: true }
 
-export const cleanersPage: Handler = ({ app }) => {
-  return { page: 'cleaners', model: { cleaners: all(app.store, 'cleaner.list') } }
+export const cleanersPage: Handler = (context) => {
+  return listPage(context, 'cleaners', all(context.app.store, 'cleaner.list'))
 }
 
 export const myShifts: Handler = ({ app, account, today }) => {
@@ -17,11 +18,15 @@ export const myShifts: Handler = ({ app, account, today }) => {
   return { page: 'myshifts', model: { shifts: all(app.store, 'shift.ofCleaner', { cleaner_id, ...today }) } }
 }
 
-export const cleanerPage: Handler = ({ app, params, today }) => {
-  const cleaner = get<Model>(app.store, 'cleaner.get', params)
-  if (!cleaner) return undefined
-  const absences = all(app.store, 'absence.ofCleaner', { cleaner_id: params.id, date: today.date })
-  return { page: 'cleaner', model: { cleaner, absences } }
+export const cleanerPage: Handler = (context) => {
+  const { app, params, today } = context
+  const cleaner_id = params.id
+  const cleaner = get<Model>(app.store, 'cleaner.get', { id: cleaner_id })
+  const home = cleanerRoute(cleaner_id)
+  const week = scheduleOf(context, { period: 'week', cleaner_id, customer_id: null, root: home, home })
+  if (!cleaner || !week) return undefined
+  const absences = all(app.store, 'absence.ofCleaner', { cleaner_id, date: today.date })
+  return { page: 'cleaner', model: { ...week, cleaner, absences, notes: notesOf(app, home, cleaner) } }
 }
 
 export const newCleaner: Handler = () => formPage('cleanerform', {}, undefined, adding)
@@ -46,6 +51,8 @@ export const changeOldCleaner: Handler = ({ app, params, form }) => {
   changeCleaner(config, store, params.id, person, password)
   return toCleaner(params.id)
 }
+
+export const noteCleaner = noting('cleaner.get', 'cleaner.note', toCleaner)
 
 export const removeCleaner = removing('cleaner.get', 'cleaner.remove', () => ({ go: '/cleaners' }))
 

@@ -1,5 +1,14 @@
-<span class="chip {{state}}{{#if unassigned}} open{{/if}}" title="{{t state state}}">
+<div class="chip {{state}}{{#if unassigned}} open{{/if}}{{#if managed}} {{kind}}{{/if}}" title="{{t state state}}">
 <span class="time">{{start_time}}–{{end_time}}</span>
-{{#if account.supervisor}}<a href="{{base}}/customers/{{customer_id}}">{{name}}</a>{{else}}{{name}}{{/if}}
+{{#if managed}}
+{{#if upcoming}}{{view tending}}{{else}}<span class="who">{{cleaners}}</span>{{/if}}
+{{else}}
+{{#if account.supervisor}}
+<a href="{{base}}/customers/{{customer_id}}">{{address}}</a>
+{{#if period.day}}<span class="who">{{cleaners}}</span>{{/if}}
+{{else}}
+{{address}}
+{{/if}}
+{{/if}}
 {{#if unassigned}}<span class="mark">{{t status.unassigned}}</span>{{/if}}
-</span>
+</div>

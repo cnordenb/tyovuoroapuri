@@ -1,0 +1,38 @@
+{{#if rows}}
+<div class="scroll">
+<table id="schedule" class="grid">
+<thead>
+<tr>
+<th scope="col">{{t shift.time}}</th>
+{{#each columns}}
+{{#if date}}
+<th scope="col"{{#if today}} aria-current="date"{{/if}}>
+<a href="{{base}}/day/{{path}}"><span class="day">{{t weekday weekday}}</span> {{date date}}</a>
+</th>
+{{else}}
+<th scope="col">{{#if city}}{{city}}{{else}}{{t schedule.elsewhere}}{{/if}}</th>
+{{/if}}
+{{/each}}
+</tr>
+</thead>
+<tbody>
+{{#each rows}}
+<tr{{#if now}} class="now"{{/if}}>
+<th scope="row" class="time">{{hour}}:00</th>
+{{#each cells}}
+<td{{#if today}} class="today"{{/if}}>
+{{#each shifts}}{{view chip}}{{/each}}
+{{#if managed}}
+<button type="button" class="slot" popovertarget="newshift" data-date="{{date}}" data-start="{{hour}}:00"
+aria-label="{{t shift.add}}: {{day date}} {{hour}}:00"></button>
+{{/if}}
+</td>
+{{/each}}
+</tr>
+{{/each}}
+</tbody>
+</table>
+</div>
+{{else}}
+<p>{{t schedule.none}}</p>
+{{/if}}

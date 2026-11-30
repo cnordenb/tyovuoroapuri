@@ -16,7 +16,7 @@ type Node =
   | { kind: 'text'; text: string }
   | { kind: 'value'; path: string }
   | { kind: 'date' | 'day'; path: string }
-  | { kind: 'view'; name: string }
+  | { kind: 'view'; name: string; what: string }
   | { kind: 't'; key: string; path: string }
   | Block
 
@@ -46,7 +46,7 @@ export function escape(text: string): string {
 function leaf(word: string, first: string, second: string): Node {
   if (first && word === 't') return { kind: 't', key: first, path: second }
   if (first && (word === 'date' || word === 'day')) return { kind: word, path: first }
-  if (first && word === 'view') return { kind: 'view', name: first }
+  if (first && word === 'view') return { kind: 'view', name: first, what: second }
   return { kind: 'value', path: word }
 }
 
@@ -99,6 +99,10 @@ function keyOf(node: { key: string; path: string }, scopes: unknown[]): string {
   return node.path ? [node.key, lookup(scopes, node.path)].join('.') : node.key
 }
 
+function framed(what: string, scopes: unknown[]): unknown[] {
+  return what ? [lookup(scopes, what), { what }, ...scopes] : scopes
+}
+
 function renderBlock(node: Block, scopes: unknown[], tools: Tools): string {
   const value = lookup(scopes, node.path)
   if (node.kind === 'if') return render(holds(value) ? node.body : node.otherwise, scopes, tools)
@@ -109,7 +113,7 @@ function renderBlock(node: Block, scopes: unknown[], tools: Tools): string {
 function renderNode(node: Node, scopes: unknown[], tools: Tools): string {
   if (node.kind === 'text') return node.text
   if (node.kind === 't') return escape(tools.translate(keyOf(node, scopes)))
-  if (node.kind === 'view') return render(view(tools.views, node.name), scopes, tools)
+  if (node.kind === 'view') return render(view(tools.views, node.name), framed(node.what, scopes), tools)
   if (node.kind === 'value') return show(lookup(scopes, node.path))
   if (node.kind === 'each' || node.kind === 'if') return renderBlock(node, scopes, tools)
   return escape(tools[node.kind](String(lookup(scopes, node.path))))

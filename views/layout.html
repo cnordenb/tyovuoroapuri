@@ -5,10 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{t title page}} – {{t app.name}}</title>
 <link rel="stylesheet" href="{{base}}/style.css?v={{version}}">
-{{#if here.schedule}}<link rel="stylesheet" href="{{base}}/grid.css?v={{version}}">{{/if}}
+<link rel="stylesheet" href="{{base}}/bar.css?v={{version}}">
+{{#if sheet}}<link rel="stylesheet" href="{{base}}{{sheet}}?v={{version}}">{{/if}}
+<script type="module" src="{{base}}/clock.js?v={{version}}"></script>
+{{#if script}}<script type="module" src="{{base}}{{script}}?v={{version}}"></script>{{/if}}
 </head>
 <body>
 <header>
+<div class="title">
+<strong class="brand">{{t app.name}}</strong>
+<div class="clock" data-stamp="{{clock.stamp}}" data-zone="{{clock.zone}}" data-format="{{clock.format}}">
+<span>{{date clock.date}}</span>
+<span data-part="hour">{{clock.hour}}</span>:<span data-part="minute">{{clock.minute}}</span>:<span
+data-part="second">{{clock.second}}</span>
+</div>
+</div>
 <nav aria-label="{{t nav.label}}">
 {{#if account}}
 {{#if here.schedule}}
@@ -36,7 +47,6 @@
 {{/if}}
 {{/if}}
 </nav>
-<strong class="brand">{{t app.name}}</strong>
 <div class="corner">
 {{#if account}}
 <form method="post" action="{{base}}/signout">
@@ -84,7 +94,7 @@
 </div>
 </div>
 </header>
-<main>
+<main{{#if here.schedule}} class="wide"{{/if}}>
 {{body}}
 </main>
 </body>

@@ -1,5 +1,9 @@
-<h1>{{cleaner.name}}</h1>
+<h1>{{t title.cleaner}}: {{cleaner.name}}</h1>
+<div class="person">
+<section>
 <dl>
+<dt>{{t cleaner.city}}</dt>
+<dd>{{cleaner.city}}</dd>
 <dt>{{t cleaner.phone}}</dt>
 <dd>{{cleaner.phone}}</dd>
 <dt>{{t cleaner.email}}</dt>
@@ -9,10 +13,12 @@
 </dl>
 <div class="actions">
 <a href="{{base}}/cleaners/{{cleaner.id}}/edit">{{t cleaner.change}}</a>
-<form method="post" action="{{base}}/cleaners/{{cleaner.id}}/remove">
-<input type="hidden" name="csrf" value="{{account.csrf}}">
-<button class="danger">{{t cleaner.remove}}</button>
-</form>
+{{view sure cleaner}}
+</div>
+</section>
+<section>
+{{view notesform}}
+</section>
 </div>
 <h2>{{t absence.heading}}</h2>
 <p class="actions"><a href="{{base}}/cleaners/{{cleaner.id}}/absences/new">{{t absence.add}}</a></p>
@@ -29,13 +35,13 @@
 <tr>
 <td>{{date from_date}}</td>
 <td>{{date to_date}}</td>
-<td>
-<form method="post" action="{{base}}/absences/{{id}}/remove">
-<input type="hidden" name="csrf" value="{{account.csrf}}">
-<button class="danger">{{t absence.remove}}</button>
-</form>
-</td>
+<td>{{view sure absence}}</td>
 </tr>
 {{/each}}
 </tbody>
 </table>
+<h2>{{t shift.week}}</h2>
+<section class="week">
+{{view browse}}
+{{view hourgrid}}
+</section>

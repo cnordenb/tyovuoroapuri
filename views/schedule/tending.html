@@ -1,0 +1,28 @@
+<span class="needs">{{t shift.needed}}: <span class="needed">{{cleaners_needed}}</span></span>
+<ul class="assigned">{{#each assigned}}<li>{{name}}</li>{{/each}}</ul>
+<details class="tend">
+<summary class="button">{{t shift.actions}}</summary>
+{{#if free}}
+<form method="post" action="{{base}}/shifts/{{id}}/assign">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<label>{{t assign.cleaner}}
+<select name="cleaner" required>
+{{#each free}}<option value="{{id}}">{{name}}</option>{{/each}}
+</select>
+</label>
+{{#if assigned}}
+<label>{{t assign.replaces}}
+<select name="replaces">
+<option value="">{{t assign.nobody}}</option>
+{{#each assigned}}<option value="{{id}}">{{name}}</option>{{/each}}
+</select>
+</label>
+{{/if}}
+<button>{{t assign.submit}}</button>
+</form>
+{{else}}
+<p>{{t assign.none}}</p>
+{{/if}}
+<a href="{{base}}/shifts/{{id}}/edit">{{t shift.change}}</a>
+{{view sure shift}}
+</details>

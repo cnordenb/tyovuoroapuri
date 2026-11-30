@@ -21,7 +21,15 @@ const shape = {
   dayFormat: 'text',
   horizonWeeks: 'number',
   scheduleDayFits: 'number',
+  weekFirstHour: 'number',
+  weekLastHour: 'number',
+  cityPattern: 'text',
   places: 'map',
+  sheets: 'map',
+  scripts: 'map',
+  searches: 'lists',
+  sorts: 'lists',
+  sortOrders: 'list',
   sessionCookie: 'text',
   sessionSeconds: 'number',
   languageCookie: 'text',
@@ -36,6 +44,7 @@ const shape = {
   signInWindowSeconds: 'number',
   maxBodyBytes: 'number',
   maxFieldLength: 'number',
+  maxNotesLength: 'number',
   maxCleanersNeeded: 'number',
   pageType: 'text',
   assetTypes: 'map',
@@ -43,17 +52,26 @@ const shape = {
   headers: 'map',
 } as const
 
-type Kinds = { text: string; number: number; list: string[]; map: Record<string, string> }
+type Kinds = {
+  text: string
+  number: number
+  list: string[]
+  map: Record<string, string>
+  lists: Record<string, string[]>
+}
 
 export type Config = { -readonly [Key in keyof typeof shape]: Kinds[(typeof shape)[Key]] }
 
 const isText = (value: unknown): boolean => typeof value === 'string'
 
+const isList = (value: unknown): boolean => Array.isArray(value) && value.every(isText)
+
 const checks: Record<keyof Kinds, (value: unknown) => boolean> = {
   text: isText,
   number: (value) => typeof value === 'number',
-  list: (value) => Array.isArray(value) && value.every(isText),
+  list: isList,
   map: (value) => isRecord(value) && Object.values(value).every(isText),
+  lists: (value) => isRecord(value) && Object.values(value).every(isList),
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

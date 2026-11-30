@@ -37,6 +37,11 @@ const tableRow = /<tr>(.*?)<\/tr>/gs
 const anchor = /<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g
 const choice = /name="language" value="(\w+)"/g
 const spoken = /<html lang="(\w+)"/
+const numbers = /\d+/g
+const escapedAmpersand = '&amp;'
+const ampersand = '&'
+const upcomingChip = /<div class="chip (?:coming|ongoing)[^>]*>(.*?)<\/div>/gs
+const recurringChip = /<div class="chip [^"]*recurring"/g
 
 export async function start(test: TestContext): Promise<Client> {
   let now = setup.now
@@ -89,12 +94,22 @@ export function rows(body: string, table: string): string[] {
 }
 
 export function cells(body: string, kind: string): string[] {
-  const cell = new RegExp('<td\\sclass="' + kind + '">(.*?)</td>', 'gs')
-  return [...body.matchAll(cell)].map(([, inner]) => text(inner))
+  const cell = new RegExp('<(\\w+)\\sclass="' + kind + '">(.*?)</\\1>', 'gs')
+  return [...body.matchAll(cell)].map(([, , inner]) => text(inner))
+}
+
+export function upcoming(body: string): string[] {
+  return [...body.matchAll(upcomingChip)].map(([, inner]) => text(inner))
+}
+
+export function recurringOn(body: string): number {
+  return [...body.matchAll(recurringChip)].length
 }
 
 export function links(body: string): { route: string; label: string }[] {
-  return [...body.matchAll(anchor)].map(([, href, label]) => ({ route: href.slice(base.length), label }))
+  return [...body.matchAll(anchor)].map(([, href, label]) => {
+    return { route: href.slice(base.length).replaceAll(escapedAmpersand, ampersand), label }
+  })
 }
 
 export function linkTo(body: string, label: string): string {
@@ -132,9 +147,10 @@ export async function crawl(client: Client, from: string): Promise<Page[]> {
   const seen = new Map<string, Page>()
   const queue = [from]
   for (let route = queue.shift(); route !== undefined; route = queue.shift()) {
-    if (seen.has(route)) continue
+    const kind = route.replace(numbers, '')
+    if (seen.has(kind)) continue
     const page = await client.get(route)
-    seen.set(route, page)
+    seen.set(kind, page)
     queue.push(page.location, ...links(page.body).map((link) => link.route))
   }
   return [...seen.values()].filter((page) => page.location === '')

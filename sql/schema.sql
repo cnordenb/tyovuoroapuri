@@ -123,3 +123,18 @@ BEGIN
   WHERE shift_id = NEW.id
   AND cleaner_id IN (SELECT cleaner_id FROM blocked WHERE shift_id = NEW.id);
 END;
+
+CREATE TABLE IF NOT EXISTS customer_note (
+  customer_id INTEGER PRIMARY KEY REFERENCES customer (id) ON DELETE CASCADE,
+  notes TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS cleaner_note (
+  cleaner_id INTEGER PRIMARY KEY REFERENCES cleaner (id) ON DELETE CASCADE,
+  notes TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS cleaner_home (
+  cleaner_id INTEGER PRIMARY KEY REFERENCES cleaner (id) ON DELETE CASCADE,
+  city TEXT NOT NULL
+) STRICT;

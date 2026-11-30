@@ -1,0 +1,7 @@
+<thead>
+<tr>
+{{#each finder.columns}}
+<th scope="col"{{#if order}} aria-sort="{{order}}"{{/if}}><a href="{{base}}{{route}}">{{t sort key}}</a></th>
+{{/each}}
+</tr>
+</thead>

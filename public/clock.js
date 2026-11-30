@@ -1,19 +1,39 @@
-const sizes = [86400, 3600, 60, 1]
+const clock = document.querySelector('.clock')
+const [date, ...units] = clock.querySelectorAll('span')
+const { stamp, zone, format } = clock.dataset
+const ahead = Number(stamp) - Date.now()
+const renews = document.querySelector('.grid') !== null
+const token = /\{(\w+)\}/g
 const tick = 1000
-const digits = 2
-const units = [...document.querySelectorAll('.clock span')]
-const first = units.reduce((total, unit, index) => total + Number(unit.textContent) * sizes[index + 1], 0)
-const started = Date.now()
+const paired = '2-digit'
+const formatter = new Intl.DateTimeFormat(document.documentElement.lang, {
+  timeZone: zone,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: paired,
+  day: paired,
+  hour: paired,
+  minute: paired,
+  second: paired,
+})
+
+function read() {
+  const moment = formatter.formatToParts(new Date(Date.now() + ahead))
+  return Object.fromEntries(moment.map(({ type, value }) => [type, value]))
+}
+
+function turned(today) {
+  const before = date.textContent
+  date.textContent = today
+  return renews && before !== today
+}
 
 function show() {
-  const now = first + Math.floor((Date.now() - started) / tick)
-  if (now >= sizes[0]) {
-    location.reload()
-    return
-  }
-  units.forEach((unit, index) => {
-    unit.textContent = String(Math.floor((now % sizes[index]) / sizes[index + 1])).padStart(digits, '0')
+  const parts = read()
+  units.forEach((unit) => {
+    unit.textContent = parts[unit.dataset.part]
   })
+  if (turned(format.replace(token, (whole, name) => parts[name]))) location.reload()
 }
 
 setInterval(show, tick)
