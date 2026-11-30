@@ -1,0 +1,41 @@
+<h1>{{cleaner.name}}</h1>
+<dl>
+<dt>{{t cleaner.phone}}</dt>
+<dd>{{cleaner.phone}}</dd>
+<dt>{{t cleaner.email}}</dt>
+<dd>{{cleaner.email}}</dd>
+<dt>{{t cleaner.username}}</dt>
+<dd>{{cleaner.username}}</dd>
+</dl>
+<div class="actions">
+<a href="{{base}}/cleaners/{{cleaner.id}}/edit">{{t cleaner.change}}</a>
+<form method="post" action="{{base}}/cleaners/{{cleaner.id}}/remove">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<button class="danger">{{t cleaner.remove}}</button>
+</form>
+</div>
+<h2>{{t absence.heading}}</h2>
+<p class="actions"><a href="{{base}}/cleaners/{{cleaner.id}}/absences/new">{{t absence.add}}</a></p>
+<table id="absences">
+<thead>
+<tr>
+<th scope="col">{{t absence.from}}</th>
+<th scope="col">{{t absence.to}}</th>
+<th scope="col">{{t shift.actions}}</th>
+</tr>
+</thead>
+<tbody>
+{{#each absences}}
+<tr>
+<td>{{date from_date}}</td>
+<td>{{date to_date}}</td>
+<td>
+<form method="post" action="{{base}}/absences/{{id}}/remove">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<button class="danger">{{t absence.remove}}</button>
+</form>
+</td>
+</tr>
+{{/each}}
+</tbody>
+</table>

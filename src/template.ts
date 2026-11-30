@@ -1,0 +1,140 @@
+import { readdirSync } from 'node:fs'
+import { join, parse } from 'node:path'
+import { isRecord, readJson, readText } from './config.ts'
+
+export type Model = Record<string, unknown>
+
+export type Speech = { translate: (key: string) => string; date: (value: string) => string }
+
+type Parts = { path: string; body: Node[]; otherwise: Node[] }
+
+type Block = ({ kind: 'each' } & Parts) | ({ kind: 'if' } & Parts)
+
+type Node =
+  | { kind: 'text'; text: string }
+  | { kind: 'value'; path: string }
+  | { kind: 'date'; path: string }
+  | { kind: 't'; key: string; path: string }
+  | Block
+
+export type Views = Map<string, Node[]>
+
+export type Locales = Map<string, Map<string, string>>
+
+export class Safe {
+  html: string
+
+  constructor(html: string) {
+    this.html = html
+  }
+}
+
+const tag = /\{\{\s*([#/]?)([\w.]+)\s*([\w.]*)\s*([\w.]*)\s*\}\}/g
+const unsafe = /[&<>"']/g
+const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+const extension = '.html'
+
+export function escape(text: string): string {
+  return text.replace(unsafe, (character) => entities[character])
+}
+
+function leaf(word: string, first: string, second: string): Node {
+  if (first && word === 't') return { kind: 't', key: first, path: second }
+  if (first && word === 'date') return { kind: 'date', path: first }
+  return { kind: 'value', path: word }
+}
+
+function open(word: string, path: string): Block {
+  if (word !== 'each' && word !== 'if') throw new Error(word)
+  return { kind: word, path, body: [], otherwise: [] }
+}
+
+export function compile(source: string): Node[] {
+  const root: Node[] = []
+  const blocks: Block[] = []
+  const targets: Node[][] = [root]
+  let last = 0
+  for (const match of source.matchAll(tag)) {
+    const [whole, sigil, word, first, second] = match
+    targets[0].push({ kind: 'text', text: source.slice(last, match.index) })
+    last = match.index + whole.length
+    if (sigil === '#') {
+      const block = open(word, first)
+      targets[0].push(block)
+      blocks.unshift(block)
+      targets.unshift(block.body)
+    } else if (sigil === '/') {
+      blocks.shift()
+      targets.shift()
+    } else if (word === 'else') targets[0] = blocks[0].otherwise
+    else targets[0].push(leaf(word, first, second))
+  }
+  root.push({ kind: 'text', text: source.slice(last) })
+  return root
+}
+
+function lookup(scopes: unknown[], path: string): unknown {
+  const [head, ...rest] = path.split('.')
+  const scope = scopes.find((candidate) => isRecord(candidate) && head in candidate)
+  const start = isRecord(scope) ? scope[head] : undefined
+  return rest.reduce((value, key) => (isRecord(value) ? value[key] : undefined), start)
+}
+
+function show(value: unknown): string {
+  if (value instanceof Safe) return value.html
+  return value === undefined || value === null ? '' : escape(String(value))
+}
+
+function holds(value: unknown): boolean {
+  return Array.isArray(value) ? value.length > 0 : Boolean(value)
+}
+
+function keyOf(node: { key: string; path: string }, scopes: unknown[]): string {
+  return node.path ? [node.key, lookup(scopes, node.path)].join('.') : node.key
+}
+
+function renderNode(node: Node, scopes: unknown[], speech: Speech): string {
+  if (node.kind === 'text') return node.text
+  if (node.kind === 't') return escape(speech.translate(keyOf(node, scopes)))
+  const value = lookup(scopes, node.path)
+  if (node.kind === 'value') return show(value)
+  if (node.kind === 'date') return escape(speech.date(String(value)))
+  if (node.kind === 'if') return render(holds(value) ? node.body : node.otherwise, scopes, speech)
+  const items = Array.isArray(value) ? value : []
+  return items.map((item) => render(node.body, [item, ...scopes], speech)).join('')
+}
+
+export function render(nodes: Node[], scopes: unknown[], speech: Speech): string {
+  return nodes.map((node) => renderNode(node, scopes, speech)).join('')
+}
+
+function view(views: Views, name: string): Node[] {
+  const found = views.get(name)
+  if (!found) throw new Error(name)
+  return found
+}
+
+export function renderPage(views: Views, page: string, model: Model, speech: Speech): string {
+  const body = new Safe(render(view(views, page), [model], speech))
+  return render(view(views, 'layout'), [{ ...model, page, body }], speech)
+}
+
+export function loadViews(folder: string): Views {
+  const files = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith(extension))
+  return new Map(files.map((file) => [parse(file).name, compile(readText(join(folder, file)))]))
+}
+
+function flatten(value: unknown, prefix: string[] = []): [string, string][] {
+  if (!isRecord(value)) return [[prefix.join('.'), String(value)]]
+  return Object.entries(value).flatMap(([key, inner]) => flatten(inner, [...prefix, key]))
+}
+
+export function loadLocales(folder: string, languages: string[]): Locales {
+  return new Map(languages.map((code) => [code, new Map(flatten(readJson(join(folder, code + '.json'))))]))
+}
+
+export function translate(locales: Locales, language: string, key: string): string {
+  const text = locales.get(language)?.get(key)
+  if (text === undefined) throw new Error(key)
+  return text
+}

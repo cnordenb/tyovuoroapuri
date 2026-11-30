@@ -1,0 +1,126 @@
+{
+  "app": {
+    "name": "Työvuoroapuri"
+  },
+  "title": {
+    "signin": "Kirjaudu sisään",
+    "overview": "Asiakkaat",
+    "customer": "Asiakas",
+    "customerform": "Asiakkaan tiedot",
+    "shiftform": "Työvuoro",
+    "recurrenceform": "Toistuva työvuoro",
+    "cleaners": "Siivoojat",
+    "cleaner": "Siivooja",
+    "cleanerform": "Siivoojan tiedot",
+    "absenceform": "Poissaolo",
+    "myshifts": "Omat työvuorot",
+    "notice": "Ilmoitus"
+  },
+  "nav": {
+    "label": "Päävalikko",
+    "overview": "Asiakkaat",
+    "cleaners": "Siivoojat",
+    "signout": "Kirjaudu ulos",
+    "home": "Etusivulle"
+  },
+  "language": {
+    "label": "Kieli"
+  },
+  "signin": {
+    "username": "Käyttäjätunnus",
+    "password": "Salasana",
+    "submit": "Kirjaudu"
+  },
+  "error": {
+    "signin": "Väärä käyttäjätunnus tai salasana.",
+    "locked": "Liian monta yritystä. Yritä myöhemmin uudelleen.",
+    "invalid": "Tarkista tiedot ja yritä uudelleen.",
+    "taken": "Käyttäjätunnus on jo käytössä."
+  },
+  "overview": {
+    "shift": "Seuraava työvuoro",
+    "status": "Tila",
+    "none": "Ei tulevia työvuoroja"
+  },
+  "status": {
+    "assigned": "Täytetty",
+    "unassigned": "Avoin"
+  },
+  "customer": {
+    "name": "Asiakas",
+    "address": "Osoite",
+    "contact": "Yhteystieto",
+    "since": "Asiakas alkaen",
+    "add": "Lisää asiakas",
+    "change": "Muokkaa asiakasta",
+    "remove": "Poista asiakas"
+  },
+  "shift": {
+    "upcoming": "Tulevat työvuorot",
+    "add": "Lisää yksittäinen työvuoro",
+    "date": "Päivä",
+    "time": "Kellonaika",
+    "start": "Alkaa",
+    "end": "Päättyy",
+    "needed": "Siivoojia tarvitaan",
+    "assigned": "Määrätyt siivoojat",
+    "actions": "Toiminnot",
+    "change": "Muokkaa",
+    "remove": "Poista"
+  },
+  "assign": {
+    "heading": "Määrää siivooja",
+    "cleaner": "Siivooja",
+    "replaces": "Korvaa",
+    "nobody": "Ei ketään",
+    "submit": "Määrää"
+  },
+  "recurrence": {
+    "heading": "Toistuvat työvuorot",
+    "add": "Lisää toistuva työvuoro",
+    "weekday": "Viikonpäivä",
+    "from": "Alkaen",
+    "until": "Päättyen (valinnainen)",
+    "open": "Toistaiseksi",
+    "remove": "Poista"
+  },
+  "weekday": {
+    "1": "maanantai",
+    "2": "tiistai",
+    "3": "keskiviikko",
+    "4": "torstai",
+    "5": "perjantai",
+    "6": "lauantai",
+    "7": "sunnuntai"
+  },
+  "cleaner": {
+    "name": "Nimi",
+    "phone": "Puhelin",
+    "email": "Sähköposti",
+    "username": "Käyttäjätunnus",
+    "password": "Salasana",
+    "passwordKeep": "Jätä salasana tyhjäksi, jos sitä ei vaihdeta.",
+    "add": "Lisää siivooja",
+    "change": "Muokkaa siivoojaa",
+    "remove": "Poista siivooja"
+  },
+  "absence": {
+    "heading": "Poissaolot",
+    "add": "Lisää poissaolo",
+    "from": "Alkaa",
+    "to": "Päättyy",
+    "remove": "Poista"
+  },
+  "form": {
+    "save": "Tallenna"
+  },
+  "notice": {
+    "missing": "Sivua ei löytynyt.",
+    "forbidden": "Sinulla ei ole oikeutta tähän sivuun.",
+    "back": "Takaisin asiakkaaseen"
+  },
+  "refused": {
+    "overlap": "Siivoojalla on jo päällekkäinen työvuoro.",
+    "absent": "Siivooja on poissa työvuoron päivänä."
+  }
+}

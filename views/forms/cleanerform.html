@@ -1,0 +1,28 @@
+<h1>{{t title.cleanerform}}</h1>
+<form class="fields" method="post">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<label>{{t cleaner.name}}
+<input name="name" value="{{values.name}}" required>
+</label>
+<label>{{t cleaner.phone}}
+<input type="tel" name="phone" value="{{values.phone}}" required>
+</label>
+<label>{{t cleaner.email}}
+<input type="email" name="email" value="{{values.email}}" required>
+</label>
+<label>{{t cleaner.username}}
+<input name="username" value="{{values.username}}" autocomplete="off" required>
+</label>
+{{#if adding}}
+<label>{{t cleaner.password}}
+<input type="password" name="password" autocomplete="new-password" required>
+</label>
+{{else}}
+<label>{{t cleaner.password}}
+<input type="password" name="password" autocomplete="new-password" aria-describedby="keep">
+</label>
+<p id="keep">{{t cleaner.passwordKeep}}</p>
+{{/if}}
+<button>{{t form.save}}</button>
+</form>
+{{#if error}}<p role="alert">{{t error error}}</p>{{/if}}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t title page}} – {{t app.name}}</title>
+<link rel="stylesheet" href="{{base}}/style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="{{base}}/">{{t app.name}}</a>
+{{#if account.supervisor}}
+<nav aria-label="{{t nav.label}}">
+<a href="{{base}}/">{{t nav.overview}}</a>
+<a href="{{base}}/cleaners">{{t nav.cleaners}}</a>
+</nav>
+{{/if}}
+{{#if account}}
+<form method="post" action="{{base}}/signout">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<span>{{account.username}}</span>
+<button>{{t nav.signout}}</button>
+</form>
+{{/if}}
+<details id="languages">
+<summary aria-label="{{t language.label}}">
+{{#each languages}}{{#if current}}<img class="flag" src="{{base}}/flags/{{code}}.svg" alt="{{name}}">{{/if}}{{/each}}
+</summary>
+<form method="post" action="{{base}}/language">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<input type="hidden" name="back" value="{{back}}">
+{{#each languages}}
+<button name="language" value="{{code}}" lang="{{code}}"{{#if current}} aria-current="true"{{/if}}>
+<img class="flag" src="{{base}}/flags/{{code}}.svg" alt="{{name}}">
+</button>
+{{/each}}
+</form>
+</details>
+</header>
+<main>
+{{body}}
+</main>
+</body>
+</html>

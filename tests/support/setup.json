@@ -1,0 +1,54 @@
+{
+  "config": "config/app.json",
+  "now": "2026-12-01T06:00:00Z",
+  "later": "2026-12-08T06:00:00Z",
+  "overrides": {
+    "database": ":memory:",
+    "port": 0,
+    "seed": "tests/support/fixture.json",
+    "passwordCost": 1024
+  },
+  "rules": {
+    "codeFolders": ["src", "tests", "sql", "views", "public"],
+    "scriptFolders": ["src", "tests"],
+    "scriptExtension": ".ts",
+    "functionLines": 60,
+    "commentMarks": {
+      ".sql": "--",
+      ".svg": "<!--",
+      ".html": "<!--",
+      ".css": "/*"
+    }
+  },
+  "inputs": {
+    "customer": {
+      "name": "Uusi Koeasiakas",
+      "address": "Uusikatu 5",
+      "contact": "uusi@example.com",
+      "customer_since": "2026-11-15"
+    },
+    "cleaner": {
+      "name": "Daniel Koehenkilö",
+      "phone": "040 000 0004",
+      "email": "daniel@example.com",
+      "username": "daniel",
+      "password": "koe-salasana-4"
+    },
+    "shift": {
+      "in_days": 5,
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "cleaners_needed": "1"
+    },
+    "change": {
+      "in_days": 2,
+      "start_time": "15:30",
+      "end_time": "17:30",
+      "cleaners_needed": "1"
+    },
+    "absence": {
+      "from_in_days": 6,
+      "to_in_days": 7
+    }
+  }
+}

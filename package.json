@@ -1,0 +1,19 @@
+{
+  "name": "tyovuoroapuri",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/main.ts config/app.json",
+    "check": "tsc -p config/tsconfig.json",
+    "test": "node --test tests/access.test.ts tests/cleaners.test.ts tests/customer.test.ts tests/locales.test.ts tests/overview.test.ts tests/rules.test.ts",
+    "coverage": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=target/coverage/typescript/lcov.info tests/access.test.ts tests/cleaners.test.ts tests/customer.test.ts tests/locales.test.ts tests/overview.test.ts tests/rules.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  }
+}

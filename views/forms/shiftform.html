@@ -1,0 +1,18 @@
+<h1>{{t title.shiftform}}</h1>
+<form class="fields" method="post">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<label>{{t shift.date}}
+<input type="date" name="date" value="{{values.date}}" required>
+</label>
+<label>{{t shift.start}}
+<input type="time" name="start_time" value="{{values.start_time}}" required>
+</label>
+<label>{{t shift.end}}
+<input type="time" name="end_time" value="{{values.end_time}}" required>
+</label>
+<label>{{t shift.needed}}
+<input type="number" name="cleaners_needed" value="{{values.cleaners_needed}}" min="1" required>
+</label>
+<button>{{t form.save}}</button>
+</form>
+{{#if error}}<p role="alert">{{t error error}}</p>{{/if}}

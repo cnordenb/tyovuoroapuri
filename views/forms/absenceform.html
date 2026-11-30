@@ -1,0 +1,12 @@
+<h1>{{t title.absenceform}}</h1>
+<form class="fields" method="post">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<label>{{t absence.from}}
+<input type="date" name="from_date" value="{{values.from_date}}" required>
+</label>
+<label>{{t absence.to}}
+<input type="date" name="to_date" value="{{values.to_date}}" required>
+</label>
+<button>{{t form.save}}</button>
+</form>
+{{#if error}}<p role="alert">{{t error error}}</p>{{/if}}

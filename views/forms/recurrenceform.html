@@ -1,0 +1,32 @@
+<h1>{{t title.recurrenceform}}</h1>
+<form class="fields" method="post">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<label>{{t recurrence.weekday}}
+<select name="weekday" required>
+<option value="1">{{t weekday.1}}</option>
+<option value="2">{{t weekday.2}}</option>
+<option value="3">{{t weekday.3}}</option>
+<option value="4">{{t weekday.4}}</option>
+<option value="5">{{t weekday.5}}</option>
+<option value="6">{{t weekday.6}}</option>
+<option value="7">{{t weekday.7}}</option>
+</select>
+</label>
+<label>{{t shift.start}}
+<input type="time" name="start_time" value="{{values.start_time}}" required>
+</label>
+<label>{{t shift.end}}
+<input type="time" name="end_time" value="{{values.end_time}}" required>
+</label>
+<label>{{t shift.needed}}
+<input type="number" name="cleaners_needed" value="{{values.cleaners_needed}}" min="1" required>
+</label>
+<label>{{t recurrence.from}}
+<input type="date" name="next_date" value="{{values.next_date}}" required>
+</label>
+<label>{{t recurrence.until}}
+<input type="date" name="until_date" value="{{values.until_date}}">
+</label>
+<button>{{t form.save}}</button>
+</form>
+{{#if error}}<p role="alert">{{t error error}}</p>{{/if}}

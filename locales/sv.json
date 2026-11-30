@@ -1,0 +1,126 @@
+{
+  "app": {
+    "name": "Työvuoroapuri"
+  },
+  "title": {
+    "signin": "Logga in",
+    "overview": "Kunder",
+    "customer": "Kund",
+    "customerform": "Kundens uppgifter",
+    "shiftform": "Arbetspass",
+    "recurrenceform": "Återkommande arbetspass",
+    "cleaners": "Städare",
+    "cleaner": "Städare",
+    "cleanerform": "Städarens uppgifter",
+    "absenceform": "Frånvaro",
+    "myshifts": "Mina arbetspass",
+    "notice": "Meddelande"
+  },
+  "nav": {
+    "label": "Huvudmeny",
+    "overview": "Kunder",
+    "cleaners": "Städare",
+    "signout": "Logga ut",
+    "home": "Till startsidan"
+  },
+  "language": {
+    "label": "Språk"
+  },
+  "signin": {
+    "username": "Användarnamn",
+    "password": "Lösenord",
+    "submit": "Logga in"
+  },
+  "error": {
+    "signin": "Fel användarnamn eller lösenord.",
+    "locked": "För många försök. Försök igen senare.",
+    "invalid": "Kontrollera uppgifterna och försök igen.",
+    "taken": "Användarnamnet används redan."
+  },
+  "overview": {
+    "shift": "Nästa arbetspass",
+    "status": "Status",
+    "none": "Inga kommande arbetspass"
+  },
+  "status": {
+    "assigned": "Tillsatt",
+    "unassigned": "Ej tillsatt"
+  },
+  "customer": {
+    "name": "Kund",
+    "address": "Adress",
+    "contact": "Kontaktuppgift",
+    "since": "Kund sedan",
+    "add": "Lägg till kund",
+    "change": "Ändra kund",
+    "remove": "Ta bort kund"
+  },
+  "shift": {
+    "upcoming": "Kommande arbetspass",
+    "add": "Lägg till enskilt arbetspass",
+    "date": "Dag",
+    "time": "Klockslag",
+    "start": "Börjar",
+    "end": "Slutar",
+    "needed": "Städare som behövs",
+    "assigned": "Tilldelade städare",
+    "actions": "Åtgärder",
+    "change": "Ändra",
+    "remove": "Ta bort"
+  },
+  "assign": {
+    "heading": "Tilldela städare",
+    "cleaner": "Städare",
+    "replaces": "Ersätter",
+    "nobody": "Ingen",
+    "submit": "Tilldela"
+  },
+  "recurrence": {
+    "heading": "Återkommande arbetspass",
+    "add": "Lägg till återkommande arbetspass",
+    "weekday": "Veckodag",
+    "from": "Från och med",
+    "until": "Till och med (valfritt)",
+    "open": "Tills vidare",
+    "remove": "Ta bort"
+  },
+  "weekday": {
+    "1": "måndag",
+    "2": "tisdag",
+    "3": "onsdag",
+    "4": "torsdag",
+    "5": "fredag",
+    "6": "lördag",
+    "7": "söndag"
+  },
+  "cleaner": {
+    "name": "Namn",
+    "phone": "Telefon",
+    "email": "E-post",
+    "username": "Användarnamn",
+    "password": "Lösenord",
+    "passwordKeep": "Lämna lösenordet tomt om det inte ska bytas.",
+    "add": "Lägg till städare",
+    "change": "Ändra städare",
+    "remove": "Ta bort städare"
+  },
+  "absence": {
+    "heading": "Frånvaro",
+    "add": "Lägg till frånvaro",
+    "from": "Börjar",
+    "to": "Slutar",
+    "remove": "Ta bort"
+  },
+  "form": {
+    "save": "Spara"
+  },
+  "notice": {
+    "missing": "Sidan hittades inte.",
+    "forbidden": "Du har inte rätt att se den här sidan.",
+    "back": "Tillbaka till kunden"
+  },
+  "refused": {
+    "overlap": "Städaren har redan ett överlappande arbetspass.",
+    "absent": "Städaren är frånvarande den dag arbetspasset infaller."
+  }
+}

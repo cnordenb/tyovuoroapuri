@@ -1,9 +1,14 @@
 # Instructions for AI agents
 
-{{PROJECT_NAME}}: {{PROJECT_DESCRIPTION}}
+Työvuoroapuri: A work shift management system for a cleaning firm. The supervisor assigns cleaners to the shifts of
+customers, and each cleaner sees their own shifts. A demo prototype that holds fabricated data only.
 
-- Stack: {{STACK}}
-- Run the tests: `{{TEST_COMMAND}}`
+- Stack: TypeScript, run as it is by Node.js 22.18 or newer, with no runtime dependencies: `node:http` for the web
+  server, `node:sqlite` for the SQLite database, `node:test` for the tests. `typescript` 5.9 only checks the types
+  (`npm run check`). Never `npm install`; `npm ci` installs the three packages of the hand-written `package-lock.json`.
+- No data in the code (Rule 31): texts are in `locales/`, pages in `views/`, SQL in `sql/`, settings in
+  `config/app.json`, demo data in `seed/`. Test 41 fails on a string of two words or more in a `.ts` file.
+- Run the tests: `npm test`
 - Check the rules a script can check: `bash .github/scripts/check-rules.sh` (Git Bash on Windows)
 
 ## Read before changing anything

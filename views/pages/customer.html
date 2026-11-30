@@ -1,0 +1,103 @@
+<h1>{{customer.name}}</h1>
+<dl>
+<dt>{{t customer.address}}</dt>
+<dd>{{customer.address}}</dd>
+<dt>{{t customer.contact}}</dt>
+<dd>{{customer.contact}}</dd>
+<dt>{{t customer.since}}</dt>
+<dd>{{date customer.customer_since}}</dd>
+</dl>
+<div class="actions">
+<a href="{{base}}/customers/{{customer.id}}/edit">{{t customer.change}}</a>
+<form method="post" action="{{base}}/customers/{{customer.id}}/remove">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<button class="danger">{{t customer.remove}}</button>
+</form>
+</div>
+<h2>{{t shift.upcoming}}</h2>
+<p class="actions">
+<a href="{{base}}/customers/{{customer.id}}/shifts/new">{{t shift.add}}</a>
+<a href="{{base}}/customers/{{customer.id}}/recurrences/new">{{t recurrence.add}}</a>
+</p>
+<table id="shifts">
+<thead>
+<tr>
+<th scope="col">{{t shift.date}}</th>
+<th scope="col">{{t shift.time}}</th>
+<th scope="col">{{t shift.needed}}</th>
+<th scope="col">{{t shift.assigned}}</th>
+<th scope="col">{{t overview.status}}</th>
+<th scope="col">{{t assign.heading}}</th>
+<th scope="col">{{t shift.actions}}</th>
+</tr>
+</thead>
+<tbody>
+{{#each shifts}}
+<tr>
+<td class="day">{{date date}}</td>
+<td>{{start_time}}–{{end_time}}</td>
+<td class="needed">{{cleaners_needed}}</td>
+<td class="assigned"><ul>{{#each assigned}}<li>{{name}}</li>{{/each}}</ul></td>
+{{#if staffed}}
+<td class="staffed">{{t status.assigned}}</td>
+{{else}}
+<td class="open">{{t status.unassigned}}</td>
+{{/if}}
+<td>
+<form method="post" action="{{base}}/shifts/{{id}}/assign">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<label>{{t assign.cleaner}}
+<select name="cleaner" required>
+{{#each free}}<option value="{{id}}">{{name}}</option>{{/each}}
+</select>
+</label>
+{{#if assigned}}
+<label>{{t assign.replaces}}
+<select name="replaces">
+<option value="">{{t assign.nobody}}</option>
+{{#each assigned}}<option value="{{id}}">{{name}}</option>{{/each}}
+</select>
+</label>
+{{/if}}
+<button>{{t assign.submit}}</button>
+</form>
+</td>
+<td>
+<a href="{{base}}/shifts/{{id}}/edit">{{t shift.change}}</a>
+<form method="post" action="{{base}}/shifts/{{id}}/remove">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<button class="danger">{{t shift.remove}}</button>
+</form>
+</td>
+</tr>
+{{/each}}
+</tbody>
+</table>
+<h2>{{t recurrence.heading}}</h2>
+<table id="recurrences">
+<thead>
+<tr>
+<th scope="col">{{t recurrence.weekday}}</th>
+<th scope="col">{{t shift.time}}</th>
+<th scope="col">{{t shift.needed}}</th>
+<th scope="col">{{t recurrence.until}}</th>
+<th scope="col">{{t shift.actions}}</th>
+</tr>
+</thead>
+<tbody>
+{{#each recurrences}}
+<tr>
+<td>{{t weekday weekday}}</td>
+<td>{{start_time}}–{{end_time}}</td>
+<td>{{cleaners_needed}}</td>
+<td>{{#if until_date}}{{date until_date}}{{else}}{{t recurrence.open}}{{/if}}</td>
+<td>
+<form method="post" action="{{base}}/recurrences/{{id}}/remove">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<button class="danger">{{t recurrence.remove}}</button>
+</form>
+</td>
+</tr>
+{{/each}}
+</tbody>
+</table>

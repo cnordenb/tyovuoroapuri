@@ -1,5 +1,5 @@
 exempt_folders="documentation/DEVLOG"
-code_pattern='\.(sh|ya?ml)$'
+code_pattern='\.(sh|ya?ml|ts|sql|html|css|svg)$'
 
 errors=0
 template="${TEMPLATE:-false}"

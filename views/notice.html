@@ -1,0 +1,8 @@
+<h1>{{t title.notice}}</h1>
+{{#if reason}}
+<p role="alert">{{t refused reason}}</p>
+<p><a href="{{base}}{{back}}">{{t notice.back}}</a></p>
+{{else}}
+<p role="alert">{{t notice code}}</p>
+<p><a href="{{base}}/">{{t nav.home}}</a></p>
+{{/if}}

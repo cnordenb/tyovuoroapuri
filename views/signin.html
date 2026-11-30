@@ -1,0 +1,13 @@
+<section class="signin">
+<h1>{{t title.signin}}</h1>
+<form class="fields" method="post">
+<label>{{t signin.username}}
+<input name="username" value="{{username}}" autocomplete="username" required>
+</label>
+<label>{{t signin.password}}
+<input type="password" name="password" autocomplete="current-password" required>
+</label>
+<button>{{t signin.submit}}</button>
+</form>
+{{#if error}}<p role="alert">{{t error error}}</p>{{/if}}
+</section>

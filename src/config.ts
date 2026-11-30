@@ -1,0 +1,69 @@
+import { readFileSync } from 'node:fs'
+
+const shape = {
+  host: 'text',
+  port: 'number',
+  basePath: 'text',
+  aliasPaths: 'list',
+  database: 'text',
+  schema: 'text',
+  queries: 'text',
+  views: 'text',
+  locales: 'text',
+  assets: 'map',
+  seed: 'text',
+  languages: 'map',
+  defaultLanguage: 'text',
+  timeZone: 'text',
+  dateFormat: 'map',
+  horizonWeeks: 'number',
+  sessionCookie: 'text',
+  sessionSeconds: 'number',
+  languageCookie: 'text',
+  languageSeconds: 'number',
+  cookieFormat: 'text',
+  tokenBytes: 'number',
+  passwordSaltBytes: 'number',
+  passwordKeyBytes: 'number',
+  passwordCost: 'number',
+  signInMaxFailures: 'number',
+  signInWindowSeconds: 'number',
+  maxBodyBytes: 'number',
+  maxFieldLength: 'number',
+  maxCleanersNeeded: 'number',
+  pageType: 'text',
+  assetTypes: 'map',
+  headers: 'map',
+} as const
+
+type Kinds = { text: string; number: number; list: string[]; map: Record<string, string> }
+
+export type Config = { -readonly [Key in keyof typeof shape]: Kinds[(typeof shape)[Key]] }
+
+const isText = (value: unknown): boolean => typeof value === 'string'
+
+const checks: Record<keyof Kinds, (value: unknown) => boolean> = {
+  text: isText,
+  number: (value) => typeof value === 'number',
+  list: (value) => Array.isArray(value) && value.every(isText),
+  map: (value) => isRecord(value) && Object.values(value).every(isText),
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function readText(path: string): string {
+  return readFileSync(path, 'utf8')
+}
+
+export function readJson(path: string): unknown {
+  return JSON.parse(readText(path))
+}
+
+export function toConfig(raw: unknown): Config {
+  const source = isRecord(raw) ? raw : {}
+  const wrong = Object.entries(shape).filter(([key, kind]) => !checks[kind](source[key]))
+  if (wrong.length > 0) throw new Error(wrong.map(([key]) => key).join())
+  return source as Config
+}

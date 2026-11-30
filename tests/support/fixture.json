@@ -1,0 +1,103 @@
+{
+  "supervisors": [
+    {
+      "username": "esimies",
+      "password": "koe-salasana-0"
+    }
+  ],
+  "cleaners": [
+    {
+      "name": "Aino Koesiivooja",
+      "phone": "040 000 0001",
+      "email": "aino@example.com",
+      "username": "aino",
+      "password": "koe-salasana-1",
+      "absences": []
+    },
+    {
+      "name": "Bertil Provstädare",
+      "phone": "040 000 0002",
+      "email": "bertil@example.com",
+      "username": "bertil",
+      "password": "koe-salasana-2",
+      "absences": []
+    },
+    {
+      "name": "Cecilia Testcleaner",
+      "phone": "040 000 0003",
+      "email": "cecilia@example.com",
+      "username": "cecilia",
+      "password": "koe-salasana-3",
+      "absences": [
+        {
+          "from_in_days": 2,
+          "to_in_days": 4
+        }
+      ]
+    }
+  ],
+  "customers": [
+    {
+      "name": "Koetoimisto",
+      "address": "Koekatu 1",
+      "contact": "toimisto@example.com",
+      "customer_since": "2021-03-01",
+      "shifts": [
+        {
+          "in_days": -1,
+          "start_time": "07:00",
+          "end_time": "09:00",
+          "cleaners_needed": 1,
+          "cleaners": []
+        },
+        {
+          "in_days": 1,
+          "start_time": "09:00",
+          "end_time": "11:00",
+          "cleaners_needed": 1,
+          "cleaners": ["aino"]
+        },
+        {
+          "in_days": 3,
+          "start_time": "12:00",
+          "end_time": "14:00",
+          "cleaners_needed": 1,
+          "cleaners": []
+        }
+      ],
+      "recurrences": []
+    },
+    {
+      "name": "Koekoulu",
+      "address": "Koekuja 2",
+      "contact": "koulu@example.com",
+      "customer_since": "2023-08-14",
+      "shifts": [
+        {
+          "in_days": 1,
+          "start_time": "10:00",
+          "end_time": "12:00",
+          "cleaners_needed": 2,
+          "cleaners": ["bertil"]
+        }
+      ],
+      "recurrences": []
+    },
+    {
+      "name": "Koekauppa",
+      "address": "Koetie 3",
+      "contact": "kauppa@example.com",
+      "customer_since": "2025-01-20",
+      "shifts": [
+        {
+          "in_days": 2,
+          "start_time": "09:00",
+          "end_time": "10:00",
+          "cleaners_needed": 1,
+          "cleaners": []
+        }
+      ],
+      "recurrences": []
+    }
+  ]
+}

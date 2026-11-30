@@ -1,0 +1,18 @@
+<h1>{{t title.customerform}}</h1>
+<form class="fields" method="post">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<label>{{t customer.name}}
+<input name="name" value="{{values.name}}" required>
+</label>
+<label>{{t customer.address}}
+<input name="address" value="{{values.address}}" required>
+</label>
+<label>{{t customer.contact}}
+<input name="contact" value="{{values.contact}}" required>
+</label>
+<label>{{t customer.since}}
+<input type="date" name="customer_since" value="{{values.customer_since}}" required>
+</label>
+<button>{{t form.save}}</button>
+</form>
+{{#if error}}<p role="alert">{{t error error}}</p>{{/if}}

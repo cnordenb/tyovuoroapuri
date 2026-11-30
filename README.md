@@ -1,49 +1,60 @@
-<!-- template:start -->
-> [!NOTE]
-> **This repository is a template.** Create a repository from it, open the new repository in Claude Code and run
-> `/project-setup`. It asks one question, the project's name and what it is for, fills in what is known and removes
-> this note. The other placeholders, such as the stack, are filled in later, as the work makes them known. With
-> another AI agent, ask it to follow `.claude/skills/project-setup/SKILL.md`; by hand, replace the project's name,
-> purpose and owner where you find `{{`, and delete this note.
->
-> What comes with it, so that no agent needs the same things explained twice:
->
-> - `AGENTS.md` and `CLAUDE.md`: what an agent reads first, what it must never do, and when a change is done.
-> - `documentation/`: rules, requirements, tests, a maintainer's guide, terms, decisions and a development log in
->   parts of at most 1000 lines.
-> - `.claude/skills/`: procedures for the log, `TESTS.md`, `MAINTAINER.md`, `TERMINOLOGY.md` and a check of the rules,
->   and `ub-mode`, principles for writing code, whose tools crapper, dryer and mutator stay outside the project.
-> - `.claude/settings.json`: Claude Code may not commit, push or change `REQUIREMENTS.md`.
-> - `.github/`: contributing, conduct, security and accessibility notes, issue and pull request forms, and a
->   workflow that runs `.github/scripts/check-rules.sh` and the tests on every push.
-<!-- template:end -->
-
-[![GitHub last commit](https://img.shields.io/github/last-commit/{{GITHUB_OWNER}}/{{REPO_NAME}})](#)
-[![language](https://img.shields.io/badge/language-{{LANGUAGE}}-FFFF00)](#)
+[![GitHub last commit](https://img.shields.io/github/last-commit/cnordenb/tyovuoroapuri)](#)
+[![language](https://img.shields.io/badge/language-TypeScript-FFFF00)](#)
 [![license](https://img.shields.io/badge/license-MIT-007FFF)](LICENSE)
 [![testing](https://img.shields.io/badge/testing-yes-C3FF00)](documentation/TESTS.md)
 [![maintainable](https://img.shields.io/badge/maintainable-yes-00FF72)](documentation/MAINTAINER.md)
 
-# {{PROJECT_NAME}}
+# Työvuoroapuri
 
 ## Description
 
-{{PROJECT_DESCRIPTION}}
+A work shift management system for a cleaning firm. The supervisor assigns cleaners to the shifts of customers, and
+each cleaner sees their own shifts. A demo prototype that holds fabricated data only.
 
 ## Usage
 
-{{USAGE}}
+Työvuoroapuri needs [Node.js](https://nodejs.org) 22.18 or newer, and a seed file: `seed/demo.json`, the fabricated
+demo data that fills an empty database. That file holds the usernames and passwords of the demo accounts, so it is
+not in this repository, and the program does not start without it.
+
+To try the program without the demo data, make a seed file of your own from the small one that the tests use. It has
+the same form, with one supervisor, three cleaners and three customers. In the project's folder:
+
+```
+mkdir seed
+cp tests/support/fixture.json seed/demo.json
+```
+
+Change the passwords in your copy, as those of the tests' file are public. Then:
+
+```
+npm start
+```
+
+The first start makes the database in `data/` and fills it from `seed/demo.json`. Then open
+<http://127.0.0.1:8317/työvuoroapuri> in a browser and sign in with a username and password of the seed file: the
+supervisor's is under `supervisors`, each cleaner's under `cleaners`. In the database the passwords are kept only as
+hashes.
+
+- **The supervisor** lands on the overview of customers, with the customers whose next shift lacks cleaners first.
+  A customer's page lists its upcoming shifts; there cleaners are assigned and reassigned, and shifts added, changed
+  and removed. Customers, cleaners and their absences are added, changed and removed in the same way.
+- **A cleaner** sees the shifts assigned to them, and nothing else.
+- **The language**, Finnish, Swedish or English, is chosen at the top of every page and remembered for the account.
+
+To run it on a server of your own, see [MAINTAINER.md](documentation/MAINTAINER.md).
 
 ## Contributing
 
-Anyone is welcome to open an [issue](https://github.com/{{GITHUB_OWNER}}/{{REPO_NAME}}/issues) to submit a bug report or suggest a new feature. Alternatively, you may fork or copy the repository and take it in any direction you wish.
+Anyone is welcome to open an [issue](https://github.com/cnordenb/tyovuoroapuri/issues) to submit a bug report or
+suggest a new feature. Alternatively, you may fork or copy the repository and take it in any direction you wish.
 
 If you wish to contribute work into this repository, please consult [CONTRIBUTING.md](.github/CONTRIBUTING.md) before any commits or pull requests.
 
 ## Maintaining
 
-To keep {{PROJECT_NAME}} working and up to date, see [MAINTAINER.md](documentation/MAINTAINER.md).
+To keep Työvuoroapuri working and up to date, see [MAINTAINER.md](documentation/MAINTAINER.md).
 
 ## Acknowledgements
 
-Development of {{PROJECT_NAME}} was accelerated with {{AI_MODEL}}.
+Development of Työvuoroapuri was accelerated with Claude Fable 5.2.

@@ -1,0 +1,126 @@
+{
+  "app": {
+    "name": "Työvuoroapuri"
+  },
+  "title": {
+    "signin": "Sign in",
+    "overview": "Customers",
+    "customer": "Customer",
+    "customerform": "Customer details",
+    "shiftform": "Shift",
+    "recurrenceform": "Recurring shift",
+    "cleaners": "Cleaners",
+    "cleaner": "Cleaner",
+    "cleanerform": "Cleaner details",
+    "absenceform": "Absence",
+    "myshifts": "My shifts",
+    "notice": "Notice"
+  },
+  "nav": {
+    "label": "Main menu",
+    "overview": "Customers",
+    "cleaners": "Cleaners",
+    "signout": "Sign out",
+    "home": "To the landing page"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "signin": {
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in"
+  },
+  "error": {
+    "signin": "Wrong username or password.",
+    "locked": "Too many attempts. Try again later.",
+    "invalid": "Check the details and try again.",
+    "taken": "The username is already in use."
+  },
+  "overview": {
+    "shift": "Next shift",
+    "status": "Status",
+    "none": "No upcoming shifts"
+  },
+  "status": {
+    "assigned": "Assigned",
+    "unassigned": "Unassigned"
+  },
+  "customer": {
+    "name": "Customer",
+    "address": "Address",
+    "contact": "Contact",
+    "since": "Customer since",
+    "add": "Add customer",
+    "change": "Change customer",
+    "remove": "Remove customer"
+  },
+  "shift": {
+    "upcoming": "Upcoming shifts",
+    "add": "Add one-off shift",
+    "date": "Day",
+    "time": "Time",
+    "start": "Starts",
+    "end": "Ends",
+    "needed": "Cleaners needed",
+    "assigned": "Assigned cleaners",
+    "actions": "Actions",
+    "change": "Change",
+    "remove": "Remove"
+  },
+  "assign": {
+    "heading": "Assign cleaner",
+    "cleaner": "Cleaner",
+    "replaces": "Replaces",
+    "nobody": "Nobody",
+    "submit": "Assign"
+  },
+  "recurrence": {
+    "heading": "Recurring shifts",
+    "add": "Add recurring shift",
+    "weekday": "Weekday",
+    "from": "From",
+    "until": "Until (optional)",
+    "open": "Until further notice",
+    "remove": "Remove"
+  },
+  "weekday": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "cleaner": {
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "username": "Username",
+    "password": "Password",
+    "passwordKeep": "Leave the password empty to keep it unchanged.",
+    "add": "Add cleaner",
+    "change": "Change cleaner",
+    "remove": "Remove cleaner"
+  },
+  "absence": {
+    "heading": "Absences",
+    "add": "Add absence",
+    "from": "Starts",
+    "to": "Ends",
+    "remove": "Remove"
+  },
+  "form": {
+    "save": "Save"
+  },
+  "notice": {
+    "missing": "The page was not found.",
+    "forbidden": "You are not allowed to see this page.",
+    "back": "Back to the customer"
+  },
+  "refused": {
+    "overlap": "The cleaner already has an overlapping shift.",
+    "absent": "The cleaner is absent on the day of the shift."
+  }
+}

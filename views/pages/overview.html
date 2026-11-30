@@ -1,0 +1,26 @@
+<h1>{{t title.overview}}</h1>
+<p class="actions"><a href="{{base}}/customers/new">{{t customer.add}}</a></p>
+<table id="overview">
+<thead>
+<tr>
+<th scope="col">{{t customer.name}}</th>
+<th scope="col">{{t overview.shift}}</th>
+<th scope="col">{{t customer.since}}</th>
+<th scope="col">{{t overview.status}}</th>
+</tr>
+</thead>
+<tbody>
+{{#each customers}}
+<tr>
+<th scope="row"><a href="{{base}}/customers/{{id}}">{{name}}</a></th>
+<td>{{#if date}}{{date date}} {{start_time}}–{{end_time}}{{else}}{{t overview.none}}{{/if}}</td>
+<td>{{date customer_since}}</td>
+{{#if staffed}}
+<td class="staffed">{{t status.assigned}}</td>
+{{else}}
+<td class="open">{{t status.unassigned}}</td>
+{{/if}}
+</tr>
+{{/each}}
+</tbody>
+</table>

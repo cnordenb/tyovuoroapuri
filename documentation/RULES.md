@@ -2,9 +2,9 @@
 
 Rule 0: All commits must be made by humans. AI agents may not commit, per policy stated in CONTRIBUTING.md.
 
-Rule 1: The intended UI and behaviour of {{PROJECT_NAME}} is defined by REQUIREMENTS.md.
+Rule 1: The intended UI and behaviour of Työvuoroapuri is defined by REQUIREMENTS.md.
 
-Rule 2: Only the chief developer ({{CHIEF_DEVELOPER}} @{{GITHUB_OWNER}}) may modify REQUIREMENTS.md. To others and to AI
+Rule 2: Only the chief developer (Carl Nordenbrink @cnordenb) may modify REQUIREMENTS.md. To others and to AI
 agents, REQUIREMENTS.md is read-only.
 
 Rule 3: Must be as easy as possible for humans to maintain with as few steps as possible.
@@ -73,3 +73,5 @@ Rule 28: A requirement must contain the verb "will".
 Rule 29: A requirement must be evaluable with yes or no.  
 
 Rule 30: A requirement may not be a non-functional requirement.
+
+Rule 31: Must have strict data-code separation. No data may occur in code.

@@ -1,0 +1,21 @@
+<h1>{{t title.myshifts}}</h1>
+<table id="myshifts">
+<thead>
+<tr>
+<th scope="col">{{t shift.date}}</th>
+<th scope="col">{{t shift.time}}</th>
+<th scope="col">{{t customer.name}}</th>
+<th scope="col">{{t customer.address}}</th>
+</tr>
+</thead>
+<tbody>
+{{#each shifts}}
+<tr>
+<td>{{date date}}</td>
+<td>{{start_time}}–{{end_time}}</td>
+<td>{{name}}</td>
+<td>{{address}}</td>
+</tr>
+{{/each}}
+</tbody>
+</table>

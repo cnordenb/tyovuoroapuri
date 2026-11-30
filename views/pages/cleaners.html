@@ -1,0 +1,22 @@
+<h1>{{t title.cleaners}}</h1>
+<p class="actions"><a href="{{base}}/cleaners/new">{{t cleaner.add}}</a></p>
+<table id="cleaners">
+<thead>
+<tr>
+<th scope="col">{{t cleaner.name}}</th>
+<th scope="col">{{t cleaner.phone}}</th>
+<th scope="col">{{t cleaner.email}}</th>
+<th scope="col">{{t cleaner.username}}</th>
+</tr>
+</thead>
+<tbody>
+{{#each cleaners}}
+<tr>
+<th scope="row"><a href="{{base}}/cleaners/{{id}}">{{name}}</a></th>
+<td>{{phone}}</td>
+<td>{{email}}</td>
+<td>{{username}}</td>
+</tr>
+{{/each}}
+</tbody>
+</table>

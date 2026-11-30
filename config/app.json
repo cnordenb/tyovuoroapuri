@@ -1,0 +1,58 @@
+{
+  "host": "127.0.0.1",
+  "port": 8317,
+  "basePath": "/työvuoroapuri",
+  "aliasPaths": ["/tyovuoroapuri"],
+  "database": "data/tyovuoroapuri.db",
+  "schema": "sql/schema.sql",
+  "queries": "sql/queries",
+  "views": "views",
+  "locales": "locales",
+  "assets": {
+    "/style.css": "public/style.css",
+    "/flags/fi.svg": "public/flags/fi.svg",
+    "/flags/sv.svg": "public/flags/sv.svg",
+    "/flags/en.svg": "public/flags/en.svg"
+  },
+  "seed": "seed/demo.json",
+  "languages": {
+    "fi": "Suomi",
+    "sv": "Svenska",
+    "en": "English"
+  },
+  "defaultLanguage": "fi",
+  "timeZone": "Europe/Helsinki",
+  "dateFormat": {
+    "weekday": "short",
+    "day": "numeric",
+    "month": "numeric",
+    "year": "numeric",
+    "timeZone": "UTC"
+  },
+  "horizonWeeks": 8,
+  "sessionCookie": "tyovuoroapuri_session",
+  "sessionSeconds": 43200,
+  "languageCookie": "tyovuoroapuri_language",
+  "languageSeconds": 31536000,
+  "cookieFormat": "%s=%s; Path=%s; Max-Age=%d; HttpOnly; Secure; SameSite=Lax",
+  "tokenBytes": 32,
+  "passwordSaltBytes": 16,
+  "passwordKeyBytes": 64,
+  "passwordCost": 16384,
+  "signInMaxFailures": 5,
+  "signInWindowSeconds": 900,
+  "maxBodyBytes": 20000,
+  "maxFieldLength": 200,
+  "maxCleanersNeeded": 20,
+  "pageType": "text/html; charset=utf-8",
+  "assetTypes": {
+    ".css": "text/css; charset=utf-8",
+    ".svg": "image/svg+xml"
+  },
+  "headers": {
+    "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Cache-Control": "no-store"
+  }
+}
