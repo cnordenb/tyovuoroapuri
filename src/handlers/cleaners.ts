@@ -11,6 +11,12 @@ export const cleanersPage: Handler = ({ app }) => {
   return { page: 'cleaners', model: { cleaners: all(app.store, 'cleaner.list') } }
 }
 
+export const myShifts: Handler = ({ app, account, today }) => {
+  const cleaner_id = account?.cleaner_id
+  if (!cleaner_id) return undefined
+  return { page: 'myshifts', model: { shifts: all(app.store, 'shift.ofCleaner', { cleaner_id, ...today }) } }
+}
+
 export const cleanerPage: Handler = ({ app, params, today }) => {
   const cleaner = get<Model>(app.store, 'cleaner.get', params)
   if (!cleaner) return undefined

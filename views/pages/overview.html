@@ -1,5 +1,6 @@
 <h1>{{t title.overview}}</h1>
 <p class="actions"><a href="{{base}}/customers/new">{{t customer.add}}</a></p>
+<div class="scroll">
 <table id="overview">
 <thead>
 <tr>
@@ -13,7 +14,7 @@
 {{#each customers}}
 <tr>
 <th scope="row"><a href="{{base}}/customers/{{id}}">{{name}}</a></th>
-<td>{{#if date}}{{date date}} {{start_time}}–{{end_time}}{{else}}{{t overview.none}}{{/if}}</td>
+<td class="day">{{#if date}}{{day date}} {{start_time}}–{{end_time}}{{else}}{{t overview.none}}{{/if}}</td>
 <td>{{date customer_since}}</td>
 {{#if staffed}}
 <td class="staffed">{{t status.assigned}}</td>
@@ -24,3 +25,4 @@
 {{/each}}
 </tbody>
 </table>
+</div>

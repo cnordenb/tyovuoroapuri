@@ -28,7 +28,7 @@ test(async function test_03_signed_out_visitor_is_sent_to_the_sign_in_page(conte
 
 test(async function test_04_cleaner_cannot_open_a_supervisor_page(context) {
   const client = await supervising(context)
-  const route = linkTo((await client.get('/')).body, customer.name)
+  const route = linkTo((await client.get('/customers')).body, customer.name)
   await client.post('/signout')
   await signIn(client, cleaner)
   assert.equal((await client.get(route)).status, status.forbidden)

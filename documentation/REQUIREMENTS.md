@@ -1,6 +1,6 @@
 # Requirements
 0. Työvuoroapuri will be fully localised to three languages: Finnish (primary), Swedish, English.
-1. The supervisor will be able to see an overview of customers at the landing page.
+1. The supervisor will be able to see a schedule on the landing page when signed in.
 2. The overview of customers will be sorted by whether a cleaner has been assigned.
 3. The overview will be a list of customers with one customer per row.
 4. A customer entry in the overview list will include time of shift, customer since (date), status (assigned/unassigned).

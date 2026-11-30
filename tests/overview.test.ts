@@ -9,14 +9,14 @@ const [first, second] = fixture.customers
 
 async function overview(context: TestContext): Promise<string[]> {
   const client = await supervising(context)
-  return rows((await client.get('/')).body, 'overview')
+  return rows((await client.get('/customers')).body, 'overview')
 }
 
 function rowOf(list: string[], name: string): string {
   return list.find((row) => row.startsWith(name)) ?? ''
 }
 
-test(async function test_31_landing_page_shows_the_supervisor_every_customer(context) {
+test(async function test_31_customers_page_shows_the_supervisor_every_customer(context) {
   const list = await overview(context)
   assert.deepEqual(fixture.customers.filter((customer) => rowOf(list, customer.name) === ''), [])
 })
@@ -31,7 +31,7 @@ test(async function test_33_overview_lists_unassigned_customers_first(context) {
 })
 
 test(async function test_34_overview_row_shows_customer_since(context) {
-  const since = showDate(first.customer_since, config.defaultLanguage, config.dateFormat)
+  const since = showDate(first.customer_since, config.dateFormat)
   assert.ok(rowOf(await overview(context), first.name).includes(since))
 })
 
@@ -50,6 +50,6 @@ test(async function test_37_shift_short_of_cleaners_counts_as_unassigned(context
 
 test(async function test_38_overview_row_opens_the_page_of_its_customer(context) {
   const client = await supervising(context)
-  const page = await client.get(linkTo((await client.get('/')).body, first.name))
+  const page = await client.get(linkTo((await client.get('/customers')).body, first.name))
   assert.ok(page.body.includes(first.address))
 })

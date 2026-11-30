@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { extname } from 'node:path'
 import type { Config } from './config.ts'
-import { readJson, readText } from './config.ts'
-import { momentOf, showDate } from './domain/dates.ts'
-import type { Moment } from './domain/dates.ts'
+import { readJson } from './config.ts'
+import { clockOf, momentOf, showDate, weekdayOf } from './domain/dates.ts'
+import type { Clock, Moment } from './domain/dates.ts'
 import { digest } from './domain/password.ts'
 import { extendRecurrences } from './domain/roster.ts'
 import { plant } from './domain/seed.ts'
@@ -33,6 +35,7 @@ export type App = {
   views: Views
   locales: Locales
   assets: Map<string, Outcome>
+  version: string
   now: () => Date
 }
 
@@ -40,8 +43,10 @@ export type Context = {
   app: App
   account: Account | undefined
   language: string
+  theme: string
   route: string
   today: Moment
+  clock: Clock
   form: URLSearchParams
   params: Record<string, number>
 }
@@ -49,30 +54,40 @@ export type Context = {
 export type Outcome =
   | { page: string; model: Model; status?: number }
   | { go: string; cookies?: string[] }
-  | { content: string; type: string }
+  | { content: Buffer; type: string }
 
 export type Handler = (context: Context) => Outcome | undefined
 
 type Place = { route: string; moved: boolean }
 
-function loadAssets(config: Config): Map<string, Outcome> {
+type Asset = { content: Buffer; type: string }
+
+function loadAssets(config: Config): Map<string, Asset> {
   const files = Object.entries(config.assets)
-  const loaded = ([route, file]: [string, string]): [string, Outcome] => {
-    return [route, { content: readText(file), type: config.assetTypes[extname(file)] }]
+  const loaded = ([route, file]: [string, string]): [string, Asset] => {
+    return [route, { content: readFileSync(file), type: config.assetTypes[extname(file)] }]
   }
   return new Map(files.map(loaded))
+}
+
+function versionOf(assets: Map<string, Asset>): string {
+  const hash = createHash('sha256')
+  assets.forEach(({ content }) => hash.update(content))
+  return hash.digest('hex')
 }
 
 export function openApp(config: Config, now: () => Date = () => new Date()): App {
   const store = openStore(config.database, config.schema, config.queries)
   const { date } = momentOf(now(), config.timeZone, config.defaultLanguage)
   if (config.seed) plant(config, store, readJson(config.seed) as Seed, date)
+  const assets = loadAssets(config)
   return {
     config,
     store,
     views: loadViews(config.views),
     locales: loadLocales(config.locales, Object.keys(config.languages)),
-    assets: loadAssets(config),
+    assets,
+    version: versionOf(assets),
     now,
   }
 }
@@ -92,20 +107,24 @@ function locate(config: Config, path: string): Place | undefined {
   return { route: '/' + rest.join('/'), moved: '/' + first !== encodeURI(config.basePath) }
 }
 
-function languageOf(config: Config, wanted = config.defaultLanguage): string {
-  return Object.hasOwn(config.languages, wanted) ? wanted : config.defaultLanguage
+function chosen(offered: Record<string, string>, fallback: string, wanted = fallback): string {
+  return Object.hasOwn(offered, wanted) ? wanted : fallback
 }
 
 function contextOf(app: App, request: Request, route: string): Context {
   const { config, store } = app
-  const token = request.cookies[config.sessionCookie] ?? ''
+  const { cookies } = request
+  const token = cookies[config.sessionCookie] ?? ''
+  const now = app.now()
   const account = get<Account>(store, 'session.account', { token_hash: digest(token), now: seconds(app) })
   return {
     app,
     account,
-    language: languageOf(config, account?.language ?? request.cookies[config.languageCookie]),
+    language: chosen(config.languages, config.defaultLanguage, account?.language ?? cookies[config.languageCookie]),
+    theme: chosen(config.themes, config.defaultTheme, cookies[config.themeCookie]),
     route,
-    today: momentOf(app.now(), config.timeZone, config.defaultLanguage),
+    today: momentOf(now, config.timeZone, config.defaultLanguage),
+    clock: clockOf(now, config.timeZone, config.defaultLanguage),
     form: request.form,
     params: {},
   }
@@ -133,14 +152,18 @@ function decide(context: Context, method: string): Outcome {
 }
 
 function frame(context: Context): Model {
-  const { app, account, language, route } = context
+  const { app, account, language, theme, route } = context
   const languages = Object.entries(app.config.languages)
+  const themes = Object.entries(app.config.themes)
   return {
     base: encodeURI(app.config.basePath),
     back: route,
+    version: app.version,
     account,
     language,
     languages: languages.map(([code, name]) => ({ code, name, current: code === language })),
+    theme,
+    themes: themes.map(([code, icon]) => ({ code, icon, current: code === theme })),
   }
 }
 
@@ -151,12 +174,18 @@ function present(context: Context, outcome: Outcome): Reply {
     const cookies = (outcome.cookies ?? []).map((cookie): [string, string] => ['Set-Cookie', cookie])
     return reply(config, status.seeOther, [['Location', encodeURI(config.basePath) + outcome.go], ...cookies])
   }
-  if ('content' in outcome) return reply(config, status.ok, [['Content-Type', outcome.type]], outcome.content)
-  const speech = {
-    translate: (key: string) => translate(app.locales, language, key),
-    date: (value: string) => showDate(value, language, config.dateFormat),
+  if ('content' in outcome) {
+    const headers = Object.entries(config.assetHeaders)
+    return reply(config, status.ok, [['Content-Type', outcome.type], ...headers], outcome.content)
   }
-  const body = renderPage(app.views, outcome.page, { ...frame(context), ...outcome.model }, speech)
+  const said = (key: string): string => translate(app.locales, language, key)
+  const speech = {
+    translate: said,
+    date: (value: string) => showDate(value, config.dateFormat),
+    day: (value: string) => showDate(value, config.dayFormat, said(['weekday', weekdayOf(value)].join('.'))),
+  }
+  const where = { here: { [outcome.page]: true }, place: { [config.places[outcome.page]]: true } }
+  const body = renderPage(app.views, outcome.page, { ...frame(context), ...where, ...outcome.model }, speech)
   return reply(config, outcome.status ?? status.ok, [['Content-Type', config.pageType]], body)
 }
 

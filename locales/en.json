@@ -4,6 +4,7 @@
   },
   "title": {
     "signin": "Sign in",
+    "schedule": "Schedule",
     "overview": "Customers",
     "customer": "Customer",
     "customerform": "Customer details",
@@ -21,10 +22,16 @@
     "overview": "Customers",
     "cleaners": "Cleaners",
     "signout": "Sign out",
-    "home": "To the landing page"
+    "schedule": "To the schedule"
   },
   "language": {
     "label": "Language"
+  },
+  "theme": {
+    "label": "Theme",
+    "auto": "Auto",
+    "dark": "Dark",
+    "light": "Light"
   },
   "signin": {
     "username": "Username",
@@ -36,6 +43,21 @@
     "locked": "Too many attempts. Try again later.",
     "invalid": "Check the details and try again.",
     "taken": "The username is already in use."
+  },
+  "schedule": {
+    "period": "Period",
+    "today": "Today",
+    "week": "This week",
+    "month": "This month",
+    "none": "No shifts in this period.",
+    "weekNumber": "Week",
+    "shifts": "shifts",
+    "unassigned": "unassigned"
+  },
+  "state": {
+    "ended": "Ended",
+    "ongoing": "Ongoing",
+    "coming": "Not started"
   },
   "overview": {
     "shift": "Next shift",
@@ -92,6 +114,20 @@
     "5": "Friday",
     "6": "Saturday",
     "7": "Sunday"
+  },
+  "month": {
+    "1": "January",
+    "2": "February",
+    "3": "March",
+    "4": "April",
+    "5": "May",
+    "6": "June",
+    "7": "July",
+    "8": "August",
+    "9": "September",
+    "10": "October",
+    "11": "November",
+    "12": "December"
   },
   "cleaner": {
     "name": "Name",

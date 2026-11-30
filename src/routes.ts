@@ -1,6 +1,7 @@
 import type { Handler } from './app.ts'
 import * as cleaners from './handlers/cleaners.ts'
 import * as customers from './handlers/customers.ts'
+import * as schedule from './handlers/schedule.ts'
 import * as session from './handlers/session.ts'
 import * as shifts from './handlers/shifts.ts'
 
@@ -23,7 +24,12 @@ const routes: Route[] = [
   route('POST', '/signin', 'public', session.signIn),
   route('POST', '/signout', 'any', session.signOut),
   route('POST', '/language', 'public', session.chooseLanguage),
-  route('GET', '/', 'any', session.landing),
+  route('POST', '/theme', 'public', session.chooseTheme),
+  route('GET', '/', 'any', schedule.today),
+  route('GET', '/week', 'any', schedule.week),
+  route('GET', '/month', 'any', schedule.month),
+  route('GET', '/myshifts', 'any', cleaners.myShifts),
+  route('GET', '/customers', 'supervisor', customers.overview),
   route('GET', '/customers/new', 'supervisor', customers.newCustomer),
   route('POST', '/customers/new', 'supervisor', customers.addCustomer),
   route('GET', '/customers/:id', 'supervisor', customers.customerPage),

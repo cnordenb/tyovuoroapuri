@@ -4,6 +4,7 @@
   },
   "title": {
     "signin": "Logga in",
+    "schedule": "Schema",
     "overview": "Kunder",
     "customer": "Kund",
     "customerform": "Kundens uppgifter",
@@ -21,10 +22,16 @@
     "overview": "Kunder",
     "cleaners": "Städare",
     "signout": "Logga ut",
-    "home": "Till startsidan"
+    "schedule": "Till schemat"
   },
   "language": {
     "label": "Språk"
+  },
+  "theme": {
+    "label": "Tema",
+    "auto": "Automatiskt",
+    "dark": "Mörkt",
+    "light": "Ljust"
   },
   "signin": {
     "username": "Användarnamn",
@@ -36,6 +43,21 @@
     "locked": "För många försök. Försök igen senare.",
     "invalid": "Kontrollera uppgifterna och försök igen.",
     "taken": "Användarnamnet används redan."
+  },
+  "schedule": {
+    "period": "Period",
+    "today": "I dag",
+    "week": "Denna vecka",
+    "month": "Denna månad",
+    "none": "Inga arbetspass under perioden.",
+    "weekNumber": "Vecka",
+    "shifts": "arbetspass",
+    "unassigned": "ej tillsatta"
+  },
+  "state": {
+    "ended": "Avslutat",
+    "ongoing": "Pågår",
+    "coming": "Ej påbörjat"
   },
   "overview": {
     "shift": "Nästa arbetspass",
@@ -92,6 +114,20 @@
     "5": "fredag",
     "6": "lördag",
     "7": "söndag"
+  },
+  "month": {
+    "1": "januari",
+    "2": "februari",
+    "3": "mars",
+    "4": "april",
+    "5": "maj",
+    "6": "juni",
+    "7": "juli",
+    "8": "augusti",
+    "9": "september",
+    "10": "oktober",
+    "11": "november",
+    "12": "december"
   },
   "cleaner": {
     "name": "Namn",

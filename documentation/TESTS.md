@@ -58,7 +58,7 @@ Functional completeness & correctness tests:
 - [Test 28](#test-28): English has every text
 - [Test 29](#test-29): every text key of the views exists
 - [Test 30](#test-30): no view holds text of its own
-- [Test 31](#test-31): landing page shows every customer
+- [Test 31](#test-31): customers page shows every customer
 - [Test 32](#test-32): one row for each customer
 - [Test 33](#test-33): unassigned customers first
 - [Test 34](#test-34): row shows customer since
@@ -144,18 +144,18 @@ After a language is chosen, signing in again without any cookie gives a page in 
 ## Test 7
 
 ### File residence:
-`tests/cleaners.test.ts`, lines 12-19
+`tests/cleaners.test.ts`, lines 12-21
 
 ### Purpose:
 Verify that a cleaner sees a list of the shifts assigned to them (Req. 9).
 
 ### Assertion expectation:
-The cleaner's landing page lists exactly the customers whose upcoming shifts the fixture gives that cleaner.
+The cleaner's page `/myshifts` lists exactly the customers whose upcoming shifts the fixture gives that cleaner.
 
 ## Test 8
 
 ### File residence:
-`tests/cleaners.test.ts`, lines 21-26
+`tests/cleaners.test.ts`, lines 23-28
 
 ### Purpose:
 Verify that the supervisor can add a cleaner (Req. 27).
@@ -166,7 +166,7 @@ The list of cleaners has one row more after the form of a new cleaner is sent.
 ## Test 9
 
 ### File residence:
-`tests/cleaners.test.ts`, lines 28-34
+`tests/cleaners.test.ts`, lines 30-36
 
 ### Purpose:
 Verify that the supervisor can change a cleaner (Req. 28).
@@ -177,7 +177,7 @@ The cleaner's page shows the new email after the change form is sent.
 ## Test 10
 
 ### File residence:
-`tests/cleaners.test.ts`, lines 36-42
+`tests/cleaners.test.ts`, lines 38-44
 
 ### Purpose:
 Verify that the supervisor can remove a cleaner (Req. 29).
@@ -188,7 +188,7 @@ The list of cleaners has one row fewer after the cleaner's remove form is sent.
 ## Test 11
 
 ### File residence:
-`tests/cleaners.test.ts`, lines 44-51
+`tests/cleaners.test.ts`, lines 46-53
 
 ### Purpose:
 Verify that the supervisor can add an absence of a cleaner as a range of dates (Req. 22).
@@ -199,7 +199,7 @@ The cleaner's page lists one absence more after a first and a last date are sent
 ## Test 12
 
 ### File residence:
-`tests/cleaners.test.ts`, lines 53-58
+`tests/cleaners.test.ts`, lines 55-60
 
 ### Purpose:
 Verify that the supervisor can remove an absence (Req. 23).
@@ -411,10 +411,10 @@ With its tags and `{{...}}` taken out, no file in `views/` has a letter left.
 `tests/overview.test.ts`, lines 19-22
 
 ### Purpose:
-Verify that the supervisor sees an overview of customers at the landing page (Req. 1).
+Verify that the supervisor sees an overview of customers, which is now on the customers page (Req. 1).
 
 ### Assertion expectation:
-Every customer of the fixture starts a row of the supervisor's landing page.
+Every customer of the fixture starts a row of the overview on the supervisor's page `/customers`.
 
 ## Test 32
 
@@ -447,7 +447,7 @@ In the order of the rows, no assigned customer comes before an unassigned one.
 Verify that a customer entry in the overview includes customer since (Req. 4).
 
 ### Assertion expectation:
-The first customer's row holds its `customer_since` of the fixture, written as a Finnish date.
+The first customer's row holds its `customer_since` of the fixture, written as DD.MM.YYYY.
 
 ## Test 35
 

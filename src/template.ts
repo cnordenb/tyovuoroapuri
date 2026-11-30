@@ -4,7 +4,9 @@ import { isRecord, readJson, readText } from './config.ts'
 
 export type Model = Record<string, unknown>
 
-export type Speech = { translate: (key: string) => string; date: (value: string) => string }
+type Show = (value: string) => string
+
+export type Speech = { translate: Show; date: Show; day: Show }
 
 type Parts = { path: string; body: Node[]; otherwise: Node[] }
 
@@ -13,13 +15,16 @@ type Block = ({ kind: 'each' } & Parts) | ({ kind: 'if' } & Parts)
 type Node =
   | { kind: 'text'; text: string }
   | { kind: 'value'; path: string }
-  | { kind: 'date'; path: string }
+  | { kind: 'date' | 'day'; path: string }
+  | { kind: 'view'; name: string }
   | { kind: 't'; key: string; path: string }
   | Block
 
 export type Views = Map<string, Node[]>
 
 export type Locales = Map<string, Map<string, string>>
+
+type Tools = Speech & { views: Views }
 
 export class Safe {
   html: string
@@ -40,7 +45,8 @@ export function escape(text: string): string {
 
 function leaf(word: string, first: string, second: string): Node {
   if (first && word === 't') return { kind: 't', key: first, path: second }
-  if (first && word === 'date') return { kind: 'date', path: first }
+  if (first && (word === 'date' || word === 'day')) return { kind: word, path: first }
+  if (first && word === 'view') return { kind: 'view', name: first }
   return { kind: 'value', path: word }
 }
 
@@ -93,19 +99,24 @@ function keyOf(node: { key: string; path: string }, scopes: unknown[]): string {
   return node.path ? [node.key, lookup(scopes, node.path)].join('.') : node.key
 }
 
-function renderNode(node: Node, scopes: unknown[], speech: Speech): string {
-  if (node.kind === 'text') return node.text
-  if (node.kind === 't') return escape(speech.translate(keyOf(node, scopes)))
+function renderBlock(node: Block, scopes: unknown[], tools: Tools): string {
   const value = lookup(scopes, node.path)
-  if (node.kind === 'value') return show(value)
-  if (node.kind === 'date') return escape(speech.date(String(value)))
-  if (node.kind === 'if') return render(holds(value) ? node.body : node.otherwise, scopes, speech)
+  if (node.kind === 'if') return render(holds(value) ? node.body : node.otherwise, scopes, tools)
   const items = Array.isArray(value) ? value : []
-  return items.map((item) => render(node.body, [item, ...scopes], speech)).join('')
+  return items.map((item) => render(node.body, [item, ...scopes], tools)).join('')
 }
 
-export function render(nodes: Node[], scopes: unknown[], speech: Speech): string {
-  return nodes.map((node) => renderNode(node, scopes, speech)).join('')
+function renderNode(node: Node, scopes: unknown[], tools: Tools): string {
+  if (node.kind === 'text') return node.text
+  if (node.kind === 't') return escape(tools.translate(keyOf(node, scopes)))
+  if (node.kind === 'view') return render(view(tools.views, node.name), scopes, tools)
+  if (node.kind === 'value') return show(lookup(scopes, node.path))
+  if (node.kind === 'each' || node.kind === 'if') return renderBlock(node, scopes, tools)
+  return escape(tools[node.kind](String(lookup(scopes, node.path))))
+}
+
+function render(nodes: Node[], scopes: unknown[], tools: Tools): string {
+  return nodes.map((node) => renderNode(node, scopes, tools)).join('')
 }
 
 function view(views: Views, name: string): Node[] {
@@ -115,8 +126,9 @@ function view(views: Views, name: string): Node[] {
 }
 
 export function renderPage(views: Views, page: string, model: Model, speech: Speech): string {
-  const body = new Safe(render(view(views, page), [model], speech))
-  return render(view(views, 'layout'), [{ ...model, page, body }], speech)
+  const tools = { ...speech, views }
+  const body = new Safe(render(view(views, page), [model], tools))
+  return render(view(views, 'layout'), [{ ...model, page, body }], tools)
 }
 
 export function loadViews(folder: string): Views {

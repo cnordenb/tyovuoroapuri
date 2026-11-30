@@ -1,0 +1,28 @@
+{{#if rows}}
+<div class="scroll">
+<table id="schedule" class="grid hours days">
+<thead>
+<tr>
+<th scope="col">{{t shift.time}}</th>
+{{#each columns}}
+<th scope="col"{{#if today}} aria-current="date"{{/if}}>
+<span class="day">{{t weekday weekday}}</span> {{date date}}
+</th>
+{{/each}}
+</tr>
+</thead>
+<tbody>
+{{#each rows}}
+<tr{{#if now}} class="now"{{/if}}>
+<th scope="row" class="time">{{hour}}:00</th>
+{{#each cells}}
+<td{{#if today}} class="today"{{/if}}>{{#each shifts}}{{view chip}}{{/each}}</td>
+{{/each}}
+</tr>
+{{/each}}
+</tbody>
+</table>
+</div>
+{{else}}
+<p>{{t schedule.none}}</p>
+{{/if}}

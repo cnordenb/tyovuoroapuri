@@ -5,7 +5,9 @@ import type { Config } from './config.ts'
 
 export type Request = { method: string; url: string; cookies: Record<string, string>; form: URLSearchParams }
 
-export type Reply = { status: number; headers: [string, string][]; body: string }
+export type Body = string | Buffer
+
+export type Reply = { status: number; headers: [string, string][]; body: Body }
 
 export const status = {
   ok: 200,
@@ -28,8 +30,10 @@ export function cookie(config: Config, name: string, value: string, seconds: num
   return format(config.cookieFormat, name, value, encodeURI(config.basePath), seconds)
 }
 
-export function reply(config: Config, code: number, headers: [string, string][] = [], body = ''): Reply {
-  return { status: code, headers: [...Object.entries(config.headers), ...headers], body }
+export function reply(config: Config, code: number, headers: [string, string][] = [], body: Body = ''): Reply {
+  const given = headers.map(([name]) => name)
+  const standing = Object.entries(config.headers).filter(([name]) => !given.includes(name))
+  return { status: code, headers: [...standing, ...headers], body }
 }
 
 function requestOf(incoming: IncomingMessage, body: string): Request {

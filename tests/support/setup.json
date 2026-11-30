@@ -15,6 +15,7 @@
     "functionLines": 60,
     "commentMarks": {
       ".sql": "--",
+      ".js": "//",
       ".svg": "<!--",
       ".html": "<!--",
       ".css": "/*"
@@ -23,13 +24,13 @@
   "inputs": {
     "customer": {
       "name": "Uusi Koeasiakas",
-      "address": "Uusikatu 5",
+      "address": "Koepolku 5, 04200 Kerava",
       "contact": "uusi@example.com",
       "customer_since": "2026-11-15"
     },
     "cleaner": {
       "name": "Daniel Koehenkilö",
-      "phone": "040 000 0004",
+      "phone": "000 000 0004",
       "email": "daniel@example.com",
       "username": "daniel",
       "password": "koe-salasana-4"

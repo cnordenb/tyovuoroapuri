@@ -4,6 +4,7 @@
   },
   "title": {
     "signin": "Kirjaudu sisään",
+    "schedule": "Aikataulu",
     "overview": "Asiakkaat",
     "customer": "Asiakas",
     "customerform": "Asiakkaan tiedot",
@@ -21,10 +22,16 @@
     "overview": "Asiakkaat",
     "cleaners": "Siivoojat",
     "signout": "Kirjaudu ulos",
-    "home": "Etusivulle"
+    "schedule": "Aikatauluun"
   },
   "language": {
     "label": "Kieli"
+  },
+  "theme": {
+    "label": "Teema",
+    "auto": "Automaattinen",
+    "dark": "Tumma",
+    "light": "Vaalea"
   },
   "signin": {
     "username": "Käyttäjätunnus",
@@ -36,6 +43,21 @@
     "locked": "Liian monta yritystä. Yritä myöhemmin uudelleen.",
     "invalid": "Tarkista tiedot ja yritä uudelleen.",
     "taken": "Käyttäjätunnus on jo käytössä."
+  },
+  "schedule": {
+    "period": "Ajanjakso",
+    "today": "Tänään",
+    "week": "Tämä viikko",
+    "month": "Tämä kuukausi",
+    "none": "Ei työvuoroja tällä ajanjaksolla.",
+    "weekNumber": "Viikko",
+    "shifts": "työvuoroa",
+    "unassigned": "avointa"
+  },
+  "state": {
+    "ended": "Päättynyt",
+    "ongoing": "Käynnissä",
+    "coming": "Ei alkanut"
   },
   "overview": {
     "shift": "Seuraava työvuoro",
@@ -92,6 +114,20 @@
     "5": "perjantai",
     "6": "lauantai",
     "7": "sunnuntai"
+  },
+  "month": {
+    "1": "tammikuu",
+    "2": "helmikuu",
+    "3": "maaliskuu",
+    "4": "huhtikuu",
+    "5": "toukokuu",
+    "6": "kesäkuu",
+    "7": "heinäkuu",
+    "8": "elokuu",
+    "9": "syyskuu",
+    "10": "lokakuu",
+    "11": "marraskuu",
+    "12": "joulukuu"
   },
   "cleaner": {
     "name": "Nimi",

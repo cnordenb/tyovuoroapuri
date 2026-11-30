@@ -36,11 +36,16 @@ The first start makes the database in `data/` and fills it from `seed/demo.json`
 supervisor's is under `supervisors`, each cleaner's under `cleaners`. In the database the passwords are kept only as
 hashes.
 
-- **The supervisor** lands on the overview of customers, with the customers whose next shift lacks cleaners first.
+- **The schedule** is the first page after signing in. It lays the shifts out by time: today by hour and
+  customer, this week by hour and day, this month by week and day. A cleaner sees only their own shifts there.
+- **The supervisor** has a page of customers, with the customers whose next shift lacks cleaners first.
   A customer's page lists its upcoming shifts; there cleaners are assigned and reassigned, and shifts added, changed
   and removed. Customers, cleaners and their absences are added, changed and removed in the same way.
-- **A cleaner** sees the shifts assigned to them, and nothing else.
+- **A cleaner** has a page that lists the shifts assigned to them, and sees nothing else.
+- **The top bar** stays in place and marks the page the user is on; the page itself never scrolls.
+- **Dates** are written as DD.MM.YYYY in every language.
 - **The language**, Finnish, Swedish or English, is chosen at the top of every page and remembered for the account.
+- **The theme**, light or dark, is chosen beside it; left on automatic, it follows the setting of the browser or system.
 
 To run it on a server of your own, see [MAINTAINER.md](documentation/MAINTAINER.md).
 
@@ -58,3 +63,6 @@ To keep Työvuoroapuri working and up to date, see [MAINTAINER.md](documentation
 ## Acknowledgements
 
 Development of Työvuoroapuri was accelerated with Claude Fable 5.2.
+
+The font is [Nunito Sans](https://github.com/google/fonts/tree/main/ofl/nunitosans) by the Nunito Sans Project
+Authors, under the SIL Open Font License in [OFL.txt](public/fonts/OFL.txt).

@@ -8,7 +8,7 @@
   "cleaners": [
     {
       "name": "Aino Koesiivooja",
-      "phone": "040 000 0001",
+      "phone": "000 000 0001",
       "email": "aino@example.com",
       "username": "aino",
       "password": "koe-salasana-1",
@@ -16,7 +16,7 @@
     },
     {
       "name": "Bertil Provstädare",
-      "phone": "040 000 0002",
+      "phone": "000 000 0002",
       "email": "bertil@example.com",
       "username": "bertil",
       "password": "koe-salasana-2",
@@ -24,7 +24,7 @@
     },
     {
       "name": "Cecilia Testcleaner",
-      "phone": "040 000 0003",
+      "phone": "000 000 0003",
       "email": "cecilia@example.com",
       "username": "cecilia",
       "password": "koe-salasana-3",
@@ -38,9 +38,9 @@
   ],
   "customers": [
     {
-      "name": "Koetoimisto",
-      "address": "Koekatu 1",
-      "contact": "toimisto@example.com",
+      "name": "Eino Koekoti",
+      "address": "Koekatu 1, 00100 Helsinki",
+      "contact": "eino@example.com",
       "customer_since": "2021-03-01",
       "shifts": [
         {
@@ -68,9 +68,9 @@
       "recurrences": []
     },
     {
-      "name": "Koekoulu",
-      "address": "Koekuja 2",
-      "contact": "koulu@example.com",
+      "name": "Fanny Provhem",
+      "address": "Koekuja 2, 02100 Espoo",
+      "contact": "fanny@example.com",
       "customer_since": "2023-08-14",
       "shifts": [
         {
@@ -84,9 +84,9 @@
       "recurrences": []
     },
     {
-      "name": "Koekauppa",
-      "address": "Koetie 3",
-      "contact": "kauppa@example.com",
+      "name": "Greta Testhome",
+      "address": "Koetie 3, 01300 Vantaa",
+      "contact": "greta@example.com",
       "customer_since": "2025-01-20",
       "shifts": [
         {

@@ -10,7 +10,9 @@ const removingCleaner = 'cleaners/\\d+/remove'
 const removingAbsence = 'absences/\\d+/remove'
 
 test(async function test_07_cleaner_sees_the_shifts_assigned_to_them(context) {
-  const page = await signIn(await start(context), aino)
+  const client = await start(context)
+  await signIn(client, aino)
+  const page = await client.get('/myshifts')
   const mine = fixture.customers.filter((customer) => {
     return customer.shifts.some((shift) => shift.in_days >= 0 && shift.cleaners.includes(aino.username))
   })

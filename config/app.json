@@ -10,9 +10,16 @@
   "locales": "locales",
   "assets": {
     "/style.css": "public/style.css",
+    "/grid.css": "public/grid.css",
+    "/clock.js": "public/clock.js",
     "/flags/fi.svg": "public/flags/fi.svg",
     "/flags/sv.svg": "public/flags/sv.svg",
-    "/flags/en.svg": "public/flags/en.svg"
+    "/flags/en.svg": "public/flags/en.svg",
+    "/icons/globe.svg": "public/icons/globe.svg",
+    "/icons/theme.svg": "public/icons/theme.svg",
+    "/icons/sun.svg": "public/icons/sun.svg",
+    "/icons/moon.svg": "public/icons/moon.svg",
+    "/fonts/NunitoSans-Bold.woff": "public/fonts/NunitoSans-Bold.woff"
   },
   "seed": "seed/demo.json",
   "languages": {
@@ -21,19 +28,35 @@
     "en": "English"
   },
   "defaultLanguage": "fi",
-  "timeZone": "Europe/Helsinki",
-  "dateFormat": {
-    "weekday": "short",
-    "day": "numeric",
-    "month": "numeric",
-    "year": "numeric",
-    "timeZone": "UTC"
+  "themes": {
+    "auto": "theme",
+    "dark": "moon",
+    "light": "sun"
   },
+  "defaultTheme": "auto",
+  "timeZone": "Europe/Helsinki",
+  "dateFormat": "{day}.{month}.{year}",
+  "dayFormat": "{weekday} {day}.{month}.{year}",
   "horizonWeeks": 8,
+  "scheduleDayFits": 3,
+  "places": {
+    "schedule": "schedule",
+    "myshifts": "myshifts",
+    "overview": "customers",
+    "customer": "customers",
+    "customerform": "customers",
+    "shiftform": "customers",
+    "recurrenceform": "customers",
+    "cleaners": "cleaners",
+    "cleaner": "cleaners",
+    "cleanerform": "cleaners",
+    "absenceform": "cleaners"
+  },
   "sessionCookie": "tyovuoroapuri_session",
   "sessionSeconds": 43200,
   "languageCookie": "tyovuoroapuri_language",
-  "languageSeconds": 31536000,
+  "themeCookie": "tyovuoroapuri_theme",
+  "preferenceSeconds": 31536000,
   "cookieFormat": "%s=%s; Path=%s; Max-Age=%d; HttpOnly; Secure; SameSite=Lax",
   "tokenBytes": 32,
   "passwordSaltBytes": 16,
@@ -47,10 +70,15 @@
   "pageType": "text/html; charset=utf-8",
   "assetTypes": {
     ".css": "text/css; charset=utf-8",
-    ".svg": "image/svg+xml"
+    ".js": "text/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".woff": "font/woff"
+  },
+  "assetHeaders": {
+    "Cache-Control": "public, max-age=86400"
   },
   "headers": {
-    "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin",
     "Cache-Control": "no-store"

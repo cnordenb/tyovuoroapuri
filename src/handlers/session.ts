@@ -1,9 +1,8 @@
 import type { App, Handler, Outcome } from '../app.ts'
 import { field } from '../domain/parse.ts'
 import { digest, newToken, verifyPassword } from '../domain/password.ts'
-import { all, get, run } from '../store.ts'
+import { get, run } from '../store.ts'
 import { cookie, status } from '../web.ts'
-import { overview } from './customers.ts'
 import { seconds } from './outcomes.ts'
 
 type Stored = { id: number; password_hash: string }
@@ -53,20 +52,23 @@ function safeRoute(route: string): string {
   return routePattern.test(route) ? route : '/'
 }
 
+function remembered(app: App, form: URLSearchParams, name: string, value: string): Outcome {
+  return {
+    go: safeRoute(field(form, 'back')),
+    cookies: [cookie(app.config, name, value, app.config.preferenceSeconds)],
+  }
+}
+
 export const chooseLanguage: Handler = ({ app, account, form }) => {
   const { config, store } = app
   const language = field(form, 'language')
   if (!Object.hasOwn(config.languages, language)) return undefined
   if (account) run(store, 'account.setLanguage', { id: account.id, language })
-  return {
-    go: safeRoute(field(form, 'back')),
-    cookies: [cookie(config, config.languageCookie, language, config.languageSeconds)],
-  }
+  return remembered(app, form, config.languageCookie, language)
 }
 
-export const landing: Handler = (context) => {
-  const { app, account, today } = context
-  const cleaner_id = account?.cleaner_id ?? null
-  if (cleaner_id === null) return overview(context)
-  return { page: 'myshifts', model: { shifts: all(app.store, 'shift.ofCleaner', { cleaner_id, ...today }) } }
+export const chooseTheme: Handler = ({ app, form }) => {
+  const theme = field(form, 'theme')
+  if (!Object.hasOwn(app.config.themes, theme)) return undefined
+  return remembered(app, form, app.config.themeCookie, theme)
 }

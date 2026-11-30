@@ -39,4 +39,4 @@ export const changeCustomer: Handler = ({ app, params, form }) => {
   return toCustomer(params.id)
 }
 
-export const removeCustomer = removing('customer.get', 'customer.remove', () => ({ go: '/' }))
+export const removeCustomer = removing('customer.get', 'customer.remove', () => ({ go: '/customers' }))

@@ -9,6 +9,9 @@
    - [No data in the code](#no-data-in-the-code)
    - [How a request is answered](#how-a-request-is-answered)
    - [Pages](#pages)
+   - [The schedule](#the-schedule)
+   - [The top bar and scrolling](#the-top-bar-and-scrolling)
+   - [Themes, icons and the font](#themes-icons-and-the-font)
    - [SQL](#sql)
    - [What the database itself enforces](#what-the-database-itself-enforces)
    - [Recurrences](#recurrences)
@@ -94,20 +97,28 @@ The service listens on `127.0.0.1` only, so nothing reaches it except through ng
   language's own name to `languages` in `config/app.json`. Draw its flag as `public/flags/<code>.svg`, and add
   `/flags/<code>.svg` to `assets` in `config/app.json`.
 - **A setting.** `config/app.json` holds the port, the address (`basePath`, and `aliasPaths` that redirect to it), the
-  time zone, how many weeks ahead recurrences make shifts (`horizonWeeks`), how long a session lasts, the limits of
-  the forms, the headers sent with every page, and the assets: the files of `public/` and the address of each. The
-  program refuses to start if a setting is missing, and names it.
+  time zone, how dates are written (`dateFormat`, and `dayFormat` for a date with its weekday), how many weeks
+  ahead recurrences make shifts (`horizonWeeks`), how many shifts a day of the month's schedule
+  shows before it counts them instead (`scheduleDayFits`), which item of the navigation each page belongs to
+  (`places`), how long a session lasts, the limits of the forms, the headers sent with every page, and the
+  assets: the files of `public/` and the address of each. The program refuses to start if a setting is missing,
+  and names it.
 - **Start the demo data afresh.** Stop the service, move `data/tyovuoroapuri.db` out of the way, and start the
   service: an empty database is filled from `seed/demo.json` again. The dates in that file are counted in days from
   the day the database is filled (`in_days`, `from_in_days`), so the demo never starts out of date.
+- **Keep the demo data fabricated.** No name, address, telephone number or e-mail address of a real person goes
+  into `seed/demo.json` or `tests/support/`. A name is a common first name and a common surname put together at
+  random. An e-mail address ends in `example.com`, which belongs to nobody. A telephone number begins with `00`,
+  which no Finnish number does. A street has an invented name, such as Mielikuvituskatu; the postal code and the
+  town are real.
 
 Restart the service after any of these: files are read once, when the program starts.
 
 ## How the code works
 
 Työvuoroapuri is one small web server. It keeps its data in one SQLite file, builds every page on the server and
-sends plain HTML: there is no script in the browser. The supervisor's pages change the data; a cleaner's page only
-reads it.
+sends plain HTML. One small script runs in the browser, `public/clock.js`, and only makes the clock of the schedule
+run; everything works without it. The supervisor's pages change the data; a cleaner's page only reads it.
 
 ### Files and folders
 
@@ -117,16 +128,16 @@ reads it.
 | `src/main.ts` | Where the program starts: reads the settings file named on the command line and starts listening. |
 | `src/app.ts` | Opens everything (`openApp`) and answers one request (`respond`). |
 | `src/routes.ts` | The list of addresses: which function answers which address, and who may open it. |
-| `src/handlers/` | One function per address: `session.ts` (sign in, sign out, language, landing page), `customers.ts`, `shifts.ts`, `cleaners.ts`, and `outcomes.ts` with what they share. |
-| `src/domain/` | What the program knows about its subject: `roster.ts` (assigning, recurrences, cleaners' accounts), `dates.ts`, `parse.ts` (checks what a form sent), `password.ts`, `seed.ts` (fills an empty database). |
+| `src/handlers/` | One function per address: `session.ts` (sign in, sign out, language, theme), `schedule.ts` (the schedule), `customers.ts`, `shifts.ts`, `cleaners.ts`, and `outcomes.ts` with what they share. |
+| `src/domain/` | What the program knows about its subject: `roster.ts` (assigning, recurrences, cleaners' accounts), `dates.ts`, `grid.ts` (lays shifts out as the schedule's grid), `parse.ts` (checks what a form sent), `password.ts`, `seed.ts` (fills an empty database). |
 | `src/store.ts`, `src/template.ts`, `src/web.ts`, `src/config.ts` | The database, the pages, HTTP, and the settings. |
 | `sql/schema.sql` | The tables, views and triggers of the database. |
 | `sql/queries/` | Every SQL statement the program runs, each under a name. |
-| `views/` | The HTML of the pages: `layout.html` around every page, `pages/` and `forms/`. |
+| `views/` | The HTML of the pages: `layout.html` around every page, `pages/`, `forms/`, and `schedule/` with the schedule and its parts. |
 | `locales/` | Every text of the pages, one file per language. |
-| `public/` | The assets: `style.css`, the one style sheet, and in `flags/` one flag per language. |
+| `public/` | The assets: `style.css`, the style sheet of every page; `grid.css`, the style sheet of the schedule; `clock.js`, the one script; in `flags/` one flag per language; in `icons/` the icons of the two menus; in `fonts/` the font and its licence, `OFL.txt`. |
 | `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types. |
-| `seed/demo.json` | Fabricated customers, cleaners, shifts and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
+| `seed/demo.json` | Fabricated customers (homes in and around Helsinki), cleaners, shifts and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
 | `tests/` | The tests, and in `tests/support/` what they share: `harness.ts`, `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
 | `data/` | The database, made on the first start. Git leaves it out. |
 | `package.json`, `package-lock.json` | The commands (`npm start`, `npm test`, `npm run check`) and the three packages used while developing. |
@@ -194,7 +205,8 @@ letter outside ASCII, which is how a sentence, a query or a piece of HTML would 
 5. **Build the reply.** A page is put inside `layout.html` in the visitor's language.
 
 To add a page: write its HTML in `views/`, its texts in the three locale files (with a `title.<page>` key), a
-handler in `src/handlers/`, and a line in `routes.ts`.
+handler in `src/handlers/`, and a line in `routes.ts`. If it belongs under an item of the navigation, add it to
+`places` in `config/app.json` too.
 
 ### Pages
 
@@ -205,11 +217,75 @@ The HTML files use a small notation of their own, read by `template.ts`:
 | `{{name}}`, `{{customer.name}}` | A value, made safe for HTML. |
 | `{{t shift.add}}` | The text with that key in the visitor's language. |
 | `{{t weekday number}}` | The text whose key is `weekday.` followed by the value of `number`. |
-| `{{date customer_since}}` | A date, written the way of the visitor's language. |
+| `{{date customer_since}}` | A date, always as DD.MM.YYYY: `dateFormat` in `config/app.json`. |
+| `{{day date}}` | A date with its weekday before it, in the visitor's language: `dayFormat`. |
+| `{{view chip}}` | The whole of another view, here `chip.html`, in this place. |
 | `{{#each shifts}}` … `{{/each}}` | Once for each item; inside, the item's own values come first. |
 | `{{#if staffed}}` … `{{else}}` … `{{/if}}` | One part or the other. |
 
 A view never holds a text of its own (Test 30): it names a key, and the text is in `locales/`.
+
+### The schedule
+
+`/` is the landing page of every account: the schedule. The supervisor sees the shifts of all customers, a cleaner
+only their own. It holds no list; the lists are on pages of their own, `/customers` and `/cleaners` for the
+supervisor, `/myshifts` for a cleaner.
+
+- **Tabs and periods.** The three tabs are three routes: `/` is today, `/week` the week from Monday to Sunday,
+  `/month` the calendar month. `rangeOf` in `dates.ts` gives the first and the last day of a period.
+- **The line under the heading** says which period it is: for today the clock, for the week its week number
+  (`weekOf` in `dates.ts`, counted as ISO 8601 does), for the month its name, from `month` in the locale files.
+- **The clock** shows the moment the page was made, in the time zone of `config/app.json`. `public/clock.js`
+  then counts the seconds on in the browser, and fetches the page again at midnight. Without the script the time
+  stands still. Only the tab of today loads the script.
+- **The shifts** are read by the statement `shift.during`. It marks each `ended`, `ongoing` or `coming`, as of
+  the moment the page was made, and `unassigned` when the supervisor looks and the shift lacks cleaners.
+- **The grid.** `gridOf` in `src/domain/grid.ts` turns the shifts into `columns` and `rows` of cells, and one view
+  of `views/schedule/` draws each period:
+
+| Period | View | A row | A column | A cell holds |
+| --- | --- | --- | --- | --- |
+| today | `daygrid.html` | an hour | a customer with a shift today | the shift, in every hour it touches |
+| week | `weekgrid.html` | an hour | a day | the shifts that begin in that hour, each drawn by `chip.html` |
+| month | `monthgrid.html` | a week | a day | the day's shifts, or how many there are and how many are unassigned |
+
+The hours run from the earliest beginning to the latest end of the period's shifts. A day of the month shows its
+shifts one by one up to `scheduleDayFits` of them, 3 now; above that it shows the two numbers instead.
+
+Example: to show up to five shifts in a day of the month, set `scheduleDayFits` to 5 in `config/app.json`.
+
+### The top bar and scrolling
+
+- **The top bar** is in `views/layout.html`: the navigation on the left, the name of the program in the middle
+  as a label, and on the right the username, the button to sign out and the two menus.
+- **Where the user is.** `present` in `app.ts` gives every page two values: `here`, the name of the page, and
+  `place`, the item of the navigation the page belongs to, looked up in `places` in `config/app.json`. In
+  `layout.html` the item of the page itself is not a link and carries `aria-current="page"`; the item above a page
+  further in, such as a customer's page under "Asiakkaat", stays a link and carries `aria-current="true"`. The
+  style sheet marks both. The tabs of the schedule work the same way.
+- **The page never scrolls.** `body` is as high as the window and hides what does not fit. `main`, below the top
+  bar, scrolls by itself when it must. A page that is one long table puts the table in `<div class="scroll">`:
+  then only the table scrolls, under its headings, which stay in place.
+
+Example: a new page with one long list wraps its table in `<div class="scroll">`, like `views/pages/cleaners.html`.
+
+### Themes, icons and the font
+
+- **Themes.** `themes` in `config/app.json` lists the three themes, `auto`, `dark` and `light`, each with the name of
+  its icon. The choice is kept in a cookie of the browser, not on the account. The page says which theme
+  it has in `data-theme` on its `html` element, and `public/style.css` does the rest: every colour is written once
+  at the top, as `light-dark(<light>, <dark>)`, and `auto` lets the browser choose by the setting of the system.
+  Example: to change the dark background, change the second colour of `--paper`.
+- **Icons.** An icon is a one-coloured picture in `public/icons/`. The style sheet uses it as a mask, so it always
+  has the colour of the text. A new icon needs its file, a line under `assets` in `config/app.json`, and a class
+  with its `mask-image` in the style sheet, like `.sun`.
+- **The font** is Nunito Sans Bold, `public/fonts/NunitoSans-Bold.woff`: the bold weight of the font, with the
+  letters of western and northern European languages only, which keeps the file at 20 kB. A language with other
+  letters needs the font cut again from the original at <https://github.com/google/fonts/tree/main/ofl/nunitosans>.
+  Its licence, `public/fonts/OFL.txt`, must stay beside it.
+- **Assets are kept by the browser for a day** (`assetHeaders` in `config/app.json`). The address of the style
+  sheet carries a number that changes whenever an asset changes, so a new style sheet shows at once after a
+  restart. A changed picture or font shows after a day, or at once with Ctrl+F5.
 
 ### SQL
 
@@ -330,6 +406,11 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 - No folder over 7 files, except `documentation/DEVLOG/`; the main folder may hold 8, and holds 8 now.
 - No two files with the same name, except `SKILL.md`.
 - No comments in the code. Explain what needs explaining in this guide instead.
+- The page itself never scrolls; see [The top bar and scrolling](#the-top-bar-and-scrolling). Try a new page in a
+  low and in a narrow window.
+- `public/style.css` is close to its 400 lines. What only the schedule needs goes in `public/grid.css`.
+- `public/clock.js` is plain JavaScript, because a browser cannot run TypeScript. No test runs it and nothing
+  checks its types: keep it short, and try it in a browser after changing it.
 - No data in the code; see [No data in the code](#no-data-in-the-code).
 - TypeScript only of the kind Node.js can run by removing the types: no `enum`, no `namespace`, and imports end
   in `.ts`.

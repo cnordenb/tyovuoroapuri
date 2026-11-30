@@ -36,7 +36,7 @@ const spaces = /\s+/g
 const tableRow = /<tr>(.*?)<\/tr>/gs
 const anchor = /<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g
 const choice = /name="language" value="(\w+)"/g
-const spoken = /<html lang="(\w+)">/
+const spoken = /<html lang="(\w+)"/
 
 export async function start(test: TestContext): Promise<Client> {
   let now = setup.now
@@ -102,7 +102,7 @@ export function linkTo(body: string, label: string): string {
 }
 
 export async function follow(client: Client, ...labels: string[]): Promise<{ route: string; page: Page }> {
-  let route = '/'
+  let route = '/customers'
   let page = await client.get(route)
   for (const label of labels) {
     route = linkTo(page.body, label)

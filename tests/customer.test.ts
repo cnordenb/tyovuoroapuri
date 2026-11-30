@@ -20,7 +20,7 @@ async function recurring(client: Client): Promise<void> {
 }
 
 function shown(day: string): string {
-  return showDate(day, config.defaultLanguage, config.dateFormat)
+  return showDate(day, config.dayFormat, Object.values(fi.weekday)[weekdayOf(day) - 1])
 }
 
 function weekly(from: string, count: number): string[] {

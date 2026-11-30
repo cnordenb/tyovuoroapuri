@@ -1,20 +1,43 @@
 <!doctype html>
-<html lang="{{language}}">
+<html lang="{{language}}" data-theme="{{theme}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{t title page}} – {{t app.name}}</title>
-<link rel="stylesheet" href="{{base}}/style.css">
+<link rel="stylesheet" href="{{base}}/style.css?v={{version}}">
+{{#if here.schedule}}<link rel="stylesheet" href="{{base}}/grid.css?v={{version}}">{{/if}}
 </head>
 <body>
 <header>
-<a class="brand" href="{{base}}/">{{t app.name}}</a>
-{{#if account.supervisor}}
 <nav aria-label="{{t nav.label}}">
-<a href="{{base}}/">{{t nav.overview}}</a>
-<a href="{{base}}/cleaners">{{t nav.cleaners}}</a>
-</nav>
+{{#if account}}
+{{#if here.schedule}}
+<span aria-current="page">{{t title.schedule}}</span>
+{{else}}
+<a href="{{base}}/">{{t title.schedule}}</a>
 {{/if}}
+{{#if account.supervisor}}
+{{#if here.overview}}
+<span aria-current="page">{{t nav.overview}}</span>
+{{else}}
+<a href="{{base}}/customers"{{#if place.customers}} aria-current="true"{{/if}}>{{t nav.overview}}</a>
+{{/if}}
+{{#if here.cleaners}}
+<span aria-current="page">{{t nav.cleaners}}</span>
+{{else}}
+<a href="{{base}}/cleaners"{{#if place.cleaners}} aria-current="true"{{/if}}>{{t nav.cleaners}}</a>
+{{/if}}
+{{else}}
+{{#if here.myshifts}}
+<span aria-current="page">{{t title.myshifts}}</span>
+{{else}}
+<a href="{{base}}/myshifts">{{t title.myshifts}}</a>
+{{/if}}
+{{/if}}
+{{/if}}
+</nav>
+<strong class="brand">{{t app.name}}</strong>
+<div class="corner">
 {{#if account}}
 <form method="post" action="{{base}}/signout">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
@@ -22,8 +45,29 @@
 <button>{{t nav.signout}}</button>
 </form>
 {{/if}}
-<details id="languages">
-<summary aria-label="{{t language.label}}">
+<div class="choices">
+<div class="choice">
+<span class="icon theme" role="img" aria-label="{{t theme.label}}"></span>
+<details class="menu" name="choices">
+<summary>
+{{#each themes}}{{#if current}}
+<span class="icon {{icon}}" role="img" aria-label="{{t theme code}}"></span>
+{{/if}}{{/each}}
+</summary>
+<form method="post" action="{{base}}/theme">
+<input type="hidden" name="back" value="{{back}}">
+{{#each themes}}
+<button name="theme" value="{{code}}"{{#if current}} aria-current="true"{{/if}}>
+<span class="icon {{icon}}"></span>{{t theme code}}
+</button>
+{{/each}}
+</form>
+</details>
+</div>
+<div class="choice">
+<span class="icon globe" role="img" aria-label="{{t language.label}}"></span>
+<details class="menu" name="choices">
+<summary>
 {{#each languages}}{{#if current}}<img class="flag" src="{{base}}/flags/{{code}}.svg" alt="{{name}}">{{/if}}{{/each}}
 </summary>
 <form method="post" action="{{base}}/language">
@@ -31,11 +75,14 @@
 <input type="hidden" name="back" value="{{back}}">
 {{#each languages}}
 <button name="language" value="{{code}}" lang="{{code}}"{{#if current}} aria-current="true"{{/if}}>
-<img class="flag" src="{{base}}/flags/{{code}}.svg" alt="{{name}}">
+<img class="flag" src="{{base}}/flags/{{code}}.svg" alt="">{{name}}
 </button>
 {{/each}}
 </form>
 </details>
+</div>
+</div>
+</div>
 </header>
 <main>
 {{body}}

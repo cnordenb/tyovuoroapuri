@@ -1,0 +1,31 @@
+<div class="scroll">
+<table id="schedule" class="grid days weeks">
+<thead>
+<tr>
+<th scope="col">{{t schedule.weekNumber}}</th>
+{{#each columns}}
+<th scope="col" class="day">{{t weekday weekday}}</th>
+{{/each}}
+</tr>
+</thead>
+<tbody>
+{{#each rows}}
+<tr>
+<th scope="row">{{week}}</th>
+{{#each cells}}
+{{#if outside}}
+<td class="outside"></td>
+{{else}}
+<td{{#if today}} class="today"{{/if}}>
+<span class="number">{{number}}</span>
+{{#if count}}<span class="sum">{{count}} {{t schedule.shifts}}</span>{{/if}}
+{{#if unassigned}}<span class="sum open">{{unassigned}} {{t schedule.unassigned}}</span>{{/if}}
+{{#each shifts}}{{view chip}}{{/each}}
+</td>
+{{/if}}
+{{/each}}
+</tr>
+{{/each}}
+</tbody>
+</table>
+</div>

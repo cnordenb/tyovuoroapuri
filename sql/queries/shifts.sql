@@ -48,6 +48,42 @@ JOIN customer ON customer.id = shift.customer_id
 WHERE assignment.cleaner_id = :cleaner_id AND (shift.date, shift.end_time) > (:date, :time)
 ORDER BY shift.date, shift.start_time, shift.id
 
+[shift.during]
+SELECT
+  staffing.id,
+  staffing.date,
+  staffing.start_time,
+  staffing.end_time,
+  (:cleaner_id IS NULL AND NOT staffing.staffed) AS unassigned,
+  customer.id AS customer_id,
+  customer.name,
+  customer.address,
+  CASE
+    WHEN (staffing.date, staffing.end_time) <= (:date, :time) THEN 'ended'
+    WHEN (staffing.date, staffing.start_time) > (:date, :time) THEN 'coming'
+    ELSE 'ongoing'
+  END AS state,
+  (
+    SELECT group_concat(name, ', ')
+    FROM (
+      SELECT cleaner.name
+      FROM assignment
+      JOIN cleaner ON cleaner.id = assignment.cleaner_id
+      WHERE assignment.shift_id = staffing.id
+      ORDER BY cleaner.name
+    )
+  ) AS cleaners
+FROM staffing
+JOIN customer ON customer.id = staffing.customer_id
+WHERE staffing.date BETWEEN :from AND :to
+AND (
+  :cleaner_id IS NULL
+  OR EXISTS (
+    SELECT 1 FROM assignment WHERE assignment.shift_id = staffing.id AND assignment.cleaner_id = :cleaner_id
+  )
+)
+ORDER BY staffing.date, staffing.start_time, staffing.id
+
 [assignment.blocked]
 SELECT reason FROM blocked WHERE shift_id = :shift_id AND cleaner_id = :cleaner_id LIMIT 1
 
