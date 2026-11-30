@@ -1,0 +1,6 @@
+.vscode/
+temp/
+.claude/settings.local.json
+.metrics/
+target/
+deletion/
