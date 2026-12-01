@@ -90,6 +90,8 @@ check_devlog_part() {
   days="$(printf '%s\n' "$text" | sed -n 's/^## //p')"
   bad="$(printf '%s\n' "$days" | grep -vxE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | grep . || true)"
   [ -z "$bad" ] || fail "$part has entries not titled by their date (Rule 20): $(joined "$bad")"
+  bad="$(printf '%s\n' "$days" | sort | uniq -d)"
+  [ -z "$bad" ] || fail "$part has more than one entry for a day (Rule 20): $(joined "$bad")"
   listed="$(printf '%s\n' "$text" | sed -n 's/^- \[\([0-9-]*\)\](#\1)$/\1/p')"
   [ "$days" = "$listed" ] || fail "$part: its contents do not list exactly its days, in order (Rule 19)"
   bad="$(printf '%s\n' "$text" | grep -E '^### [0-9]+:' \
@@ -104,12 +106,25 @@ check_devlog_part() {
   if [ -n "$days" ]; then devlog_days="$devlog_days$days"$'\n'; fi
 }
 
+day_lines() {
+  awk -v day="## $1" '
+    { sub(/\r$/, "") }
+    FNR == 1 { inside = 0 }
+    /^## / { inside = ($0 == day) }
+    inside { count++ }
+    END { print count + 0 }
+  ' documentation/DEVLOG/DEVLOG*.md
+}
+
 check_devlog_days() {
-  local days dupes
+  local days dupes day short=""
   days="$(printf '%s' "$devlog_days" | grep . || true)"
   [ -z "$days" ] && return 0
   dupes="$(printf '%s\n' "$days" | sort | uniq -d)"
-  [ -z "$dupes" ] || fail "Days with more than one entry, or split between parts (Rules 20 and 22): $(joined "$dupes")"
+  for day in $dupes; do
+    [ "$(day_lines "$day")" -gt 1000 ] || short="$short$day"$'\n'
+  done
+  [ -z "$short" ] || fail "Days of 1000 lines or fewer that are split between parts (Rule 22): $(joined "$short")"
   printf '%s\n' "$days" | sort -c 2> /dev/null || fail "The days of the development log are not in order"
 }
 

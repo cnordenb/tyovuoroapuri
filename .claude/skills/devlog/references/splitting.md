@@ -1,8 +1,8 @@
 # Starting a new part of the log
 
-A part holds at most 1000 lines (Rule 18), and a day is never split between two parts (Rule 22). So when a section
-would take the newest part, `DEVLOG<n>.md`, past 1000 lines, part `n + 1` is started, and today's day goes into it
-whole.
+A part holds at most 1000 lines (Rule 18), and a day is split between two parts only when the day itself takes up
+over 1000 lines (Rule 22). So when a section would take the newest part, `DEVLOG<n>.md`, past 1000 lines, part
+`n + 1` is started, and today's day goes into it whole, unless it is too long to.
 
 ## Steps
 
@@ -11,9 +11,10 @@ whole.
    - If `DEVLOG<n>.md` has no day for today yet, nothing moves: today's day starts `DEVLOG<n+1>.md`.
    - If it has, today's whole day moves, from its `## YYYY-MM-DD` line to the end of the file, with every section
      already in it.
-   - If today's day alone, with the new section, would be over 1000 lines, Rules 18 and 22 cannot both be kept. Do not
-     split the day. Write the section in the new part anyway, and ask under Questions how the chief developer wants it
-     handled.
+   - If today's day alone, with the new section, would be over 1000 lines, the day is split at a section: the
+     sections that fit stay in `DEVLOG<n>.md`, and the rest go into the new part under the same `## YYYY-MM-DD`,
+     which both parts then list. A section is never split. The first lines of each part say where the day begins
+     and where it ends.
 3. **Write the new part**, `documentation/DEVLOG/DEVLOG<n+1>.md`, starting:
 
    ```markdown
@@ -39,7 +40,8 @@ whole.
    - In part `n`, a link `(#<anchor>)` to a moved section becomes `(DEVLOG<n+1>.md#<anchor>)`.
    - Search for them with `grep -rn 'DEVLOG<n>.md#' documentation` and `grep -n '](#' documentation/DEVLOG/DEVLOG<n>.md`.
 6. **Check.** `bash .github/scripts/check-rules.sh` checks the numbering of the parts, their first lines, their lists
-   of days, the links between neighbouring parts and that no day is in two parts. Then record the new part in the
+   of days, the links between neighbouring parts and that only a day of over 1000 lines is in two parts. Then record
+   the new part in the
    section's **Documents.** point.
 
 `documentation/DEVLOG/` is exempt from Rule 14, so it may hold as many parts as the log needs.

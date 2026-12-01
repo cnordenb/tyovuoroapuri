@@ -55,7 +55,7 @@ hh:mm:ss.
 Rule 21: Every new addition to DEVLOG entry must be timestamped with date if it is the first addition of the day and time
 hh:mm:ss if first addition of current minute.
 
-Rule 22: When splitting up the DEVLOG and starting a new DEVLOG file, a day entry may never be broken up. If 1000 lines
+Rule 22: When splitting up the DEVLOG and starting a new DEVLOG file, a day entry may never be broken up unless the day itself takes up over 1000 lines. If 1000 lines
 is reached, current day entry is moved in its entirety to a new file.
 
 Rule 23: DECISIONS.md must list the decisions made in DEVLOG and refer to the date and time (if available) in the

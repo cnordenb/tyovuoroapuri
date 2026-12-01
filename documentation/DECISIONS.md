@@ -67,7 +67,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **A shift of the schedule is ended, ongoing or coming,** as of the moment the page was made. "Upcoming" keeps its
   meaning: not yet ended. An unassigned shift keeps the colour of unassigned when it has ended; only an
   assigned one turns grey. Replaced: every ended shift grey.
-  [2026-12-01 20:57:18](DEVLOG/DEVLOG2.md#205718-an-hourglass-turns-while-a-page-loads-a-menu-lies-over-the-schedule-and-unassigned-keeps-its-colour)
+  [2026-12-01 20:57:18](DEVLOG/DEVLOG3.md#205718-an-hourglass-turns-while-a-page-loads-a-menu-lies-over-the-schedule-and-unassigned-keeps-its-colour)
   [2026-11-30 18:19:07](DEVLOG/DEVLOG1.md#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes)
 - **Requirement 11 is read as met by the week of the customer page:** the upcoming shifts of the week shown
   stand in its grid, and those of later weeks are reached by browsing. The requirement says "list"; its wording
@@ -156,15 +156,15 @@ an earlier one, the earlier one is named after it, with its own link.
   2026; only the absences are dated in days from the day the database is filled. Replaced: every date in
   days from that day, which could not put a shift on a chosen weekday of a chosen month.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
-  [2026-12-01 20:32:11](DEVLOG/DEVLOG2.md#203211-the-demo-data-covers-the-year-2026-with-15100-customers-each-with-regular-cleaners)
+  [2026-12-01 20:32:11](DEVLOG/DEVLOG3.md#203211-the-demo-data-covers-the-year-2026-with-15100-customers-each-with-regular-cleaners)
 - **The demo data has 15,100 customers, each at an address of its own and each with regular cleaners,** and
   shifts on every day of 2026. The 100 cleaners and the 120 customers of before are kept; 480 customers
   with recurrences and 14,500 with one-off shifts were added. No shift before 2026-12-01 is unassigned.
-  [2026-12-01 20:32:11](DEVLOG/DEVLOG2.md#203211-the-demo-data-covers-the-year-2026-with-15100-customers-each-with-regular-cleaners)
+  [2026-12-01 20:32:11](DEVLOG/DEVLOG3.md#203211-the-demo-data-covers-the-year-2026-with-15100-customers-each-with-regular-cleaners)
 - **A shift of the seed file is staffed by the regular cleaners of its customer,** by the same rule as a shift
   made in the program. A recurrence of the file names no cleaners, so the cleaners of a recurring shift
   cannot differ from the regular cleaners. A recurrence of the file may begin in the past, `since`.
-  [2026-12-01 20:32:11](DEVLOG/DEVLOG2.md#203211-the-demo-data-covers-the-year-2026-with-15100-customers-each-with-regular-cleaners)
+  [2026-12-01 20:32:11](DEVLOG/DEVLOG3.md#203211-the-demo-data-covers-the-year-2026-with-15100-customers-each-with-regular-cleaners)
 - **The seed file is not in the repository.** `seed/` is left out by Git, because the file holds passwords in plain
   text; it is copied by hand to where the program runs.
   [2026-11-30 14:30:38](DEVLOG/DEVLOG1.md#143038-the-seed-file-is-kept-out-of-the-repository)
@@ -228,13 +228,13 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The schedule has a year as its fourth period,** with a tab at the right of the month's. A year shows its
   twelve months, each a link to that month, with how many shifts it has and how many are unassigned. The
   tabs stand in the middle above the schedule.
-  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG3.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
 - **A year shows every one of its days,** 365 or 366, as a small calendar under the name of each month. A
   day is a link to that day. It is filled when it has shifts, in the colour of unassigned when one of them is
   unassigned, and today has a ring. The number of a day's shifts stands beside it only in a window of 90rem or
   wider; a narrower one has no room for it. A day never shows the shifts themselves. Rejected: the number
   under the day, which made the rows too high for the window.
-  [2026-12-01 19:50:31](DEVLOG/DEVLOG2.md#195031-a-year-shows-every-one-of-its-days)
+  [2026-12-01 19:50:31](DEVLOG/DEVLOG3.md#195031-a-year-shows-every-one-of-its-days)
 - **The schedule is a grid for each period:** a day an hour a row and a city a column, a week an hour a row and
   a day a column, a month a week a row and a day a column. A shift stands in every hour from its start to its
   end. Replaced: the snapshot, a list of the shifts of a period; a column for each customer in the grid of
@@ -322,9 +322,9 @@ an earlier one, the earlier one is named after it, with its own link.
   until the next page has arrived whole, and while a list is searched. It appears after a quarter of a
   second, lets clicks through, and stands still when the system asks for less motion. Its script is in
   `menus.js`, because `public/scripts/` already holds seven files (Rule 14).
-  [2026-12-01 20:57:18](DEVLOG/DEVLOG2.md#205718-an-hourglass-turns-while-a-page-loads-a-menu-lies-over-the-schedule-and-unassigned-keeps-its-colour)
+  [2026-12-01 20:57:18](DEVLOG/DEVLOG3.md#205718-an-hourglass-turns-while-a-page-loads-a-menu-lies-over-the-schedule-and-unassigned-keeps-its-colour)
 - **An open menu of the top bar lies over the page,** also over the head of a grid.
-  [2026-12-01 20:57:18](DEVLOG/DEVLOG2.md#205718-an-hourglass-turns-while-a-page-loads-a-menu-lies-over-the-schedule-and-unassigned-keeps-its-colour)
+  [2026-12-01 20:57:18](DEVLOG/DEVLOG3.md#205718-an-hourglass-turns-while-a-page-loads-a-menu-lies-over-the-schedule-and-unassigned-keeps-its-colour)
 - **A menu of the top bar closes on a click outside it,** by `public/menus.js`.
   [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
 - **A popup keeps the page behind it still.** The popup of a shift, the popup of a recurrence and the question
@@ -379,10 +379,10 @@ an earlier one, the earlier one is named after it, with its own link.
   pressed all the other rows together; a panel above the row, which showed a shift over earlier hours.
   [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
   [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
-  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG3.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
 - **"Laajenna kaikki" under a grid of hours shows every shift,** each in the hour it begins in, and lets the
   grid scroll inside its place. It is off whenever a page opens, and no row has the frame while it is on.
-  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG3.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
   [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
 - **The heading row of a grid is only as high as its text,** and the rows under it share the rest of the
   grid's height: `.grid thead th` has a set height and the cells of the rows under it have none, because
@@ -424,18 +424,18 @@ an earlier one, the earlier one is named after it, with its own link.
   button with the picture only, before the pencil. Rejected: a second popup with the seats only, which would
   hold the same forms twice.
   [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
-  [2026-12-01 15:21:41](DEVLOG/DEVLOG2.md#152141-a-shift-fills-its-slot-with-the-pencil-at-its-top-right-and-the-assign-button-along-its-foot)
+  [2026-12-01 15:21:41](DEVLOG/DEVLOG3.md#152141-a-shift-fills-its-slot-with-the-pencil-at-its-top-right-and-the-assign-button-along-its-foot)
 - **A shift on the customer page is as wide as its cell,** with the pencil at its top right, beside the
   times. Replaced: a strip at the right of the cell left free as a slot, for adding a second shift in the
   same hours; the pencil on a line of its own under the times.
-  [2026-12-01 15:21:41](DEVLOG/DEVLOG2.md#152141-a-shift-fills-its-slot-with-the-pencil-at-its-top-right-and-the-assign-button-along-its-foot)
+  [2026-12-01 15:21:41](DEVLOG/DEVLOG3.md#152141-a-shift-fills-its-slot-with-the-pencil-at-its-top-right-and-the-assign-button-along-its-foot)
 - **Nothing moves when something opens (Rule 32).** The list of a chooser and the shifts of an unfolded row
   lie above what is under them; a note is changed in a popup; the last day of a new recurrence has its place
   beside "Toistuu viikoittain" before the box is ticked, and only shows then. The menus of the top bar and
   the popups already lay above the page. Not so the unfolded row of a grid of hours, which grows and moves
   the rows below it, and "Laajenna kaikki": both were asked for as they are, and the rule is asked about.
   [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
-  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG3.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
 - **A number in a form has the buttons − and + beside it,** each as high and as wide as the field is high, in
   place of the arrows of the browser: how many cleaners a shift or a recurrence needs. Without the script the
   arrows of the browser stay.
@@ -528,11 +528,11 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-30 20:53:18](DEVLOG/DEVLOG1.md#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls)
   [2026-11-30 21:24:33](DEVLOG/DEVLOG1.md#212433-the-schedule-is-browsed-by-day-week-and-month-and-the-clock-is-in-the-top-bar)
   [2026-11-30 22:22:55](DEVLOG/DEVLOG1.md#222255-the-lists-are-searched-and-sorted-a-cleaners-page-shows-their-week-and-the-month-is-compact)
-  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG3.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
 - **The navigation is in a side panel at the left of every page of a signed-in user,** from the top of the
   window to its foot, its items one under the other. In a window narrower than 56rem it is a row under the
   top bar. The item of the page shown has a frame, as the unfolded row has.
-  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG3.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
 - **The navigation marks where the user is.** The item of the page itself is marked and not a link; the item
   above a page further in is marked and stays a link. `places` in `config/app.json` says which item each page
   belongs to.
@@ -580,5 +580,8 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Documents
 
+- **A day of the log that takes up over 1000 lines is split at a section** (Rule 22 as amended): the sections
+  that fit stay, the rest go on in the next part under the same day, and both parts list the day. Replaced: a
+  day never split. [2026-12-02 01:02:40](DEVLOG/DEVLOG3.md#010240-a-day-of-over-1000-lines-is-split-between-two-parts-of-the-log)
 - **The first chapter of `MAINTAINER.md` is putting a new version on the server.**
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
