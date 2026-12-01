@@ -12,6 +12,9 @@
     "test": "node --test tests/access.test.ts tests/cleaners.test.ts tests/customer.test.ts tests/locales.test.ts tests/overview.test.ts tests/periods.test.ts tests/rules.test.ts",
     "coverage": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=target/coverage/typescript/lcov.info tests/access.test.ts tests/cleaners.test.ts tests/customer.test.ts tests/locales.test.ts tests/overview.test.ts tests/periods.test.ts tests/rules.test.ts"
   },
+  "dependencies": {
+    "postgres": "4.2.0"
+  },
   "devDependencies": {
     "@types/node": "22.20.7",
     "typescript": "5.9.3"

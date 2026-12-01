@@ -1,9 +1,10 @@
-{{#if unassigned}}
-<button type="button" class="tend assign" commandfor="shift-{{id}}" command="show-modal" title="{{t assign.heading}}"
-aria-label="{{t assign.heading}}"><span class="icon plus"></span></button>
-{{/if}}
 <button type="button" class="tend" commandfor="shift-{{id}}" command="show-modal" title="{{t shift.change}}"
 aria-label="{{t shift.change}}"><span class="icon edit"></span></button>
+{{#if unassigned}}
+<button type="button" class="tend assign" commandfor="shift-{{id}}" command="show-modal" title="{{t assign.heading}}"
+aria-label="{{t assign.heading}}"><span class="label">{{t assign.heading}}</span><span class="icon plus"></span>
+</button>
+{{/if}}
 <ul class="assigned">{{#each assigned}}<li>{{name}}</li>{{/each}}</ul>
 <span class="needs">{{t shift.needed}}: <span class="needed">{{cleaners_needed}}</span></span>
 <dialog class="pop" id="shift-{{id}}" closedby="any">

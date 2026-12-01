@@ -13,28 +13,30 @@ import { scheduleOf } from './schedule.ts'
 
 const adding = { adding: true }
 
-export const overview: Handler = (context) => {
+export const overview: Handler = async (context) => {
   const { store, config } = context.app
   const pattern = new RegExp(config.cityPattern)
-  const rows = all<Row>(store, 'customer.overview', context.today)
+  const rows = await all<Row>(store, 'customer.overview', context.today)
   return listPage(context, 'overview', rows.map((row) => ({ ...row, cities: [cityOf(String(row.address), pattern)] })))
 }
 
-export function customerView(context: Context, customer_id: number, error?: string): Outcome | undefined {
+type View = Promise<Outcome | undefined>
+
+export async function customerView(context: Context, customer_id: number, error?: string): View {
   const { app } = context
-  const customer = get<Model>(app.store, 'customer.get', { id: customer_id })
+  const customer = await get<Model>(app.store, 'customer.get', { id: customer_id })
   const home = customerRoute(customer_id)
   const city = cityOf(String(customer?.address), new RegExp(app.config.cityPattern))
-  const tended = (shift: Slot) => {
-    const assigned = all<Named>(app.store, 'shift.assigned', { shift_id: shift.id })
-    const free = all(app.store, 'shift.free', { shift_id: shift.id, city })
+  const tended = async (shift: Slot) => {
+    const assigned = await all<Named>(app.store, 'shift.assigned', { shift_id: shift.id })
+    const free = await all(app.store, 'shift.free', { shift_id: shift.id, city })
     return { ...shift, assigned, free, seats: seatsOf(assigned, shift.cleaners_needed) }
   }
-  const week = scheduleOf(context, { period: 'week', cleaner_id: null, customer_id, root: home, home }, tended)
+  const week = await scheduleOf(context, { period: 'week', cleaner_id: null, customer_id, root: home, home }, tended)
   if (!customer || !week) return undefined
-  const recurrences = all(app.store, 'recurrence.ofCustomer', { customer_id })
-  const regulars = all(app.store, 'regular.ofCustomer', { customer_id })
-  const offered = all(app.store, 'regular.offered', { customer_id, city })
+  const recurrences = await all(app.store, 'recurrence.ofCustomer', { customer_id })
+  const regulars = await all(app.store, 'regular.ofCustomer', { customer_id })
+  const offered = await all(app.store, 'regular.offered', { customer_id, city })
   const notes = notesOf(app, home, customer)
   const model = { ...week, managed: true, customer, recurrences, regulars, offered, notes, error }
   return { page: 'customer', model, status: failing(error) }
@@ -44,18 +46,18 @@ export const customerPage: Handler = (context) => customerView(context, context.
 
 export const newCustomer: Handler = () => formPage('customerform', {}, undefined, adding)
 
-export const addCustomer: Handler = ({ app, form, today }) => {
+export const addCustomer: Handler = async ({ app, form, today }) => {
   const customer = parseNewCustomer(app.config, form)
   if (!customer) return formPage('customerform', entered(form), 'invalid', adding)
-  return toCustomer(add(app.store, 'customer.add', { ...customer, customer_since: today.date }))
+  return toCustomer(await add(app.store, 'customer.add', { ...customer, customer_since: today.date }))
 }
 
 export const editCustomer = editing('customer.get', 'customerform')
 
-export const changeCustomer: Handler = ({ app, params, form }) => {
+export const changeCustomer: Handler = async ({ app, params, form }) => {
   const customer = parseCustomer(app.config, form)
   if (!customer) return formPage('customerform', entered(form), 'invalid', params)
-  run(app.store, 'customer.change', { ...customer, id: params.id })
+  await run(app.store, 'customer.change', { ...customer, id: params.id })
   return toCustomer(params.id)
 }
 
@@ -63,10 +65,10 @@ export const removeCustomer = removing('customer.get', 'customer.remove', () => 
 
 export const noteCustomer = noting('customer.get', 'customer.note', toCustomer)
 
-export const addRegular: Handler = ({ app, params, form }) => {
+export const addRegular: Handler = async ({ app, params, form }) => {
   const cleaner_id = whole(form, 'cleaner')
   if (cleaner_id === undefined) return undefined
-  run(app.store, 'regular.add', { customer_id: params.id, cleaner_id })
+  await run(app.store, 'regular.add', { customer_id: params.id, cleaner_id })
   return toCustomer(params.id)
 }
 

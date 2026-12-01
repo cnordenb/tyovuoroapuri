@@ -44,9 +44,6 @@ AND NOT EXISTS (
 )
 ORDER BY cleaner.name
 
-[shift.ofRecurrence]
-SELECT id FROM shift WHERE recurrence_id = :recurrence_id ORDER BY date
-
 [shift.lastOfRecurrence]
 SELECT date FROM shift WHERE recurrence_id = :recurrence_id ORDER BY date DESC LIMIT 1
 
@@ -135,6 +132,8 @@ SELECT
   CASE WHEN until_date < :horizon THEN until_date ELSE :horizon END AS last_date
 FROM recurrence
 WHERE next_date <= :horizon AND (until_date IS NULL OR next_date <= until_date)
+ORDER BY id
+FOR UPDATE
 
 [recurrence.advance]
 UPDATE recurrence SET next_date = :next_date WHERE id = :id

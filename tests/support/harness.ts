@@ -1,6 +1,9 @@
+import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import type { AddressInfo } from 'node:net'
 import type { TestContext } from 'node:test'
+import { format } from 'node:util'
+import postgres from 'postgres'
 import { openApp, respond } from '../../src/app.ts'
 import { isRecord, readJson, toConfig } from '../../src/config.ts'
 import { addDays, momentOf } from '../../src/domain/dates.ts'
@@ -43,12 +46,22 @@ const ampersand = '&'
 const upcomingChip = /<div class="chip (?:coming|ongoing)[^>]*>(.*?)<\/div>/gs
 const recurringChip = /<div class="chip [^"]*recurring"/g
 
+const { namespace } = setup
+const keeper = postgres(config.database, { max: 1, unref_sockets: true, onnotice: false })
+
 export async function start(test: TestContext): Promise<Client> {
   let now = setup.now
-  const app = openApp(config, () => new Date(now))
+  const name = format(namespace.name, randomBytes(namespace.bytes).toString('hex'))
+  await keeper.unsafe(format(namespace.create, name))
+  const database = format(namespace.enter, config.database, name)
+  const app = await openApp({ ...config, database }, () => new Date(now))
   const server = serve(config, (request) => respond(app, request)).listen(config.port, config.host)
   await once(server, 'listening')
-  test.after(() => server.close())
+  test.after(async () => {
+    server.close()
+    await app.store.close()
+    await keeper.unsafe(format(namespace.drop, name))
+  })
   const origin = ['http://', config.host, ':', (server.address() as AddressInfo).port].join('')
   const cookies = new Map<string, string>()
   let csrf = ''

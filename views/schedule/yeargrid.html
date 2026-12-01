@@ -1,0 +1,40 @@
+<div class="scroll">
+<ol id="schedule" class="months">
+{{#each rows}}
+<li>
+<p class="monthly">
+<a class="number" href="{{base}}/month/{{path}}">{{t month month}}</a>
+{{#if count}}
+<span class="sum">{{count}} {{#if single}}{{t schedule.shift}}{{else}}{{t schedule.shifts}}{{/if}}</span>
+{{/if}}
+{{#if unassigned}}<span class="sum open">{{unassigned}} {{t schedule.unassigned}}</span>{{/if}}
+</p>
+<table class="days">
+<thead>
+<tr>
+{{#each columns}}
+<th scope="col"><abbr title="{{t weekday weekday}}">{{t weekday.short weekday}}</abbr></th>
+{{/each}}
+</tr>
+</thead>
+<tbody>
+{{#each weeks}}
+<tr>
+{{#each cells}}
+{{#if outside}}
+<td></td>
+{{else}}
+<td class="{{#if today}}today {{/if}}{{#if count}}busy{{/if}}{{#if unassigned}} open{{/if}}">
+<a href="{{base}}/day/{{path}}">{{number}}</a>
+{{#if count}}<span class="sum" title="{{count}} {{t schedule.shifts}}">{{count}}</span>{{/if}}
+</td>
+{{/if}}
+{{/each}}
+</tr>
+{{/each}}
+</tbody>
+</table>
+</li>
+{{/each}}
+</ol>
+</div>

@@ -16,7 +16,7 @@
    - [The top bar and scrolling](#the-top-bar-and-scrolling)
    - [Themes, icons and the font](#themes-icons-and-the-font)
    - [SQL](#sql)
-   - [Moving to PostgreSQL](#moving-to-postgresql)
+   - [PostgreSQL](#postgresql)
    - [What the database itself enforces](#what-the-database-itself-enforces)
    - [Recurrences](#recurrences)
    - [Accounts and security](#accounts-and-security)
@@ -31,55 +31,70 @@ You need: SSH access to the server, and the change already committed and pushed 
 1. **Log in to the server.** `ssh <user>@<server>`
 2. **Go to the project's folder.** `cd ~/tyovuoroapuri`, or wherever it was cloned in
    [Set the server up the first time](#set-the-server-up-the-first-time).
-3. **Fetch the new version.** `git pull`. It lists the files that changed. Nothing is installed or built: the server
-   runs the code as it is.
+3. **Fetch the new version.** `git pull`. It lists the files that changed. Nothing is built: the server runs the
+   code as it is. Only if `package-lock.json` is among the files, run `npm ci --omit=dev`.
 4. **Restart the service.** `sudo systemctl restart tyovuoroapuri`
 5. **See that it runs.** `systemctl status tyovuoroapuri` says `active (running)`. If it says `failed`, read the
    reason with `journalctl -u tyovuoroapuri -n 30`: the last lines name the file, the setting or the SQL statement
    that is wrong.
 6. **Open the page.** <https://nordenbrink.fi/työvuoroapuri> shows the sign-in page.
 
-The database in `data/` is kept. A change of `sql/schema.sql` only adds what is missing; a table that already exists
+The database is kept. A change of `sql/schema.sql` only adds what is missing; a table that already exists
 is not changed. While the project is a demo with fabricated data, the simple way to a new table layout is to
 [start the demo data afresh](#change-a-text-a-setting-or-the-demo-data).
 
 ## Set the server up the first time
 
-You need: a server with Debian, SSH access with `sudo`, Node.js 22.18 or newer on it (`node --version`), nginx already
-serving the site, and Git. The server needs no `npm` and no packages.
+You need: a server with Debian, SSH access with `sudo`, Node.js 22.18 or newer with `npm` on it (`node --version`),
+nginx already serving the site, and Git. These steps have not been tried on the server since the program moved to
+PostgreSQL.
 
 1. **Clone the project.** In your home folder on the server: `git clone https://github.com/cnordenb/tyovuoroapuri`
-2. **Copy the seed file to the server.** `seed/demo.json` holds the demo data, with the usernames and passwords of
+2. **Install the driver.** `cd tyovuoroapuri`, then `npm ci --omit=dev`. It installs the one package the program
+   uses, `postgres`.
+3. **Install PostgreSQL.** `sudo apt update`, then `sudo apt install postgresql`. `pg_lsclusters` lists one
+   cluster, `17 main`, as `online`.
+4. **Make a role and a database,** with your own user name, the one the service will run as:
+   `sudo -u postgres createuser <user>`, then
+   `sudo -u postgres createdb -T template0 -l C -O <user> tyovuoroapuri`. That user then connects over the socket
+   of the server without a password. `-l C` sorts names as the tests expect, Å, Ä and Ö after Z.
+5. **Keep PostgreSQL small.** On a Raspberry Pi with 1 GB of memory, create
+   `/etc/postgresql/17/main/conf.d/pi.conf` with `sudo nano`, holding the four lines `listen_addresses = ''`,
+   `shared_buffers = 64MB`, `max_connections = 20` and `max_wal_size = 256MB`. Then
+   `sudo systemctl restart postgresql`. The first line closes the network port: only the server itself connects.
+6. **Copy the seed file to the server.** `seed/demo.json` holds the demo data, with the usernames and passwords of
    the demo accounts, so Git leaves it out and the clone lacks it. On the server: `mkdir tyovuoroapuri/seed`. Then,
    from the project's folder on the computer that has the file:
    `scp seed/demo.json <user>@<server>:tyovuoroapuri/seed/`. Without the file the program stops at its start and
    names the missing file.
-3. **Try it by hand.** `cd tyovuoroapuri`, then `node src/main.ts config/app.json`. The first start fills the
-   database and hashes about a hundred passwords, which takes a while on a small computer. It prints nothing and
-   keeps running. From a second SSH session, `curl -i http://127.0.0.1:8317/tyovuoroapuri` answers
+7. **Try it by hand.** In `tyovuoroapuri`:
+   `DATABASE_URL='postgres:///tyovuoroapuri?host=/var/run/postgresql' node src/main.ts config/app.json`. The first
+   start fills the database and hashes about a hundred passwords, which takes a while on a small computer. It
+   prints nothing and keeps running. From a second SSH session, `curl -i http://127.0.0.1:8317/tyovuoroapuri` answers
    `308 Permanent Redirect`. Stop it with Ctrl+C. An `ExperimentalWarning` from Node is harmless.
-4. **Make it a service.** Create `/etc/systemd/system/tyovuoroapuri.service` with `sudo nano`, with your user name and
+8. **Make it a service.** Create `/etc/systemd/system/tyovuoroapuri.service` with `sudo nano`, with your user name and
    the paths of your server (`which node` gives the path of Node):
 
    ```
    [Unit]
    Description=Tyovuoroapuri
-   After=network.target
+   After=network.target postgresql.service
 
    [Service]
    User=<user>
    WorkingDirectory=/home/<user>/tyovuoroapuri
+   Environment=DATABASE_URL=postgres:///tyovuoroapuri?host=/var/run/postgresql
    ExecStart=/usr/bin/node src/main.ts config/app.json
    Restart=on-failure
-   UMask=0077
 
    [Install]
    WantedBy=multi-user.target
    ```
 
-   `UMask=0077` makes the database readable by that user only. Then `sudo systemctl daemon-reload` and
+   `DATABASE_URL` is the address of the database on the server; it replaces `database` of `config/app.json`, which
+   is the address used while developing. Then `sudo systemctl daemon-reload` and
    `sudo systemctl enable --now tyovuoroapuri`.
-5. **Tell nginx about the two addresses.** In the `server` block of nordenbrink.fi in nginx's configuration, add:
+9. **Tell nginx about the two addresses.** In the `server` block of nordenbrink.fi in nginx's configuration, add:
 
    ```
    location ~ ^/(työvuoroapuri|tyovuoroapuri)(/|$) {
@@ -88,10 +103,11 @@ serving the site, and Git. The server needs no `npm` and no packages.
    ```
 
    Save the file as UTF-8. `sudo nginx -t` says `syntax is ok`; then `sudo systemctl reload nginx`.
-6. **Open the page.** <https://nordenbrink.fi/työvuoroapuri> shows the sign-in page, and
-   <https://nordenbrink.fi/tyovuoroapuri> leads to the same page.
+10. **Open the page.** <https://nordenbrink.fi/työvuoroapuri> shows the sign-in page, and
+    <https://nordenbrink.fi/tyovuoroapuri> leads to the same page.
 
-The service listens on `127.0.0.1` only, so nothing reaches it except through nginx.
+The service listens on `127.0.0.1` only, so nothing reaches it except through nginx. The data is on the card of
+the server: `pg_dump tyovuoroapuri > backup.sql` copies it to a file.
 
 ## Change a text, a setting or the demo data
 
@@ -101,6 +117,7 @@ The service listens on `127.0.0.1` only, so nothing reaches it except through ng
   language's own name to `languages` in `config/app.json`. Draw its flag as `public/flags/<code>.svg`, and add
   `/flags/<code>.svg` to `assets` in `config/app.json`.
 - **A setting.** `config/app.json` holds the port, the address (`basePath`, and `aliasPaths` that redirect to it), the
+  address of the database (`database`, replaced by the environment variable that `databaseVariable` names), the
   time zone, how dates are written (`dateFormat`, and `dayFormat` for a date with its weekday), how many weeks
   ahead recurrences make shifts (`horizonWeeks`), how many shifts a day of the month's schedule
   shows before it counts them instead (`scheduleDayFits`), the hours that a grid of hours
@@ -110,27 +127,42 @@ The service listens on `127.0.0.1` only, so nothing reaches it except through ng
   (`searches`, `sorts`), how long a session lasts, the limits of the forms (`maxNotesLength` for notes), the
   headers sent with every page, and the assets: the files of `public/` and the address of each. The program
   refuses to start if a setting is missing, and names it.
-- **Start the demo data afresh.** Stop the service, move `data/tyovuoroapuri.db` out of the way, and start the
-  service: an empty database is filled from `seed/demo.json` again. The dates in that file are counted in days from
-  the day the database is filled (`in_days`, `from_in_days`), so the demo never starts out of date. Every
-  cleaner in the file has `cities`, a list of the cities they work in; a shift in the file whose customer is
-  in another city is left without that cleaner.
+- **Start the demo data afresh.** Stop the service, make the database anew with `dropdb tyovuoroapuri` and the
+  `createdb` of [Set the server up the first time](#set-the-server-up-the-first-time), and start the
+  service: an empty database is filled from `seed/demo.json` again. With the 15,100 customers of the demo data
+  that took 52 seconds on the computer of development; the program answers no request until it is done.
+- **The seed file.** `plant` in `src/domain/seed.ts` reads it. A cleaner's absence is counted in days from
+  the day the database is filled (`from_in_days`, `to_in_days`). A one-off shift has either a `date` or
+  `in_days`, days from that day. A recurrence has a weekday and may have `since`, a date: its shifts are then
+  made for every week from that date on, also the weeks already gone, which a recurrence added in the program
+  never gets. A customer has `regulars`, usernames of cleaners. They are put in before the customer's shifts,
+  so every shift of the file gets them by the rule of regular cleaners, in `makeShift` of `roster.ts`: no
+  recurrence of the file names cleaners of its own. A one-off shift may name more, `cleaners`. Every cleaner
+  in the file has `cities`, a list of the cities they work in; a shift whose customer is in another city is
+  left without that cleaner.
+- **The demo data of 2026.** `seed/demo.json` has the 100 cleaners, and 15,100 customers, each at an address
+  of its own and each with regular cleaners: 600 with recurrences, the others with one or two one-off shifts
+  between 2026-01-02 and 2026-12-31. Its dates are of the calendar, so it is meant to fill a database in
+  December 2026. Filled on 2026-12-01 it gives 46,372 shifts, 43,951 of them in 2026, none unassigned before
+  that day and 147 unassigned after it. No cleaner has two shifts at once. The file was made by a script that
+  is not part of the project; ask for it before changing the file by hand.
 - **A database from before cleaners had cities** needs nothing done to it. At the next start, when no cleaner
   in it has a city, `settle` in `src/domain/seed.ts` gives every cleaner of `seed/demo.json` the cities of the
   file, found by username. The newest `seed/demo.json` must be on the server for that.
 - **Keep the demo data fabricated.** No name, address, telephone number or e-mail address of a real person goes
   into `seed/demo.json` or `tests/support/`. A name is a common first name and a common surname put together at
   random. An e-mail address ends in `example.com`, which belongs to nobody. A telephone number begins with `00`,
-  which no Finnish number does. A street has an invented name, such as Mielikuvituskatu; the postal code and the
-  town are real.
+  which no Finnish number does. A street has an invented name, such as Mielikuvituskatu or Satukodinkaari; the
+  postal code and the town are real.
 
 Restart the service after any of these: files are read once, when the program starts.
 
 ## How the code works
 
-Työvuoroapuri is one small web server. It keeps its data in one SQLite file, builds every page on the server and
+Työvuoroapuri is one small web server. It keeps its data in a PostgreSQL database, builds every page on the server and
 sends plain HTML. Seven small scripts run in the browser, all in `public/scripts/`: `clock.js` makes the clock
-of the top bar run, `menus.js` closes a menu on a click outside it and helps an older browser with popups,
+of the top bar run, `menus.js` closes a menu on a click outside it, helps an older browser with popups and
+shows the hourglass when the page is left,
 `finder.js` searches a list while the user types, `slots.js` picks slots and days by click and drag, `fold.js`
 fits a grid of hours to the window, `chooser.js` searches the cleaners of a seat, and `fields.js` holds the
 buttons beside a field: − and + for a number, and "Luo", which makes a password. Dragging, folding, that
@@ -154,10 +186,9 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | `locales/` | Every text of the pages, one file per language. |
 | `public/` | The assets: `style.css` and `bar.css`, the style sheets of every page and of its top bar; `grid.css`, the style sheet of the pages with a grid; `planner.css`, that of the customer page and the cleaner page; in `scripts/` the seven scripts; in `flags/` one flag per language; in `icons/` the icons of the two menus and of the two buttons of a shift; in `fonts/` the font and its licence, `OFL.txt`. |
 | `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types. |
-| `seed/demo.json` | Fabricated customers (homes in and around Helsinki), cleaners, shifts and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
+| `seed/demo.json` | Fabricated customers (15,100 homes in and around Helsinki), cleaners, shifts of the year 2026 and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
 | `tests/` | The tests, and in `tests/support/` what they share: `harness.ts`, `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
-| `data/` | The database, made on the first start. Git leaves it out. |
-| `package.json`, `package-lock.json` | The commands (`npm start`, `npm test`, `npm run check`) and the three packages used while developing. |
+| `package.json`, `package-lock.json` | The commands (`npm start`, `npm test`, `npm run check`), the one package the program uses and the three used while developing. |
 | `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
 | `README.md` | Introduces the project. |
 | `LICENSE` | The terms under which anyone may use the project. |
@@ -182,7 +213,7 @@ flowchart TD
   handlers --> domain[domain/]
   handlers --> store[store.ts]
   domain --> store
-  store --> sql[(sql/ and data/)]
+  store --> sql[(sql/ and PostgreSQL)]
   template --> views[(views/ and locales/)]
   main --> config[(config/app.json)]
 ```
@@ -249,14 +280,17 @@ A view never holds a text of its own (Test 30): it names a key, and the text is 
 only their own. It holds no list; the lists are on pages of their own, `/customers` and `/cleaners` for the
 supervisor, `/myshifts` for a cleaner.
 
-- **Tabs and periods.** The three tabs are the three periods, `day`, `week` and `month`, each a route. `rangeOf`
-  in `dates.ts` gives the first and the last day of a period.
-- **Browsing.** `/`, `/day`, `/week` and `/month` show the present period. A date after it shows the period that
-  holds that date: `/day/2026/12/01`, `/week/2026/12/01`, `/month/2026/12/01`. `schedule.ts` builds the links
+- **Tabs and periods.** The four tabs are the four periods, `day`, `week`, `month` and `year`, each a route.
+  `rangeOf` in `dates.ts` gives the first and the last day of a period. The tabs stand in the middle of the
+  line of the heading, `.head` in `public/grid.css`.
+- **Browsing.** `/`, `/day`, `/week`, `/month` and `/year` show the present period. A date after it shows the
+  period that holds that date: `/day/2026/12/01`, `/week/2026/12/01`, `/month/2026/12/01`, `/year/2026/12/01`.
+  `schedule.ts` builds the links
   to the period before and after with `stepped` in `dates.ts`, and the link back to the present one. The tabs
   keep the date, so the week of a chosen day is one step away. A date that does not exist gives "not found".
 - **The line in the middle** names the period shown: the weekday and date of a day, the week number of a week
-  (`weekOf` in `dates.ts`, counted as ISO 8601 does), the name and year of a month. A day's line stands at the
+  (`weekOf` in `dates.ts`, counted as ISO 8601 does), the name and year of a month, the number of a year. A
+  day's line stands at the
   right, against the link to the next day, so that the date stays in place and only the weekday changes.
 - **The parts.** `browse.html` holds the links and the line in the middle; `schedule.html` puts the tabs above
   it and a grid below it.
@@ -273,6 +307,21 @@ supervisor, `/myshifts` for a cleaner.
 | day | `hourgrid.html` | an hour | a city with a shift that day | the shifts of that hour |
 | week | `hourgrid.html` | an hour | a day, a link to that day | the shifts of that hour |
 | month | `monthgrid.html` | a week, a link to it | a weekday | the day, a link to it, with its shifts or their numbers |
+| year | `yeargrid.html` | a week of a month | a weekday | the day, a link to it, filled when it has shifts |
+
+- **A year** is a list of its twelve months, `.months` in `grid.css`: four in a row, two in a window narrower
+  than 56rem. Each month has its name, a link to it, with how many shifts it has and how many are unassigned,
+  and under it a small table of the class `days` with every day of the month, a week a row. `byMonth` in
+  `grid.ts` makes them from the shifts of the whole year, which `shift.during` reads: `monthCell` takes the
+  shifts of a month and gives them to `weekRows`, the function that also makes the rows of a month's grid,
+  with `fits` set to nothing, so that a day gets the number of its shifts and never the shifts themselves.
+- **A day of a year** is a link to that day. It has the class `busy`, a fill, when it has shifts, `open`, the
+  colour of unassigned, when one of them is unassigned, and `today`, a ring. The number of its shifts stands
+  beside it in a window of 90rem or wider, and is its `title` in any window. The weekdays above are the short
+  names `weekday.short` of `locales/`. The height of a row comes from the height of the window, in `.days th`
+  of `grid.css`: 21 rows of days and about 26rem of everything else. Change the 26rem when the top of the
+  page changes height. In a lower window the year scrolls inside its place.
+- Shifts of a recurrence exist only as far ahead as `horizonWeeks`, so the days after that show none.
 
 - **The city** of a shift is what `cityPattern` in `config/app.json` finds in the customer's address. The
   pattern names two parts: `city`, the text after a postal code of five digits, and `rest`, the address before
@@ -293,16 +342,25 @@ supervisor, `/myshifts` for a cleaner.
   height and `.grid td` has none. Keep it so: Firefox gives the spare height to the rows without a set height,
   and a height on the cells of the hours would hand it all to the heading row. `public/scripts/fold.js` then
   gives the grid one of two classes. `fitted`, when everything
-  fits: each block is laid over its hours, as high as `rows` rows, and a text too long for it is cut. `folded`,
+  fits: each block is laid over its hours, as high as `rows` rows, and a text too long for it is cut; a block
+  with buttons first gives up some of its content, see "The button that assigns" below. `folded`,
   when the grid would be higher or wider than its place: every cell shows its button of the class `count`,
-  "3 työvuoroa", instead of its shifts. A click on a row gives the row the class `unfolded`: the shifts of
-  each cell, which `hourgrid.html` wraps in a `div` of the class `held`, then show as a panel that starts at
-  the top of the cell and lies over the rows below, so that no row changes its height (Rule 32) and no shift
-  shows above its hour. `room` in the script gives the panel the space from the row to the foot of the grid
-  as its greatest height, `--room`; a longer panel scrolls. Only one row is
-  unfolded at a time. The script decides again when the
-  window changes, unless a row or a popup is open. Without the script the grid has neither class: it shows
+  "3 työvuoroa", instead of its shifts. Without the script the grid has neither class: it shows
   everything and scrolls.
+- **The unfolded row.** In a folded grid one row can be unfolded, the class `unfolded`: at the start the row
+  of the present hour, `.now`, when the grid shows it, and after that the row the user clicks; a click on the
+  unfolded row folds it again. `unfold` in `fold.js` shows the shifts of the row, which `hourgrid.html` wraps
+  in a `div` of the class `held`, in the row itself, and gives every row a height: the rows above keep
+  theirs, the unfolded row gets what its shifts need, and the rows below share what is left, none lower than
+  a line of text, `least`. `shared` does that sum. When the rows below cannot give enough, the shifts of a
+  cell scroll inside it, under the height `--room`. So the grid keeps its height, and the hours above the
+  unfolded one stay where they are. The script lays the grid out again on every click of a row and when the
+  window changes, unless a popup is open.
+- **The frame** round the unfolded row has the colour `--frame` of `style.css`. It is a `box-shadow` on the
+  cells of the row, in `grid.css`: an outline of the row itself would lie under its cells.
+- **Expand all.** Under the grid `hourgrid.html` has a tick box of the class `all`, "Laajenna kaikki", hidden
+  until the script shows it. Ticked, the grid gets neither class, as without the script: every shift shows in
+  the hour it begins in, and the grid scrolls. It is off whenever a page opens.
 - **A day of the month** shows its shifts one by one up to `scheduleDayFits` of them, 3 now; above that it shows
   how many there are and how many are unassigned.
 
@@ -321,7 +379,9 @@ supervisor, `/myshifts` for a cleaner.
 - **On the customer page** the model carries `managed`, and `chip.html` then draws a shift for managing it: a
   stripe in the colour of its kind, `recurring` or `oneoff`, which `shift.during` gives; how many cleaners it
   needs; its cleaners; and, while the shift is upcoming, `tending.html`: the button with a pencil, named
-  "Muokkaa", and the popup it opens, see [Popups](#popups). On a block a click anywhere opens it. The popup
+  "Muokkaa", and the popup it opens, see [Popups](#popups). On a block a click anywhere opens it. Such a
+  shift is a grid of two columns, `.chip:has(.tend)` in `public/planner.css`: the times and the pencil share the
+  first row, the pencil at the top right, and the rest follows below, each in a row of its own. The popup
   holds the seats of the shift, then `views/forms/shiftform.html`, the form that changes the shift, and the
   button that removes the shift.
 - **Seats.** `customerView` in `customers.ts` gives each shift its `assigned` and `free` cleaners and its
@@ -340,8 +400,12 @@ supervisor, `/myshifts` for a cleaner.
   chooser empties it, and hides it again in a held seat. Without the script the list always shows, with a
   button to send it, and nothing asks.
 - **The button that assigns.** An unassigned shift has a second button in `tending.html`, of the class
-  `assign`, before the pencil. It opens the same popup, and `seat` in `chooser.js` then enters the first
-  vacant seat, so that its list is open at once.
+  `assign`, after the pencil: its name, "Määrää siivooja", and a picture, as wide as the shift and at its
+  foot, in the last row of the grid, which takes the height left over. It opens the same popup, and `seat` in
+  `chooser.js` then enters the first vacant seat, so that its list is open at once. A block can be too low for
+  all of it. `stretch` in `fold.js` then gives the block the class `tight`, which hides the need and the mark,
+  and if that is not enough the class `short`: the button lies unseen over the whole block, so that a click
+  anywhere on it assigns, and only the pencil shows. A window narrower than 56rem hides the name.
 - **The buttons − and +** beside "Siivoojia tarvitaan", in `shiftform.html` and `repeatform.html`, are a
   `span` of the class `stepper`; `public/scripts/fields.js` moves the number, and the style sheet hides the
   arrows of the browser. After any of the forms the browser comes back
@@ -359,8 +423,8 @@ supervisor, `/myshifts` for a cleaner.
   under `regulars` of a customer; only an empty database gets them.
 - **Adding a shift.** On the customer page every slot is a small form of its own in `hourgrid.html`, with the
   day, the hour, the next hour and 1 cleaner in hidden fields, and a button, `.slot`. A click sends it to
-  `/customers/14/shifts`, and `addShift` in `shifts.ts` adds a one-off shift of that hour. Beside a shift the
-  slot is the strip at the right of the cell. A drag over slots of
+  `/customers/14/shifts`, and `addShift` in `shifts.ts` adds a one-off shift of that hour. A shift is as
+  wide as its cell and lies over its slots, which then cannot be clicked. A drag over slots of
   one day is the work of `public/scripts/slots.js`: it marks the slots, and when the button is let go it writes the end
   of the last slot into the form of the first and sends it.
 - **Picking by click and drag** is the same script for slots and for the days of the calendar of absences. A
@@ -471,12 +535,25 @@ Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
 
 ### The top bar and scrolling
 
-- **The top bar** is in `views/layout.html`: the navigation on the left, the name of the program in the middle
+- **The top bar** is in `views/layout.html`: the name of the program in the middle
   as a label with the clock to its right, and on the far right the username, the button to sign out and the two
   menus. In a window narrower than 112rem the name and the clock have a row of their own. The bar has a padding
-  of up to 7.5rem at both ends. Its styles are in `public/bar.css`.
+  of up to 5rem at both ends. Its styles are in `public/bar.css`.
+- **The side panel** holds the navigation: the `nav` of the class `side`, before the top bar in `layout.html`,
+  and only for a signed-in user. `body` is a grid of two columns in `style.css`: the panel fills the first from
+  top to bottom, and the top bar and `main` share the second. In a window narrower than 56rem the panel is a
+  row under the top bar. The sign-in page has one column, so its rules place the bar and `main` themselves.
 - **The two menus** are `details` elements, which the browser opens and closes without a script, and only one
-  at a time. `public/scripts/menus.js` closes an open one when anything outside it is clicked.
+  at a time. `public/scripts/menus.js` closes an open one when anything outside it is clicked. An open menu
+  lies over the page: its `z-index` in `bar.css` is 3, above the 1 and 2 of the sticky parts of a grid.
+- **The hourglass** is the `p` of the class `wait`, the first thing in `body` in `views/layout.html`, with its
+  styles in `bar.css`: a pale veil over the window with the icon `hourglass.svg` turning in its middle. Clicks
+  go through it. It shows in two cases. When the page is left, by a link or a form, `menus.js` gives `html`
+  the class `loading`, and takes it away if the page is shown again from the browser's memory. While a page
+  is still arriving, it shows by the style sheet alone, until the browser has read the last element of
+  `body`, the hidden `span` of the class `loaded`. It appears a quarter of a second late, so a page that
+  loads at once shows none. `finder.js` gives `html` the same class while it asks for a list. Under an open
+  popup the hourglass cannot be seen. With "reduce motion" set in the system it stands still.
 - **The clock** shows the date and time of the moment the page was made, in the time zone of `config/app.json`.
   `public/scripts/clock.js` then keeps it running in the browser: it reads the moment, the time zone and `dateFormat`
   from the clock's `data-` values, so the date turns by itself at midnight. On the schedule it also fetches the
@@ -486,7 +563,8 @@ Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
   `place`, the item of the navigation the page belongs to, looked up in `places` in `config/app.json`. In
   `layout.html` the item of the page itself is not a link and carries `aria-current="page"`; the item above a page
   further in, such as a customer's page under "Asiakkaat", stays a link and carries `aria-current="true"`. The
-  style sheet marks both. The tabs of the schedule work the same way.
+  style sheet marks both, and gives the item of the page itself the frame. The tabs of the schedule work the
+  same way, without the frame.
 - **The page never scrolls.** `body` is as high as the window and hides what does not fit. `main`, below the top
   bar, scrolls by itself when it must. A page that is one long table puts the table in `<div class="scroll">`:
   then only the table scrolls, under its headings, which stay in place.
@@ -525,45 +603,47 @@ DELETE FROM customer WHERE id = :id
 ```
 
 The code runs a statement by its name, `run(store, 'customer.remove', { id })`, and gives the values for the `:names`.
-Every statement is prepared when the program starts, so a mistake in one stops the start and names itself.
+Every statement is shown to the database when the program starts, so a mistake in one stops the start and names
+itself.
 
 A statement that adds a row whose `id` is needed ends in `RETURNING id` and is run with
 `add(store, 'customer.add', values)`, which gives the `id`. `all` gives every row, `get` the first, and
-`transaction` runs several statements as one. They are all in `src/store.ts`, the only file that knows which
-database is used.
+`transaction` runs several statements as one. They are all in `src/store.ts`, the only file that knows the
+driver. Each of them answers later, so every call is waited for: `await run(store, 'customer.remove', { id })`. A
+call that is not waited for may run after the page is sent; `npm run check` does not notice it.
 
-### Moving to PostgreSQL
+`transaction(store, async (inside) => { ... })` gives its work a store of its own, `inside`. The statements that
+belong together are run with `inside`, not with `store`; one run with `store` is not part of the transaction.
+In `src/domain/roster.ts`, `atomic` does the same for a function that also needs the settings. A statement
+that fails ends its transaction, and nothing of it is kept.
 
-It has been decided to move from SQLite to PostgreSQL. The statements of `sql/queries/` are written so that
-both can run them: `ON CONFLICT DO NOTHING`, `RETURNING id`, `CASE`, `string_agg`, `FALSE`,
-`CAST(:name AS INTEGER) IS NULL`, and no function that reckons with dates, which `src/domain/dates.ts` does
-instead. Keep them so: before a new statement uses a function, check that both databases have it. All 68
-were prepared on PostgreSQL 17 without a fault, against a draft of the schema; the program itself has not run
-on PostgreSQL yet.
+### PostgreSQL
 
-For development a PostgreSQL 17 lies in the folder `postgresql` beside the project's folder. It is not part
-of the project. `..\postgresql\start.cmd` starts it on port 5433, for this machine only and without a
-password, and `..\postgresql\stop.cmd` stops it; the database `tyovuoroapuri` in it is empty.
+The program keeps its data in PostgreSQL 17, through the package `postgres`. The setting `database` of
+`config/app.json` is the address of the database while developing; on the server the environment variable
+`DATABASE_URL` replaces it. `sql/schema.sql` makes the tables at every start, where they are missing.
 
-What is left, the smallest first:
+**While developing,** a PostgreSQL 17 lies in the folder `postgresql` beside the project's folder. It is not part
+of the project. `..\postgresql\start.cmd` starts it and `..\postgresql\stop.cmd` stops it. It listens on port
+5433, takes connections from this machine only, and asks for no password. It must be running for `npm start` and
+for `npm test`; without it both stop with `ECONNREFUSED`. It holds two databases: `tyovuoroapuri` for
+`npm start` and `tyovuoroapuri_test` for the tests. To make one anew, from the project's folder:
 
-1. **A schema for PostgreSQL** beside `sql/schema.sql`: `GENERATED BY DEFAULT AS IDENTITY` where SQLite has
-   `id INTEGER PRIMARY KEY`, no `STRICT` and no `WITHOUT ROWID`, `bigint` for `expires_at` and `at`,
-   `json_agg` for `json_group_array` in the view `cleaner_cities`, cast to text so that it is read as now,
-   and each of the three triggers as a function with a trigger `FOR EACH ROW`.
-2. **Values that come back differently.** PostgreSQL gives `true` and `false` where SQLite gives 1 and 0
-   (`staffed`, `unassigned`, `upcoming`, `oneoff`, `supervisor`), the count of `signin.failures` as text
-   unless it is cast to `INTEGER`, and names in the order of its own collation. A statement that fails
-   inside a transaction ends that transaction, as when a blocked cleaner is refused.
-3. **A driver.** PostgreSQL needs a package while the program runs; `postgres` was chosen, and the program
-   has none now. See [Packages](#packages) for adding one to the lockfile by hand.
-4. **`src/store.ts`.** Open a connection from settings instead of a file, turn each `:name` into `$1`, `$2`,
-   and let `all`, `get`, `run`, `add` and `transaction` answer later, as promises.
-5. **Everything that calls the store** must then wait for it with `await`: about 75 calls in the handlers,
-   `roster.ts`, `seed.ts` and `app.ts`, and with them `Handler` and `respond` in `app.ts`.
-6. **The tests** start each test on an empty database in memory; with PostgreSQL each needs a database of
-   its own.
-7. **The server:** install PostgreSQL, move the data, and take backups of it.
+```
+..\postgresql\pgsql\bin\dropdb -p 5433 -U postgres tyovuoroapuri
+..\postgresql\pgsql\bin\createdb -p 5433 -U postgres tyovuoroapuri
+```
+
+What a statement must mind:
+
+- A value is written `:name`; `src/store.ts` turns it into the `$1` of PostgreSQL. A value that is compared with
+  `NULL` needs its type: `CAST(:cleaner_id AS INTEGER) IS NULL`.
+- `count(*)` comes back as text unless it is cast: `CAST(count(*) AS INTEGER)`.
+- A truth value comes back as `true` or `false`.
+- Dates and times are kept as text, `2026-12-01` and `08:00`, and are compared as text. `src/domain/dates.ts`
+  reckons with them; no statement does.
+- `recurrence.due` ends in `FOR UPDATE`: it locks the recurrences it gives, so that two requests at the same
+  moment do not both make their shifts. See [Recurrences](#recurrences).
 
 ### What the database itself enforces
 
@@ -591,6 +671,8 @@ A weekly recurring shift is stored as a recurrence: a weekday, times, and `next_
 shift has been made yet. `extendRecurrences` in `roster.ts` runs with every request, and makes the dated shifts up to
 `horizonWeeks` ahead, moving `next_date` forward. Each dated shift is then an ordinary shift: it is assigned, changed
 and removed on its own, and a removed one does not come back. Removing the recurrence removes all its shifts.
+Two requests may arrive at the same moment, so `recurrence.due` locks the recurrences it gives, and
+`extendRecurrences` asks it again inside its transaction: the second request waits, and then finds nothing due.
 
 A recurrence is changed with `changeRecurrence` in `roster.ts`: its times, how many cleaners it needs and its last
 day. Its shifts that have not begun get the new times, shifts after the last day are removed, and `next_date` is
@@ -611,8 +693,9 @@ like any other, and so gets the regular cleaners of the customer who are free th
 
 ### Packages
 
-The program uses no packages. Developing uses three, to check the types: `typescript`, `@types/node` and
-`undici-types`. `package-lock.json` was written by hand, and `npm ci` installs exactly what it lists.
+The program uses one package, `postgres`, the driver of the database. Developing uses three more, to check the
+types: `typescript`, `@types/node` and `undici-types`. `package-lock.json` was written by hand, and `npm ci`
+installs exactly what it lists.
 `npm install` is not used in this project. To change a version:
 
 1. **Ask the registry.** `npm view <name>@<version> dist.tarball dist.integrity dependencies`
@@ -625,7 +708,8 @@ Keep `@types/node` at version 22, the Node.js of the server, so that the type ch
 ### Tests
 
 Run the tests with `npm test`, and the type check with `npm run check`. GitHub runs them on every push and pull
-request; a green tick in the repository's **Actions** tab means they all passed.
+request, with a PostgreSQL 17 of its own that `.github/workflows/checks.yml` starts; a green tick in the
+repository's **Actions** tab means they all passed.
 
 | File | What its tests check |
 | --- | --- |
@@ -637,10 +721,13 @@ request; a green tick in the repository's **Actions** tab means they all passed.
 | `tests/periods.test.ts` | The hours of the schedule. |
 | `tests/rules.test.ts` | Rules 10, 11 and 31 in the code. |
 
-Each test starts the program with an empty database in memory, filled from `tests/support/fixture.json`, with the
+The tests need the PostgreSQL of development to be running; see [PostgreSQL](#postgresql). Each test starts the
+program in a schema of its own in the database `tyovuoroapuri_test`, which `start` in `tests/support/harness.ts`
+makes and removes again (`namespace` in `tests/support/setup.json`), filled from `tests/support/fixture.json`, with the
 clock stopped at the `now` of `tests/support/setup.json`, and then uses it as a browser would: it requests pages,
 follows links by their text and sends forms. A test's number is in its name, and `TESTS.md` lists them. The files run
-in the order of their names, which is why the numbers follow that order.
+in the order of their names, which is why the numbers follow that order. A run that is cut short leaves its
+schemas, named `test_` and a number, in that database; they do no harm, and making the database anew removes them.
 
 GitHub also runs `.github/scripts/check-rules.sh`, which checks what a script can check without knowing the language of
 the code: that no folder holds too many files, that no two files share a name, that no line or file of code is too long,
@@ -697,7 +784,8 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 - Rule 32: whatever opens must lie above the page, as a popup, a menu or a list does, and move or resize
   nothing. A part that shows only sometimes keeps its place while hidden, with `visibility`, not `display`.
 - No data in the code; see [No data in the code](#no-data-in-the-code).
-- SQL that both SQLite and PostgreSQL run; see [Moving to PostgreSQL](#moving-to-postgresql).
+- Every call of the store is waited for with `await`, and inside a transaction it is given the store of that
+  transaction; see [SQL](#sql).
 - TypeScript only of the kind Node.js can run by removing the types: no `enum`, no `namespace`, and imports end
   in `.ts`.
 - `REQUIREMENTS.md` defines what the project does, and only the chief developer may change it.

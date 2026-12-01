@@ -11,10 +11,10 @@ const routePattern = /^\/[\w/]*$/
 
 export const signInPage: Handler = () => ({ page: 'signin', model: {} })
 
-function locked(app: App, username: string): boolean {
+async function locked(app: App, username: string): Promise<boolean> {
   const since = seconds(app) - app.config.signInWindowSeconds
-  run(app.store, 'signin.prune', { since })
-  const failures = get<{ count: number }>(app.store, 'signin.failures', { username, since })
+  await run(app.store, 'signin.prune', { since })
+  const failures = await get<{ count: number }>(app.store, 'signin.failures', { username, since })
   return (failures?.count ?? 0) >= app.config.signInMaxFailures
 }
 
@@ -22,19 +22,19 @@ function refused(error: string, username: string): Outcome {
   return { page: 'signin', model: { error, username }, status: status.invalid }
 }
 
-export const signIn: Handler = ({ app, form }) => {
+export const signIn: Handler = async ({ app, form }) => {
   const { config, store } = app
   const username = field(form, 'username')
-  if (locked(app, username)) return refused('locked', username)
-  const found = get<Stored>(store, 'account.byUsername', { username })
+  if (await locked(app, username)) return refused('locked', username)
+  const found = await get<Stored>(store, 'account.byUsername', { username })
   if (!found || !verifyPassword(config, field(form, 'password'), found.password_hash)) {
-    run(store, 'signin.fail', { username, at: seconds(app) })
+    await run(store, 'signin.fail', { username, at: seconds(app) })
     return refused('signin', username)
   }
   const token = newToken(config.tokenBytes)
   const expires_at = seconds(app) + config.sessionSeconds
-  run(store, 'session.prune', { now: seconds(app) })
-  run(store, 'session.add', {
+  await run(store, 'session.prune', { now: seconds(app) })
+  await run(store, 'session.add', {
     token_hash: digest(token),
     account_id: found.id,
     csrf: newToken(config.tokenBytes),
@@ -43,8 +43,8 @@ export const signIn: Handler = ({ app, form }) => {
   return { go: '/', cookies: [cookie(config, config.sessionCookie, token, config.sessionSeconds)] }
 }
 
-export const signOut: Handler = ({ app, account }) => {
-  run(app.store, 'session.remove', { token_hash: account?.token_hash ?? '' })
+export const signOut: Handler = async ({ app, account }) => {
+  await run(app.store, 'session.remove', { token_hash: account?.token_hash ?? '' })
   return { go: '/signin', cookies: [cookie(app.config, app.config.sessionCookie, '', 0)] }
 }
 
@@ -59,11 +59,11 @@ function remembered(app: App, form: URLSearchParams, name: string, value: string
   }
 }
 
-export const chooseLanguage: Handler = ({ app, account, form }) => {
+export const chooseLanguage: Handler = async ({ app, account, form }) => {
   const { config, store } = app
   const language = field(form, 'language')
   if (!Object.hasOwn(config.languages, language)) return undefined
-  if (account) run(store, 'account.setLanguage', { id: account.id, language })
+  if (account) await run(store, 'account.setLanguage', { id: account.id, language })
   return remembered(app, form, config.languageCookie, language)
 }
 

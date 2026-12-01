@@ -11,11 +11,15 @@
 {{#if period.day}}<p class="period dated">{{day shown}}</p>{{/if}}
 {{#if period.week}}<p class="period">{{t schedule.week}} {{week}}</p>{{/if}}
 {{#if period.month}}<p class="period">{{t month month}} {{year}}</p>{{/if}}
+{{#if period.year}}<p class="period">{{year}}</p>{{/if}}
 <a href="{{base}}{{later}}">{{t schedule.later}}</a>
 </nav>
 <ul class="legend">
 {{#if picking}}
 <li class="off">{{t absence.mark}}</li>
+{{else}}
+{{#if period.year}}
+{{#if marks}}<li class="open">{{t status.unassigned}}</li>{{/if}}
 {{else}}
 {{#if managed}}
 <li class="recurring">{{t shift.recurring}}</li>
@@ -24,6 +28,7 @@
 {{#if marks}}<li class="open">{{t status.unassigned}}</li>{{else}}<li class="off">{{t absence.mark}}</li>{{/if}}
 <li class="ongoing">{{t state.ongoing}}</li>
 <li class="ended">{{t state.ended}}</li>
+{{/if}}
 {{/if}}
 </ul>
 </div>

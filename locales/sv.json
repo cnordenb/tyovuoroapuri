@@ -47,11 +47,14 @@
     "day": "Dag",
     "week": "Vecka",
     "month": "Månad",
+    "year": "År",
     "current": {
       "day": "I dag",
       "week": "Denna vecka",
-      "month": "Denna månad"
+      "month": "Denna månad",
+      "year": "I år"
     },
+    "expand": "Expandera alla",
     "browse": "Bläddra",
     "earlier": "← Föregående",
     "later": "Nästa →",
@@ -134,7 +137,16 @@
     "4": "torsdag",
     "5": "fredag",
     "6": "lördag",
-    "7": "söndag"
+    "7": "söndag",
+    "short": {
+      "1": "må",
+      "2": "ti",
+      "3": "on",
+      "4": "to",
+      "5": "fr",
+      "6": "lö",
+      "7": "sö"
+    }
   },
   "weekdays": {
     "1": "måndagar",
@@ -236,5 +248,6 @@
   "confirm": {
     "yes": "Ja",
     "no": "Nej"
-  }
+  },
+  "loading": "Laddar"
 }

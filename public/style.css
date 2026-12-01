@@ -15,6 +15,7 @@
   --staffed: light-dark(#166534, #86efac);
   --danger: light-dark(#b42318, #fca5a5);
   --oneoff: light-dark(#a21caf, #f0abfc);
+  --frame: light-dark(#00a5a5, #4fd1d1);
   --bar: 2rem;
 }
 
@@ -33,6 +34,7 @@
 body {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   height: 100dvh;
   margin: 0;
   overflow: hidden;
@@ -42,7 +44,8 @@ body {
 }
 
 .period::first-letter,
-.day::first-letter {
+.day::first-letter,
+.months .number::first-letter {
   text-transform: uppercase;
 }
 
@@ -52,6 +55,7 @@ body {
 
 main {
   display: flex;
+  grid-area: 2 / 2;
   flex-direction: column;
   padding: 1rem max(1rem, (100% - 72rem) / 2);
   overflow: auto;
@@ -71,7 +75,7 @@ main.wide {
   padding-inline: max(1rem, (100% - 70rem) / 4);
 }
 
-.scroll:has(.grid) {
+.scroll:has(.grid, .months) {
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 0.25rem;
@@ -288,10 +292,12 @@ body:has(.signin) {
 }
 
 body:has(.signin) header {
+  grid-area: 1 / 1;
   align-self: start;
 }
 
 body:has(.signin) main {
+  grid-area: 2 / 1;
   width: 100%;
 }
 

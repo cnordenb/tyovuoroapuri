@@ -47,11 +47,14 @@
     "day": "Päivä",
     "week": "Viikko",
     "month": "Kuukausi",
+    "year": "Vuosi",
     "current": {
       "day": "Tänään",
       "week": "Tämä viikko",
-      "month": "Tämä kuukausi"
+      "month": "Tämä kuukausi",
+      "year": "Tämä vuosi"
     },
+    "expand": "Laajenna kaikki",
     "browse": "Selaa",
     "earlier": "← Edellinen",
     "later": "Seuraava →",
@@ -134,7 +137,16 @@
     "4": "torstai",
     "5": "perjantai",
     "6": "lauantai",
-    "7": "sunnuntai"
+    "7": "sunnuntai",
+    "short": {
+      "1": "ma",
+      "2": "ti",
+      "3": "ke",
+      "4": "to",
+      "5": "pe",
+      "6": "la",
+      "7": "su"
+    }
   },
   "weekdays": {
     "1": "maanantaisin",
@@ -236,5 +248,6 @@
   "confirm": {
     "yes": "Kyllä",
     "no": "Ei"
-  }
+  },
+  "loading": "Ladataan"
 }

@@ -6,6 +6,7 @@ const shape = {
   basePath: 'text',
   aliasPaths: 'list',
   database: 'text',
+  databaseVariable: 'text',
   schema: 'text',
   queries: 'text',
   views: 'text',

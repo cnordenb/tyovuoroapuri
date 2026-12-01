@@ -2,11 +2,23 @@ header {
   position: relative;
   display: flex;
   flex-wrap: wrap;
+  grid-area: 1 / 2;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
-  padding: 0.75rem clamp(1rem, 6vw, 7.5rem);
+  padding: 0.75rem clamp(1rem, 4vw, 5rem);
   border-bottom: 1px solid var(--line);
+}
+
+.side {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  grid-area: 1 / 1 / 3 / 2;
+  align-items: stretch;
+  padding: clamp(1rem, 14dvh, 8.5rem) 1rem 1rem;
+  overflow-y: auto;
+  font-size: 1.125rem;
+  border-right: 1px solid var(--line);
 }
 
 header form,
@@ -50,6 +62,32 @@ nav,
     position: absolute;
     inset: 0;
     pointer-events: none;
+  }
+}
+
+@media (max-width: 56rem) {
+  body {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  header {
+    grid-area: 1 / 1;
+  }
+
+  .side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    grid-area: 2 / 1;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  main {
+    grid-area: 3 / 1;
   }
 }
 
@@ -98,6 +136,11 @@ nav span[aria-current] {
   border-color: var(--ink);
 }
 
+.side span[aria-current] {
+  outline: 3px solid var(--frame);
+  outline-offset: 1px;
+}
+
 .choices,
 .choice {
   display: flex;
@@ -125,7 +168,7 @@ nav span[aria-current] {
 .menu form {
   position: absolute;
   right: 0;
-  z-index: 1;
+  z-index: 3;
   display: grid;
   gap: 0.25rem;
   margin-top: 0.25rem;
@@ -185,4 +228,52 @@ nav span[aria-current] {
 
 .moon {
   mask-image: url("icons/moon.svg");
+}
+
+.wait {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  place-items: center;
+  margin: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  animation: appear 0.1s 0.25s both;
+}
+
+.loading .wait,
+body:not(:has(.loaded)) .wait {
+  display: grid;
+}
+
+.hourglass {
+  width: 4rem;
+  height: 4rem;
+  mask-image: url("icons/hourglass.svg");
+  animation: turn 2.4s ease-in-out infinite;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes turn {
+  40%,
+  50% {
+    transform: rotate(180deg);
+  }
+
+  90%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hourglass {
+    animation: none;
+  }
 }

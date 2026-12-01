@@ -14,29 +14,29 @@ type Dated = Owned & { date: string; recurrence_id: number | null }
 type Change<Old, Fields> = {
   find: string
   parse: (context: Context) => Fields | undefined
-  apply: (context: Context, old: Old, fields: Fields) => string | undefined
+  apply: (context: Context, old: Old, fields: Fields) => Promise<string | undefined>
 }
 
-function customerExists(app: App, id: number): boolean {
-  return get(app.store, 'customer.get', { id }) !== undefined
+async function customerExists(app: App, id: number): Promise<boolean> {
+  return (await get(app.store, 'customer.get', { id })) !== undefined
 }
 
-export const addShift: Handler = (context) => {
+export const addShift: Handler = async (context) => {
   const { app, params, form } = context
-  if (!customerExists(app, params.id)) return undefined
+  if (!(await customerExists(app, params.id))) return undefined
   const shift = parseShift(app.config, form)
   if (!shift) return customerView(context, params.id, 'invalid')
-  makeShift(app.config, app.store, { ...shift, customer_id: params.id, recurrence_id: null })
+  await makeShift(app, { ...shift, customer_id: params.id, recurrence_id: null })
   return toCustomer(params.id, shift.date)
 }
 
 function changing<Old extends Owned, Fields>({ find, parse, apply }: Change<Old, Fields>): Handler {
-  return (context) => {
-    const old = get<Old>(context.app.store, find, context.params)
+  return async (context) => {
+    const old = await get<Old>(context.app.store, find, context.params)
     if (!old) return undefined
     const fields = parse(context)
     if (!fields) return customerView(context, old.customer_id, 'invalid')
-    return toCustomer(old.customer_id, apply(context, old, fields))
+    return toCustomer(old.customer_id, await apply(context, old, fields))
   }
 }
 
@@ -49,12 +49,12 @@ function parseChange({ app, form }: Context) {
 export const changeShift = changing<Dated, NonNullable<ReturnType<typeof parseChange>>>({
   find: 'shift.get',
   parse: parseChange,
-  apply: ({ app, today }, old, { shift, repeat }) => {
+  apply: async ({ app, today }, old, { shift, repeat }) => {
     const { id, customer_id } = old
     const held = { ...shift, id, customer_id }
-    run(app.store, 'shift.change', { ...shift, id })
+    await run(app.store, 'shift.change', { ...shift, id })
     const starts = repeat.weekly && old.recurrence_id === null
-    if (starts) repeatShift(app.config, app.store, held, repeat.until_date, today.date)
+    if (starts) await repeatShift(app, held, repeat.until_date, today.date)
     return shift.date
   },
 })
@@ -62,8 +62,8 @@ export const changeShift = changing<Dated, NonNullable<ReturnType<typeof parseCh
 export const changeRule = changing<Owned, Rule>({
   find: 'recurrence.get',
   parse: ({ app, form }) => parseRule(app.config, form),
-  apply: ({ app, today }, old, rule) => {
-    changeRecurrence(app.config, app.store, old.id, rule, today)
+  apply: async ({ app, today }, old, rule) => {
+    await changeRecurrence(app, old.id, rule, today)
     return undefined
   },
 })
@@ -76,12 +76,12 @@ export const removeRecurrence = removing<Owned>('recurrence.get', 'recurrence.re
   return toCustomer(recurrence.customer_id)
 })
 
-export const assignCleaner: Handler = ({ app, params, form }) => {
-  const shift = get<Dated>(app.store, 'shift.get', params)
+export const assignCleaner: Handler = async ({ app, params, form }) => {
+  const shift = await get<Dated>(app.store, 'shift.get', params)
   const cleaner_id = whole(form, 'cleaner')
   if (!shift || cleaner_id === undefined) return undefined
-  if (!get(app.store, 'cleaner.get', { id: cleaner_id })) return undefined
-  const reason = assign(app.config, app.store, { shift_id: shift.id, cleaner_id }, whole(form, 'replaces'))
+  if (!(await get(app.store, 'cleaner.get', { id: cleaner_id }))) return undefined
+  const reason = await assign(app, { shift_id: shift.id, cleaner_id }, whole(form, 'replaces'))
   if (reason === undefined) return toCustomer(shift.customer_id, shift.date)
   return { page: 'notice', model: { reason, back: '/customers/' + shift.customer_id }, status: status.conflict }
 }

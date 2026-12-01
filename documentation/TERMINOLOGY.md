@@ -28,21 +28,25 @@ overview - the list on the customers page, one customer a row, each with its nex
 cleaners page - the supervisor's page that lists the cleaners
 search - to keep in the list of the customers page or the cleaners page only the rows that hold the words typed
 sort - to put the rows of such a list in the order of one of its columns, chosen by the heading of that column
-period - a day, a week from Monday to Sunday, or a month of the calendar
+period - a day, a week from Monday to Sunday, a month of the calendar, or a year
 city - the town of a customer's address, or a town a cleaner works in, e.g. "Kerava"
 location - a choice of city on the customers page or the cleaners page that keeps only the rows of that city
 schedule - the landing page: the shifts of a period laid out by time, each of them ended, ongoing or coming
-grid - the table of the schedule: hours by cities for a day, hours by days for a week, weeks by days for a month
+grid - the schedule's table: hours by cities for a day, hours by days for a week, weeks by days for a month or a year
 slot - a cell of the grid of a week: one hour of one day, e.g. Tuesday 09:00
 block - a shift drawn as one box over all the hours of its column that it fills
 fold - to show in each cell of a grid of hours only how many shifts it holds, because they do not fit the window
-tab - an item on the schedule that chooses its period: day, week or month
+unfold - to show, in a folded grid, the shifts of one hour in its row, which grows while the rows below it shrink
+expand all - a tick box under a grid of hours, "Laajenna kaikki", that shows every shift and lets the grid scroll
+tab - an item on the schedule that chooses its period: day, week, month or year
 browse - to move the schedule to the period before or after the one shown, or back to the present one
 week number - the number of a week in its year, counted as ISO 8601 counts it, e.g. "Viikko 49"
-top bar - the strip at the top of every page, with the name of the program and what leads to other pages
+top bar - the strip at the top of every page, with the name of the program
 clock - the date and time of the moment, in the top bar of every page, e.g. "30.11.2026 17:51:32"
-navigation - the items of the top bar that lead to the schedule and to the lists of customers, cleaners or own shifts
+side panel - the strip at the left of every page of a signed-in user; a row under the top bar in a narrow window
+navigation - the items of the side panel that lead to the schedule and to the lists of customers, cleaners or own shifts
 place - the item of the navigation that a page belongs to, `places` in config/app.json
+frame - the line around the unfolded row of a grid, and around the item of the navigation of the page shown
 one-off shift - a shift added by itself, for one date
 recurrence - a weekly recurring shift: a weekday and a time for which a shift is made for a customer every week
 absence - a range of dates during which a cleaner cannot have an assignment
@@ -67,5 +71,6 @@ asset - a file in public/ that a page loads by an address of its own, such as th
 flag - a picture of a country's flag that stands for a language in the menu of languages
 theme - the colours of the pages: light, dark, or auto, which follows the setting of the browser or system
 icon - a small one-coloured picture in public/icons/ that stands for a theme or labels a menu
+hourglass - an icon that turns in the middle of the window while a page is loading
 seed - a file of fabricated data that fills an empty database, seed/demo.json
 fixture - the small seed that the tests use, tests/support/fixture.json

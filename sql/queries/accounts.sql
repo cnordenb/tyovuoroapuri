@@ -1,12 +1,3 @@
-[transaction.begin]
-BEGIN
-
-[transaction.commit]
-COMMIT
-
-[transaction.rollback]
-ROLLBACK
-
 [account.any]
 SELECT id FROM account LIMIT 1
 
@@ -53,7 +44,7 @@ DELETE FROM session WHERE expires_at <= :now
 INSERT INTO signin_failure (username, at) VALUES (:username, :at)
 
 [signin.failures]
-SELECT count(*) AS count FROM signin_failure WHERE username = :username AND at > :since
+SELECT CAST(count(*) AS INTEGER) AS count FROM signin_failure WHERE username = :username AND at > :since
 
 [signin.prune]
 DELETE FROM signin_failure WHERE at <= :since

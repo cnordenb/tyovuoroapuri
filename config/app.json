@@ -3,7 +3,8 @@
   "port": 8317,
   "basePath": "/työvuoroapuri",
   "aliasPaths": ["/tyovuoroapuri"],
-  "database": "data/tyovuoroapuri.db",
+  "database": "postgres://postgres@localhost:5433/tyovuoroapuri",
+  "databaseVariable": "DATABASE_URL",
   "schema": "sql/schema.sql",
   "queries": "sql/queries",
   "views": "views",
@@ -29,6 +30,7 @@
     "/icons/moon.svg": "public/icons/moon.svg",
     "/icons/edit.svg": "public/icons/edit.svg",
     "/icons/assign.svg": "public/icons/assign.svg",
+    "/icons/hourglass.svg": "public/icons/hourglass.svg",
     "/fonts/NunitoSans-Bold.woff": "public/fonts/NunitoSans-Bold.woff"
   },
   "seed": "seed/demo.json",

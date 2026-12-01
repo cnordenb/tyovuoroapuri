@@ -12,17 +12,9 @@
 {{#each scripts}}<script type="module" src="{{base}}{{path}}?v={{version}}"></script>{{/each}}
 </head>
 <body>
-<header>
-<div class="title">
-<strong class="brand">{{t app.name}}</strong>
-<div class="clock" data-stamp="{{clock.stamp}}" data-zone="{{clock.zone}}" data-format="{{clock.format}}">
-<span>{{date clock.date}}</span>
-<span data-part="hour">{{clock.hour}}</span>:<span data-part="minute">{{clock.minute}}</span>:<span
-data-part="second">{{clock.second}}</span>
-</div>
-</div>
-<nav aria-label="{{t nav.label}}">
+<p class="wait" role="status" aria-label="{{t loading}}"><span class="icon hourglass"></span></p>
 {{#if account}}
+<nav class="side" aria-label="{{t nav.label}}">
 {{#if here.schedule}}
 <span aria-current="page">{{t title.schedule}}</span>
 {{else}}
@@ -46,8 +38,17 @@ data-part="second">{{clock.second}}</span>
 <a href="{{base}}/myshifts">{{t title.myshifts}}</a>
 {{/if}}
 {{/if}}
-{{/if}}
 </nav>
+{{/if}}
+<header>
+<div class="title">
+<strong class="brand">{{t app.name}}</strong>
+<div class="clock" data-stamp="{{clock.stamp}}" data-zone="{{clock.zone}}" data-format="{{clock.format}}">
+<span>{{date clock.date}}</span>
+<span data-part="hour">{{clock.hour}}</span>:<span data-part="minute">{{clock.minute}}</span>:<span
+data-part="second">{{clock.second}}</span>
+</div>
+</div>
 <div class="corner">
 {{#if account}}
 <form method="post" action="{{base}}/signout">
@@ -98,5 +99,6 @@ data-part="second">{{clock.second}}</span>
 <main{{#if here.schedule}} class="wide"{{/if}}>
 {{body}}
 </main>
+<span class="loaded" hidden></span>
 </body>
 </html>

@@ -13,9 +13,10 @@ each cleaner sees their own shifts. A demo prototype that holds fabricated data 
 
 ## Usage
 
-Työvuoroapuri needs [Node.js](https://nodejs.org) 22.18 or newer, and a seed file: `seed/demo.json`, the fabricated
-demo data that fills an empty database. That file holds the usernames and passwords of the demo accounts, so it is
-not in this repository, and the program does not start without it.
+Työvuoroapuri needs [Node.js](https://nodejs.org) 22.18 or newer, its one package (`npm ci`), a
+[PostgreSQL](https://www.postgresql.org) 17 database at the address `database` of `config/app.json`, and a seed
+file: `seed/demo.json`, the fabricated demo data that fills an empty database. That file holds the usernames and
+passwords of the demo accounts, so it is not in this repository, and the program does not start without it.
 
 To try the program without the demo data, make a seed file of your own from the small one that the tests use. It has
 the same form, with one supervisor, three cleaners and three customers. In the project's folder:
@@ -31,7 +32,8 @@ Change the passwords in your copy, as those of the tests' file are public. Then:
 npm start
 ```
 
-The first start makes the database in `data/` and fills it from `seed/demo.json`. Then open
+The first start makes the tables of the database and fills them from `seed/demo.json`, which takes about a
+minute with the demo data of 15,100 customers. Then open
 <http://127.0.0.1:8317/työvuoroapuri> in a browser and sign in with a username and password of the seed file: the
 supervisor's is under `supervisors`, each cleaner's under `cleaners`. In the database the passwords are kept only as
 hashes.
@@ -75,3 +77,5 @@ Development of Työvuoroapuri was accelerated with Claude Fable 5.2.
 
 The font is [Nunito Sans](https://github.com/google/fonts/tree/main/ofl/nunitosans) by the Nunito Sans Project
 Authors, under the SIL Open Font License in [OFL.txt](public/fonts/OFL.txt).
+
+The database is reached through [Postgres.js](https://github.com/porsager/postgres), released under the Unlicense.

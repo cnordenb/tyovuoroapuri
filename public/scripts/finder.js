@@ -9,6 +9,7 @@ async function fetched(route) {
 }
 
 function show(route, list) {
+  document.documentElement.classList.remove('loading')
   if (!list) return location.assign(route)
   document.querySelector('#list').replaceWith(list)
   history.replaceState(null, '', route)
@@ -17,6 +18,7 @@ function show(route, list) {
 async function renew() {
   const mine = ++turn
   const route = location.pathname + '?' + new URLSearchParams(new FormData(form))
+  document.documentElement.classList.add('loading')
   const list = await fetched(route)
   if (mine === turn) show(route, list)
 }

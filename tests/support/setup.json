@@ -3,10 +3,17 @@
   "now": "2026-12-01T06:00:00Z",
   "later": "2026-12-08T06:00:00Z",
   "overrides": {
-    "database": ":memory:",
+    "database": "postgres://postgres@localhost:5433/tyovuoroapuri_test",
     "port": 0,
     "seed": "tests/support/fixture.json",
     "passwordCost": 1024
+  },
+  "namespace": {
+    "name": "test_%s",
+    "bytes": 8,
+    "create": "CREATE SCHEMA %s",
+    "enter": "%s?search_path=%s",
+    "drop": "DROP SCHEMA %s CASCADE"
   },
   "rules": {
     "codeFolders": ["src", "tests", "sql", "views", "public"],

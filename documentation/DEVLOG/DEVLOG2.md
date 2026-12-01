@@ -913,3 +913,381 @@ Part 2 of the development log. It follows [part 1](DEVLOG1.md). The decisions ma
 - The program has not run on PostgreSQL, and the tests still use SQLite.
 - The downloaded archive, 386 MB, and four small files of output in the folder `postgresql` were left for a
   human to delete.
+
+### 14:45:01: the program runs on PostgreSQL
+
+#### What changed
+
+- **Why.** The work so far was committed, and no password was accepted for the PostgreSQL of development,
+  so the switch could be made.
+- **The store.** `src/store.ts` now speaks to PostgreSQL through the package `postgres` 4.2.0. It turns each
+  `:name` into a numbered value, shows every statement to the database at the start, and answers later:
+  `all`, `get`, `run`, `add` and `transaction` give promises. `transaction` hands its work a store of its
+  own. `node:sqlite` is used no more.
+- **Everything that calls the store waits for it:** `app.ts`, `web.ts`, `main.ts`, `roster.ts`, `seed.ts` and
+  the handlers. The functions of `roster.ts` now take the settings and the store as one, which `app` is.
+- **The schema.** `sql/schema.sql` is written for PostgreSQL 17: identity columns, `bigint` for the two
+  times in seconds, three trigger functions, and the cities of a cleaner as text of JSON.
+- **The statements.** `transaction.begin`, `commit` and `rollback` were taken out, the count of
+  `signin.failures` is cast to a whole number, and `recurrence.due` locks its rows.
+- **Recurrences under a lock.** Requests now run side by side, so two could both make the shifts of a
+  recurrence. `extendRecurrences` asks for the due recurrences again inside its transaction, under the lock.
+- **Settings.** `database` is the address `postgres://postgres@localhost:5433/tyovuoroapuri`. The new
+  `databaseVariable` names the environment variable, `DATABASE_URL`, that replaces it where it is set.
+- **Packages.** `postgres` is in `package.json` and, by hand, in `package-lock.json`; `npm ci` accepted it.
+- **Tests.** 42, unchanged, and no test file changed. `start` in `tests/support/harness.ts` makes a schema
+  in the database `tyovuoroapuri_test` for each test and removes it afterwards; `setup.json` holds how.
+- **GitHub.** `.github/workflows/checks.yml` starts a PostgreSQL 17 for the tests.
+- **Checked.** All 42 tests passed on PostgreSQL, in 5 seconds, with `npm run check` and `check-rules.sh`;
+  no schema was left behind. A scan with the type checker found no call of the store that is not waited
+  for. crapper: no function over 8.7. dryer: no duplicate. mutator: 315 changes, 242 caught, 66 missed, 7 in
+  code no test runs. The program was run on port 8318 on a fresh database: the demo data was planted in 6
+  seconds, with as many customers, cleaners, recurrences and regular cleaners as on SQLite. In Chrome the
+  34 screens of the last round measured the same as on SQLite, and on 11 more a regular cleaner was added and
+  removed, a cleaner swapped and a recurrence changed; the program logged no error. With every recurrence made
+  due and eight requests sent at once, no shift was made twice; with the lock taken out, 740 were, and the
+  lock was put back. `src/main.ts` was started with `DATABASE_URL` set while the settings named a database
+  that does not exist, and answered; without the variable it stopped and named that database.
+- **Documents.** `MAINTAINER.md`: both chapters on the server, the settings, starting the demo data afresh,
+  SQL, "PostgreSQL" in place of "Moving to PostgreSQL", Recurrences, Packages, Tests, the files, the diagram
+  and a rule. `AGENTS.md` and `README.md`: the stack, what running needs, and the driver among the
+  acknowledgements. `DECISIONS.md`.
+- **Answers.** Of the question of 13:46:04, in
+  [the driver is postgres, and development gets a PostgreSQL 17 of its own in a folder beside the project](#134604-the-driver-is-postgres-and-development-gets-a-postgresql-17-of-its-own-in-a-folder-beside-the-project):
+  no password is needed while only this machine connects (1).
+- **Replaced.** From 13:20:29: statements that two databases run, and a move that waits. From 13:40:08 of
+  2026-11-30: no runtime dependencies, SQLite, and a database in memory for the tests.
+
+#### Assumptions
+
+- **The server's address of the database comes from `DATABASE_URL`,** set in its service. See question 1.
+- **The data of SQLite is not moved:** it is the demo data, and an empty database is filled anew.
+- **Names are sorted byte by byte,** as on SQLite: the databases of development use the collation `C`.
+
+#### Not done
+
+- Nothing was tried on the Raspberry Pi; the steps in `MAINTAINER.md` for it are untried. The server must
+  not get this version before PostgreSQL is installed there.
+- The workflow of GitHub was not run; it runs at the next push.
+- Firefox was not looked at again: no page, style sheet or script changed.
+- A request is no longer one unbroken piece of work. Only the making of shifts by recurrences was guarded;
+  other pairs of requests at the same moment were not looked at.
+- The changes that mutator's run missed were not given tests (Rules 5 and 25).
+- The folder `data/` with the old SQLite file, the downloaded archive and the scratch databases whose names
+  begin with `look_` and `check` were left for a human to delete. mutator's run left 614 schemas in the
+  database of the tests, since a run it cuts short does not tidy up; that database was made anew.
+- A server that runs now keeps the old code and SQLite until it is started again, with PostgreSQL running.
+
+#### Questions
+
+1. **The address on the server.** Is an environment variable in the service the wanted way? The other way
+   is a second file of settings on the server.
+2. **The log is full.** Part 2 holds this one day and is at the limit of 1000 lines, so Rules 18 and 22
+   cannot both be kept by the next section of today. Proposal: allow a day to go on in a new part.
+3. **Still open:** the questions of 13:20:29 other than PostgreSQL, and those it lists.
+
+### 15:21:41: a shift fills its slot, with the pencil at its top right and the assign button along its foot
+
+#### What changed
+
+- **Why.** On the customer page a shift left a strip of its cell free, its two buttons stood on a line of
+  their own between the times and the rest, and the button that assigns was a small picture.
+- **Width.** In `public/grid.css` the margin and the `right` that kept a shift from the right edge of its
+  cell were taken out, with the rule that moved the "+" of a slot to the right. A shift is now 4 and 5
+  pixels from the edges of its cell; it was 4 and 17.
+- **Layout.** A shift with buttons, `.chip:has(.tend)`, is a grid of two columns: the times and the pencil in
+  the first row, then the cleaners, the need and the mark, and the button that assigns in the last row,
+  which takes the height left over. The floats are gone.
+- **The button that assigns** comes after the pencil in `views/schedule/tending.html` and holds its name,
+  `assign.heading`, as text beside its picture. A window narrower than 56rem hides the text.
+- **Blocks too low.** `stretch` in `public/scripts/fold.js` gives a block whose content does not fit the
+  class `tight`, which hides the need and the mark, and if it still does not fit the class `short`, which
+  lays the button that assigns unseen over the whole block and leaves the pencil. `loosen` takes both away
+  before the grid is fitted again.
+- **Tests.** 42, unchanged. None was written: no requirement speaks of the look of a shift (Rule 25), and no
+  test runs a browser.
+- **Checked.** All 42 tests passed, with `npm run check`. In Chrome and in Firefox, both headless, the
+  customer page was measured at 1920x1300, 1920x1000 light and dark, 1600x900, 1440x800, 1280x720 and
+  390x800, with an unassigned shift of one hour, one of four hours and an assigned one of three; both
+  browsers gave the same numbers. The pencil was 6 pixels from the top and the right of every shift, on the
+  line of the times. The button was 119 of the shift's 139 pixels wide and 6 from its foot. With rows of
+  28 pixels the shift of four hours was `tight` and the shift of one hour `short`; with rows of 84 nothing
+  was hidden but the need and mark of the shift of one hour. A click on the wide button, on a `short` block
+  and on its pencil each opened the popup, the first two with the vacant seat entered. Two shifts in one
+  cell and an unfolded row were looked at. No page scrolled.
+- **Documents.** `MAINTAINER.md`: the customer page, the button that assigns, fitting the window and adding
+  a shift. `DECISIONS.md`.
+- **Replaced.** From 12:00:57, in
+  [a cleaner is swapped in a seat](#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens):
+  the small button with a picture only, before the pencil. Also replaced: the strip left free beside a shift.
+
+#### Not done
+
+- crapper, dryer and mutator were not run: no `.ts` file changed, and no test runs `fold.js`.
+- In a column 148 pixels wide the name on the button takes two lines.
+- In a window 390 pixels wide an unfolded shift is as narrow as its column, 41 pixels, as before.
+- `check-rules.sh` passes all but Rule 18: this part is over 1000 lines, see question 2.
+
+#### Questions
+
+1. **A second shift in the same hours.** The strip beside a shift was the slot that added one. A slot under
+   a block can no longer be clicked, so such a shift is added in a free hour and then moved. Is that enough?
+2. **The log is over its limit.** This part holds one day. Rule 22 forbids parting the day and Rule 18 more
+   than 1000 lines; the day was kept whole, as `splitting.md` says. Should a day be let go on in a new part?
+3. **Still open:** question 1 of 14:45:01, on the address on the server, and the questions of 13:20:29.
+
+### 16:41:29: the navigation is a side panel, a folded grid unfolds the present hour, and the schedule has a year
+
+#### What changed
+
+- **Why.** Seven changes of the schedule were asked for, with a picture of the wanted look.
+- **Side panel.** The navigation left the top bar: `views/layout.html` has it as a `nav` of the class `side`
+  before the top bar, for a signed-in user. `body` is a grid of two columns; in a window narrower than 56rem
+  the panel is a row under the top bar. The padding of the top bar went from 7.5rem to 5rem at most.
+- **Frame.** The unfolded row has a frame in the new colour `--frame`, #00a5a5 as in the picture, and so has
+  the item of the navigation of the page shown, which the picture also frames.
+- **The unfolded row grows.** Its shifts stand in the row itself. `unfold` in `public/scripts/fold.js` gives
+  every row a height: the rows above keep theirs, the unfolded row gets what its shifts need, the rows below
+  share the rest. The panel over the rows below is gone, and with it the counts of later hours inside the
+  hour unfolded.
+- **The present hour** is unfolded when a page opens, in every folded grid that shows it.
+- **Tabs.** They stand in the middle of the line of the heading. A fourth, "Vuosi", is at the right.
+- **Year.** `year` is a period in `src/domain/dates.ts`, `/year` and `/year/2026/12/01` are routes, and
+  `byMonth` in `src/domain/grid.ts` counts the shifts of each month. `views/schedule/yeargrid.html` lists the
+  twelve months, each a link to its month.
+- **Expand all.** `views/schedule/hourgrid.html` has a tick box, "Laajenna kaikki", under the grid, at the
+  right. Ticked, every shift shows and the grid scrolls inside its place. It is off when a page opens.
+- **Style sheets.** The rules of a managed shift's buttons moved from `public/grid.css` to
+  `public/planner.css`, to keep `grid.css` under 400 lines (Rule 13).
+- **Tests.** 42, unchanged. None was written: no requirement speaks of a year, a side panel, a frame or
+  "Laajenna kaikki" (Rule 25), and no test runs a browser. See question 6.
+- **Checked.** All 42 tests passed, with `npm run check`. In headless Chrome 34 screens were measured at
+  1920x1000, 1440x800, 1280x720 and 390x800: the four periods, a customer page, a cleaner page, the customers
+  page, a cleaner's own pages and the sign-in page. Firefox, headless too, measured 29 of them and gave the
+  same numbers but for 3 pixels in the width of the menus, as before. On a day at 1920x1000 the row of 16:00
+  was unfolded at the start; a click on 14:00 made that row 173 pixels high, left the six rows above it at 59
+  and made the five below it 36; a second click folded it; with rows of 39 pixels the rows below went to 25
+  and the shifts scrolled inside their cells. The grid never scrolled but with the box ticked, and no page
+  scrolled. crapper: 8.7 at most, after `shared`, `settle` and `choose` in `fold.js` were split. dryer:
+  nothing. mutator: 326 changes, 238 caught, 81 missed, 7 in code no test runs. The six schemas its cut-short
+  runs left in the database of the tests were dropped.
+- **Documents.** `MAINTAINER.md`: tabs and periods, the year, the unfolded row, the frame, expand all, the top
+  bar and the side panel. `TERMINOLOGY.md`: period, tab, top bar and navigation changed; unfold, expand all,
+  side panel and frame added. `DECISIONS.md`.
+- **Replaced.** From 10:23:00 and 12:00:57, in
+  [a cleaner is swapped in a seat](#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens):
+  the panel that lay over the rows below. From 2026-11-30: the navigation in the top bar.
+
+#### Assumptions
+
+- **Every page has the side panel,** not the schedule alone: a navigation that moved between pages would be
+  harder to use.
+- **Only the rows below the unfolded one shrink,** as was asked. A row near the foot of the grid has little
+  to take, so its shifts scroll inside their cells.
+- **No row has the frame while "Laajenna kaikki" is ticked,** though all are then shown.
+- **"Laajenna kaikki" is under every grid of hours,** also on a customer page and a cleaner page.
+
+#### Not done
+
+- The survivors of mutator got no tests (Rules 5 and 25).
+- Scrollbars inside the cells of an unfolded row were not seen: headless Chrome draws none.
+- In a window narrower than 112rem the second row of the top bar holds the account and the menus alone.
+- A year counts the shifts that exist: a recurrence has shifts 8 weeks ahead only.
+- `check-rules.sh` passes all but Rule 18, as after 15:21:41.
+
+#### Questions
+
+1. **Rule 32.** The unfolded row grows and moves the rows below it, and "Laajenna kaikki" resizes the grid,
+   which the rule forbids word for word. Both were built as asked. Should the rule except them?
+2. **Side panel.** Is it wanted on every page, and for a cleaner too?
+3. **The frame of the navigation.** The picture frames "Aikataulu". Was that meant?
+4. **A row near the foot.** Should the rows above shrink too when the rows below cannot give enough?
+5. **"Laajenna kaikki".** Should it be remembered from page to page, and frame every row?
+6. **Requirements.** Tests wait for lines such as: "The user will be able to view the schedule by year.",
+   "The navigation will stand in a panel at the left of the page.", "A folded schedule will show the shifts
+   of the present hour when it opens.", "The schedule will have a choice that shows every shift."
+7. **Still open:** the log's limit and a second shift in the same hours (15:21:41), the address on the
+   server (14:45:01), and the questions of 13:20:29.
+
+### 19:50:31: a year shows every one of its days
+
+#### What changed
+
+- **Why.** The year was asked to show all 365 days. It showed twelve months with their numbers of shifts.
+- **Days.** `views/schedule/yeargrid.html` has under the name of each month a table of its days, a week a
+  row, with the short names of the weekdays above. A day is a link to that day. 2028 shows 366.
+- **Marks.** A day with shifts is filled, in the colour of unassigned when a shift of it is unassigned, and
+  today has a ring. The number of a day's shifts stands beside it in a window of 90rem or wider and is its
+  `title` in every window.
+- **Code.** In `src/domain/grid.ts` the rows of a month's grid are made by `weekRows` and its columns by
+  `weekdays`, both taken out of `byWeek`; `monthCell` calls `weekRows` for the shifts of its month. A month
+  no longer says whether it holds today: the day does.
+- **Texts.** `weekday.short` in the three files of `locales/`: "ma" to "su", "må" to "sö", "Mo" to "Su".
+- **Legend.** For a year `views/schedule/browse.html` shows the mark of unassigned alone.
+- **Styles.** `.days`, `.monthly` and `.busy` in `public/grid.css`. The height of a row follows the height
+  of the window.
+- **Tests.** 42, unchanged. None was written: no requirement speaks of a year (Rule 25), as asked in question
+  6 of 16:41:29.
+- **Checked.** All 42 tests passed, with `npm run check`. In headless Chrome and in headless Firefox the year
+  was measured at 1920x1000, 1440x800, 1280x720, light and dark, and 390x800, with 2027 and 2028: 365 links
+  of days, from 2026/01/01 to 2026/12/31, 31, 28, 31 and so on a month, 366 in 2028 with 29 in February; a
+  click on a day opened that day. The two browsers gave the same sizes. At 1920x1000 and 1440x800 the year
+  fitted its place; at 1280x720 and 390x800 it scrolled inside it, and no page scrolled. A day made fully
+  assigned in the browser showed the fill of `.busy`. crapper: 8.7 at most, unchanged. dryer: nothing.
+  mutator, on `grid.ts` alone: 45 changes, 8 caught, 37 missed, 0 in code no test runs.
+- **Documents.** `MAINTAINER.md`: a year and a day of a year. `TERMINOLOGY.md`: grid. `DECISIONS.md`.
+- **Replaced.** From 16:41:29, in
+  [the navigation is a side panel](#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year):
+  a year of twelve months with their numbers only.
+
+#### Assumptions
+
+- **A day is a link with marks, not a list of shifts:** 365 cells have no room for shifts.
+- **The numbers of the month stay** beside its name.
+- **Days of the weeks before and after a month are left empty,** as in the month's grid.
+- **A cleaner's absence is not marked in the year.**
+
+#### Not done
+
+- The survivors of mutator got no tests (Rules 5 and 25).
+- In the data of the check every day with shifts had an unassigned one, so the fill of a fully assigned day
+  was seen only on a day changed in the browser.
+- Firefox was measured in its dark colours only.
+- `check-rules.sh` passes all but Rule 18, as after 15:21:41.
+
+#### Questions
+
+1. **The number beside a day.** Is it wanted, and should a narrow window show it some other way?
+2. **Absences.** Should a cleaner's year mark the days of absence?
+3. **Still open:** the questions of 16:41:29.
+
+### 20:32:11: the demo data covers the year 2026 with 15,100 customers, each with regular cleaners
+
+#### What changed
+
+- **Why.** Fabricated shifts through all of 2026 were asked for, at 15,000 different addresses or more, with
+  regular cleaners for every customer, new and old, and with the cleaners of recurring shifts the same as
+  the regular cleaners.
+- **Demo data.** `seed/demo.json` has 15,100 customers, each at an address of its own, in 15,099 buildings.
+  The supervisor, the 100 cleaners with their passwords and absences, and the 120 customers of before are
+  kept. 480 customers with recurrences were added, 600 now, with 670 recurrences, and 14,500 customers with
+  one-off shifts, 675 of them with two. Every customer has regular cleaners, 18,086 in all. The file
+  is 4.8 megabytes; the one before it is in `deletion/demo-before-2026.json`.
+- **Shifts.** Filled on 2026-12-01 the database has 46,372 shifts, 43,951 of them in 2026: between 3,150 and
+  4,121 a month, 174 on the fullest day, and shifts on all 365 days. 54,792 assignments. No shift before
+  2026-12-01 is unassigned; 147 after it are, where a regular cleaner is absent or a shift needs more
+  cleaners than the customer has regular cleaners. A cleaner works 1,673 hours of the year on average.
+- **Seed file.** In `src/domain/seed.ts` the regular cleaners of a customer are put in before its shifts, so
+  `makeShift` gives every shift of the file its regular cleaners. A recurrence of the file no longer names
+  cleaners. It may have `since`, a date from which its shifts are made, also in the past. A one-off shift has
+  `date` or `in_days`, and its `cleaners` may be left out. The statement `shift.ofRecurrence` was no longer
+  used and was removed.
+- **Old customers.** Their recurrences, times and one-off shifts are kept, the one-off shifts with the dates
+  they had on 2026-12-01. 126 of the 152 cleaners of their recurrences are still their regular cleaners; 26
+  were changed for cleaners who are free every week of the year.
+- **Tests.** 42, unchanged. None was written: no requirement speaks of the seed file (Rule 25). The fixture
+  of the tests is unchanged and is read by the changed code.
+- **Checked.** All 42 tests passed, with `npm run check`. A fresh database was filled from the file in 52
+  seconds. Its numbers were the same as those the script that made the file had worked out: customers,
+  addresses, shifts, assignments, unassigned shifts, recurrences, regular cleaners and shifts a month.
+  Counted in the database: 0 customers without regular cleaners, 0 assigned cleaners who are not regular
+  cleaners of the customer, 0 cleaners with two shifts at once, 0 assigned while absent or outside their
+  cities, 0 shifts with more cleaners than needed. In headless Chrome every kind of page was opened: a day
+  in 0.03 seconds, a week in 0.3, a month in 0.1, the year in 1.2, the customers page of 15,100 rows and 3.5
+  megabytes in 2.5, a search in it in 0.35; no page scrolled. crapper: 8.7 at most, unchanged. dryer:
+  nothing. mutator, on `seed.ts` alone: 3 changes, 1 caught, 0 missed, 2 in code no test runs.
+- **Documents.** `MAINTAINER.md`: the seed file, the demo data of 2026, how long filling takes. `README.md`:
+  how long the first start takes. `DECISIONS.md`.
+- **Replaced.** From 2026-11-30 13:40:08: demo data dated only in days from the day the database is filled.
+
+#### Assumptions
+
+- **A different address is a different customer,** so 15,100 customers were made, most with one shift.
+- **The firm keeps its 100 cleaners.** They cover the year with about 32 hours a week each.
+- **The data is meant to be filled in December 2026.** Recurring shifts go on to 2027-01-26, the horizon.
+- **Shifts are on Monday to Friday, fewer on Saturday;** only recurrences of before fall on a Sunday.
+  Public holidays are not left out.
+- **Unassigned shifts are only after 2026-12-01,** so that the supervisor has something to assign.
+- **Streets have invented names,** thirty stems such as Satukodin and Demoasunnon with six endings. They were
+  not looked up in a register of streets.
+- **A name is a common first name and a common surname put together at random,** as before, so many
+  customers share a name.
+
+#### Not done
+
+- The database of development was not touched: it shows the old data until it is made anew, as
+  `MAINTAINER.md` says under "Start the demo data afresh".
+- The server was not touched. Filling it will take longer than 52 seconds; how long is not known.
+- The script that made the file is not in the project.
+- The code that makes the past shifts of a recurrence of the seed file, `since`, is run by no test (Rules 5
+  and 25): the fixture has no recurrence. It was shown to work by the filled database alone.
+- Firefox was not used: no page changed.
+- The year takes 1.2 seconds to open; its statement takes 0.1 of them, the rest is the grid's code.
+- On the customers page 13,514 customers have no upcoming shift, and the page marks them "Avoin" as before.
+- `check-rules.sh` passes all but Rule 18, as after 15:21:41.
+
+#### Questions
+
+1. **The script.** Should the script that made the file be kept in the project, and where? It is Python, of
+   218 lines, and Rules 10 to 13 would apply to it.
+2. **The customers page.** 15,100 rows open in 2.5 seconds. Should it show pages of rows, or only customers
+   with upcoming shifts until a search is made?
+3. **Customers without upcoming shifts.** Should they be marked "Avoin"?
+4. **Absences.** The nine absences are all in December. Should cleaners have absences through the year, with
+   substitutes on their shifts?
+5. **Public holidays.** Should days such as 2026-12-25 have no shifts?
+6. **Still open:** the questions of 19:50:31 and 16:41:29.
+
+### 20:57:18: an hourglass turns while a page loads, a menu lies over the schedule, and unassigned keeps its colour
+
+#### What changed
+
+- **Why.** Three things were asked for: a turning hourglass while loading, a menu of the top bar that lies
+  over the schedule and not behind it, and the colour of unassigned shifts, which was gone.
+- **Hourglass.** `views/layout.html` has a `p` of the class `wait` with the new icon
+  `public/icons/hourglass.svg`. `public/bar.css` shows it as a veil with the icon turning in the middle,
+  half a turn at a time, a quarter of a second after loading begins. It shows when a page is left, by two
+  lines in `public/scripts/menus.js`; while a page is still arriving, by the style sheet and a hidden
+  `span` of the class `loaded` at the end of `body`; and while `finder.js` asks for a list. The text
+  `loading`, "Ladataan", is its label in the three languages.
+- **Menu.** The `z-index` of an open menu went from 1 to 3 in `bar.css`. The head of a grid has 1, as the
+  menu had, and came later in the page, so it was drawn over the menu.
+- **Colour.** In `public/grid.css` the rule of `.ended` now stands before the rule of `.open`, so a shift that
+  is both has the colour of unassigned. The cause: the rules weigh the same, and the later one won. It
+  showed now because the new demo data has unassigned shifts on the present day, which end during the day.
+  Before 2026-12-01 20:32:11 an ended shift was seldom unassigned.
+- **Tests.** 42, unchanged. None was written: no requirement speaks of these (Rule 25), and no test runs a
+  browser.
+- **Checked.** All 42 tests passed, with `npm run check`. In headless Chrome and headless Firefox, on the
+  database of 15,100 customers: the three buttons of an open menu were the topmost thing at their middle,
+  at 1920x1000 and 1000x560, where the menu reaches over the head of the grid; a shift both ended and
+  unassigned had the fill of unassigned, an ended assigned one stayed grey, in light and dark; after a click
+  on "Vuosi" the page left showed the hourglass for a second, turned half round, until the year came; a
+  page that came within a quarter of a second showed none; the customers page showed it while its 15,100
+  rows arrived and not after; no page scrolled. crapper: 8.7 at most, unchanged. dryer: nothing. mutator
+  was not run: no file of `src/` changed.
+- **Documents.** `MAINTAINER.md`: the hourglass, the menus, `menus.js`. `TERMINOLOGY.md`: hourglass.
+  `DECISIONS.md`.
+- **Replaced.** From 2026-11-30 18:19:07: every ended shift grey.
+
+#### Assumptions
+
+- **"While loading" is from leaving a page until the next has arrived,** and the search of a list.
+- **An ended unassigned shift looks as an upcoming one does;** its `title` still says "Päättynyt".
+- **The hourglass does not stop the user** from clicking elsewhere.
+
+#### Not done
+
+- The hourglass is not seen under an open popup, which lies above everything.
+- If the user stops a page from loading, the hourglass stays on the page left until that page is loaded anew.
+- During a search the hourglass was seen in Firefox only; in Chrome the list came before the quarter of a
+  second had passed.
+- The script of the hourglass is in `menus.js`, whose name does not say so.
+- `check-rules.sh` passes all but Rule 18, as after 15:21:41.
+
+#### Questions
+
+1. **The scripts' folder.** `public/scripts/` is full, so the hourglass went into `menus.js`. Should that file
+   be renamed, such as `page.js`, or the scripts be put in two folders?
+2. **An ended unassigned shift.** Should it look different from an upcoming unassigned one?
+3. **Still open:** the questions of 20:32:11, 19:50:31 and 16:41:29.

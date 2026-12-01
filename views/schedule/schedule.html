@@ -11,4 +11,6 @@
 </nav>
 </div>
 {{view browse}}
+{{#if period.year}}{{view yeargrid}}{{else}}
 {{#if period.month}}{{view monthgrid}}{{else}}{{view hourgrid}}{{/if}}
+{{/if}}

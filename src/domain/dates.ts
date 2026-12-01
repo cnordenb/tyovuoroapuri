@@ -56,6 +56,11 @@ function monthFrom(date: string, months: number): string {
   return isoDay(Date.UTC(year, month - 1 + months, 1))
 }
 
+function yearFrom(date: string, years: number): string {
+  const [year] = date.split('-').map(Number)
+  return isoDay(Date.UTC(year + years, 0, 1))
+}
+
 const periods = {
   day: {
     range: (date: string): Range => ({ from: date, to: date }),
@@ -71,6 +76,10 @@ const periods = {
   month: {
     range: (date: string): Range => ({ from: monthFrom(date, 0), to: addDays(monthFrom(date, 1), -1) }),
     step: monthFrom,
+  },
+  year: {
+    range: (date: string): Range => ({ from: yearFrom(date, 0), to: addDays(yearFrom(date, 1), -1) }),
+    step: yearFrom,
   },
 }
 

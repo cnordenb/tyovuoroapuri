@@ -49,7 +49,9 @@ an earlier one, the earlier one is named after it, with its own link.
   this month. [2026-11-30 18:19:07](DEVLOG/DEVLOG1.md#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes)
   [2026-11-30 21:24:33](DEVLOG/DEVLOG1.md#212433-the-schedule-is-browsed-by-day-week-and-month-and-the-clock-is-in-the-top-bar)
 - **A shift of the schedule is ended, ongoing or coming,** as of the moment the page was made. "Upcoming" keeps its
-  meaning: not yet ended.
+  meaning: not yet ended. An unassigned shift keeps the colour of unassigned when it has ended; only an
+  assigned one turns grey. Replaced: every ended shift grey.
+  [2026-12-01 20:57:18](DEVLOG/DEVLOG2.md#205718-an-hourglass-turns-while-a-page-loads-a-menu-lies-over-the-schedule-and-unassigned-keeps-its-colour)
   [2026-11-30 18:19:07](DEVLOG/DEVLOG1.md#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes)
 - **Requirement 11 is read as met by the week of the customer page:** the upcoming shifts of the week shown
   stand in its grid, and those of later weeks are reached by browsing. The requirement says "list"; its wording
@@ -64,17 +66,23 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Code and files
 
-- **TypeScript on Node.js with no runtime dependencies,** and SQLite through `node:sqlite`. Pages are built on the
-  server. [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
-- **The lockfile is written by hand** for three packages that only check types; `npm ci` installs them and
-  `npm install` is never used.
+- **TypeScript on Node.js with one runtime dependency,** the driver `postgres`, and PostgreSQL 17 as the
+  database. Pages are built on the server. Replaced: no runtime dependencies, and SQLite through
+  `node:sqlite`.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
-- **The database is to be PostgreSQL in place of SQLite.** Until it is moved, the statements of
-  `sql/queries/` are kept in a form that both run, the `id` of a new row comes from `RETURNING id` through
-  `add` in `src/store.ts`, and no statement reckons with dates. The move itself waits: it needs a package
-  while the program runs, which the decision on no runtime dependencies rules out, and a store that answers
-  later, which changes every handler. `MAINTAINER.md` lists the steps under "Moving to PostgreSQL".
+  [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
+- **The lockfile is written by hand** for four packages: the driver, and three that only check types;
+  `npm ci` installs them and `npm install` is never used. The server installs the driver alone, with
+  `npm ci --omit=dev`. Replaced: three packages, and a server that installs nothing.
+  [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
+  [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
+- **The database is PostgreSQL.** `sql/schema.sql` and the statements are written for PostgreSQL 17 alone.
+  `src/store.ts` is the only file that knows the driver. Every call of the store answers later and is waited
+  for, and `transaction` hands the work a store of its own for the statements that belong together. Dates
+  and times stay text, and no statement reckons with them. Replaced: SQLite; statements kept in a form that
+  two databases run; a move that waited for answers.
   [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+  [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
 - **PostgreSQL is to run on the Raspberry Pi that runs the program,** not on a server of its own. The Pi is
   a 3B+, with 1 GB of memory: PostgreSQL keeps its small default settings there. Its Raspbian 13 offers
   PostgreSQL 17, the version the schema for PostgreSQL may count on.
@@ -85,10 +93,20 @@ an earlier one, the earlier one is named after it, with its own link.
   lockfile gains one entry. Rejected: `pg`, which brings about a dozen packages.
   [2026-12-01 13:46:04](DEVLOG/DEVLOG2.md#134604-the-driver-is-postgres-and-development-gets-a-postgresql-17-of-its-own-in-a-folder-beside-the-project)
 - **Development and the tests use a PostgreSQL 17 of their own,** unpacked into the folder `postgresql`
-  beside the project's folder and started by hand on port 5433, for this machine only. Rejected: a
-  PostgreSQL inside Node.js for the tests; the PostgreSQL 14 already on the machine, which is past its end of
-  life and not the Raspberry Pi's version.
+  beside the project's folder and started by hand on port 5433. It takes connections from this machine only,
+  and so asks for no password. The program uses its database `tyovuoroapuri`, the tests
+  `tyovuoroapuri_test`. Rejected: a PostgreSQL inside Node.js for the tests; the PostgreSQL 14 already on the
+  machine, which is past its end of life and not the Raspberry Pi's version.
   [2026-12-01 13:46:04](DEVLOG/DEVLOG2.md#134604-the-driver-is-postgres-and-development-gets-a-postgresql-17-of-its-own-in-a-folder-beside-the-project)
+  [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
+- **The address of the database is the setting `database`,** and the environment variable that
+  `databaseVariable` names, `DATABASE_URL`, replaces it where it is set: the server gives its own address
+  there, and `config/app.json` holds that of development.
+  [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
+- **Recurrences are extended under a lock.** The statement `recurrence.due` locks the rows it gives, and
+  `extendRecurrences` asks again inside its transaction, so that two requests at the same moment do not both
+  make the shifts. Without the lock eight requests at once made 740 shifts twice.
+  [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
 - **The address is `/työvuoroapuri`,** and `/tyovuoroapuri` redirects to it with 308. Both are settings in
   `config/app.json`. [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
 - **The database enforces the rules of assigning,** with the views `staffing` and `blocked` and three triggers in
@@ -100,8 +118,19 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
 - **`tsconfig.json` is in `config/`,** because the main folder already holds 8 files (Rule 14).
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
-- **Only fabricated data.** The demo data is in `seed/demo.json`, dated in days from the day the database is filled.
+- **Only fabricated data.** The demo data is in `seed/demo.json`. Its shifts have dates of the calendar year
+  2026; only the absences are dated in days from the day the database is filled. Replaced: every date in
+  days from that day, which could not put a shift on a chosen weekday of a chosen month.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
+  [2026-12-01 20:32:11](DEVLOG/DEVLOG2.md#203211-the-demo-data-covers-the-year-2026-with-15100-customers-each-with-regular-cleaners)
+- **The demo data has 15,100 customers, each at an address of its own and each with regular cleaners,** and
+  shifts on every day of 2026. The 100 cleaners and the 120 customers of before are kept; 480 customers
+  with recurrences and 14,500 with one-off shifts were added. No shift before 2026-12-01 is unassigned.
+  [2026-12-01 20:32:11](DEVLOG/DEVLOG2.md#203211-the-demo-data-covers-the-year-2026-with-15100-customers-each-with-regular-cleaners)
+- **A shift of the seed file is staffed by the regular cleaners of its customer,** by the same rule as a shift
+  made in the program. A recurrence of the file names no cleaners, so the cleaners of a recurring shift
+  cannot differ from the regular cleaners. A recurrence of the file may begin in the past, `since`.
+  [2026-12-01 20:32:11](DEVLOG/DEVLOG2.md#203211-the-demo-data-covers-the-year-2026-with-15100-customers-each-with-regular-cleaners)
 - **The seed file is not in the repository.** `seed/` is left out by Git, because the file holds passwords in plain
   text; it is copied by hand to where the program runs.
   [2026-11-30 14:30:38](DEVLOG/DEVLOG1.md#143038-the-seed-file-is-kept-out-of-the-repository)
@@ -162,6 +191,16 @@ an earlier one, the earlier one is named after it, with its own link.
   first.
   [2026-11-30 18:19:07](DEVLOG/DEVLOG1.md#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes)
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
+- **The schedule has a year as its fourth period,** with a tab at the right of the month's. A year shows its
+  twelve months, each a link to that month, with how many shifts it has and how many are unassigned. The
+  tabs stand in the middle above the schedule.
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
+- **A year shows every one of its days,** 365 or 366, as a small calendar under the name of each month. A
+  day is a link to that day. It is filled when it has shifts, in the colour of unassigned when one of them is
+  unassigned, and today has a ring. The number of a day's shifts stands beside it only in a window of 90rem or
+  wider; a narrower one has no room for it. A day never shows the shifts themselves. Rejected: the number
+  under the day, which made the rows too high for the window.
+  [2026-12-01 19:50:31](DEVLOG/DEVLOG2.md#195031-a-year-shows-every-one-of-its-days)
 - **The schedule is a grid for each period:** a day an hour a row and a city a column, a week an hour a row and
   a day a column, a month a week a row and a day a column. A shift stands in every hour from its start to its
   end. Replaced: the snapshot, a list of the shifts of a period; a column for each customer in the grid of
@@ -245,6 +284,13 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
 - **"Tallenna" is blue where it stands beside "Peruuta",** by the class `primary`.
   [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+- **An hourglass turns in the middle of the window while a page loads:** from the click that leaves a page
+  until the next page has arrived whole, and while a list is searched. It appears after a quarter of a
+  second, lets clicks through, and stands still when the system asks for less motion. Its script is in
+  `menus.js`, because `public/scripts/` already holds seven files (Rule 14).
+  [2026-12-01 20:57:18](DEVLOG/DEVLOG2.md#205718-an-hourglass-turns-while-a-page-loads-a-menu-lies-over-the-schedule-and-unassigned-keeps-its-colour)
+- **An open menu of the top bar lies over the page,** also over the head of a grid.
+  [2026-12-01 20:57:18](DEVLOG/DEVLOG2.md#205718-an-hourglass-turns-while-a-page-loads-a-menu-lies-over-the-schedule-and-unassigned-keeps-its-colour)
 - **A menu of the top bar closes on a click outside it,** by `public/menus.js`.
   [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
 - **A popup keeps the page behind it still.** The popup of a shift, the popup of a recurrence and the question
@@ -289,15 +335,20 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
 - **A grid of hours fits the window, and folds when it cannot.** The rows share the height the window leaves.
   When the shifts make the grid higher or wider than that, each cell shows only how many shifts begin in it,
-  in the colour of unassigned when one of them is. A click on a row shows the shifts of that hour in a panel
-  that starts at the row and lies over the rows below; another click, or a click on another row, hides them.
-  No row changes its height (Rule 32), and a shift never shows above its hour. `fold.js` decides it in the
-  browser, at the start and when the window changes. Without the script the grid scrolls. Rejected: a number
-  set in `config/app.json`, which cannot know the window. Replaced: a row that grew to show its shifts and
-  pressed the other rows together; a panel above the row when there was more room there, which showed a
-  shift over earlier hours.
+  in the colour of unassigned when one of them is. One row is unfolded: the row of the present hour when the
+  page opens, then the row that is clicked; a click on the unfolded row folds it. Its shifts show in the row
+  itself, which grows; the rows below it shrink to make the room, and the rows above it stay. When the rows
+  below cannot give enough, the shifts of a cell scroll inside it. A frame marks the unfolded row. `fold.js`
+  decides it in the browser. Without the script the grid scrolls. Rejected: a number set in
+  `config/app.json`, which cannot know the window. Replaced: a panel that lay over the rows below, which
+  showed the counts of later hours as if they were of the hour unfolded; before it a row that grew and
+  pressed all the other rows together; a panel above the row, which showed a shift over earlier hours.
   [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
   [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
+- **"Laajenna kaikki" under a grid of hours shows every shift,** each in the hour it begins in, and lets the
+  grid scroll inside its place. It is off whenever a page opens, and no row has the frame while it is on.
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
   [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
 - **The heading row of a grid is only as high as its text,** and the rows under it share the rest of the
   grid's height: `.grid thead th` has a set height and the cells of the rows under it have none, because
@@ -331,17 +382,26 @@ an earlier one, the earlier one is named after it, with its own link.
   itself a chooser and swapped at one click.
   [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
   [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
-- **An unassigned shift on the customer page has a button that assigns:** a person with a plus, named "Määrää
-  siivooja", before the pencil. It opens the popup of the shift with the first vacant seat entered and its
-  list open, so that one click leads to the names. On a block the click anywhere belongs to this button, and
-  the pencil keeps its own. Rejected: a second popup with the seats only, which would hold the same forms
-  twice.
+- **An unassigned shift on the customer page has a button that assigns:** named "Määrää siivooja", with that
+  name and a person with a plus on it, as wide as the shift and at its foot. It opens the popup of the shift
+  with the first vacant seat entered and its list open, so that one click leads to the names. On a block the
+  click anywhere belongs to this button, and the pencil keeps its own. A block too low for the button first
+  drops the need and the mark, and then shows no button: the click anywhere still assigns. Replaced: a small
+  button with the picture only, before the pencil. Rejected: a second popup with the seats only, which would
+  hold the same forms twice.
   [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+  [2026-12-01 15:21:41](DEVLOG/DEVLOG2.md#152141-a-shift-fills-its-slot-with-the-pencil-at-its-top-right-and-the-assign-button-along-its-foot)
+- **A shift on the customer page is as wide as its cell,** with the pencil at its top right, beside the
+  times. Replaced: a strip at the right of the cell left free as a slot, for adding a second shift in the
+  same hours; the pencil on a line of its own under the times.
+  [2026-12-01 15:21:41](DEVLOG/DEVLOG2.md#152141-a-shift-fills-its-slot-with-the-pencil-at-its-top-right-and-the-assign-button-along-its-foot)
 - **Nothing moves when something opens (Rule 32).** The list of a chooser and the shifts of an unfolded row
   lie above what is under them; a note is changed in a popup; the last day of a new recurrence has its place
   beside "Toistuu viikoittain" before the box is ticked, and only shows then. The menus of the top bar and
-  the popups already lay above the page.
+  the popups already lay above the page. Not so the unfolded row of a grid of hours, which grows and moves
+  the rows below it, and "Laajenna kaikki": both were asked for as they are, and the rule is asked about.
   [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
 - **A number in a form has the buttons − and + beside it,** each as high and as wide as the field is high, in
   place of the arrows of the browser: how many cleaners a shift or a recurrence needs. Without the script the
   arrows of the browser stay.
@@ -427,12 +487,18 @@ an earlier one, the earlier one is named after it, with its own link.
 - **A day of the month shows at most `scheduleDayFits` shifts one by one,** 3 now; above that it shows how many
   there are and how many are unassigned.
   [2026-11-30 20:53:18](DEVLOG/DEVLOG1.md#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls)
-- **The top bar has the navigation on the left, the name of the program in the middle as a label with the clock
-  beside it, and the account and the two menus on the right,** with a padding of up to 7.5rem at both ends. In
-  a window narrower than 112rem the name and the clock have a row of their own. Replaced: 3rem and 100rem.
+- **The top bar has the name of the program in the middle as a label with the clock beside it, and the
+  account and the two menus on the right,** with a padding of up to 5rem at both ends. In a window narrower
+  than 112rem the name and the clock have a row of their own. Replaced: the navigation at its left; 7.5rem;
+  3rem and 100rem.
   [2026-11-30 20:53:18](DEVLOG/DEVLOG1.md#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls)
   [2026-11-30 21:24:33](DEVLOG/DEVLOG1.md#212433-the-schedule-is-browsed-by-day-week-and-month-and-the-clock-is-in-the-top-bar)
   [2026-11-30 22:22:55](DEVLOG/DEVLOG1.md#222255-the-lists-are-searched-and-sorted-a-cleaners-page-shows-their-week-and-the-month-is-compact)
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
+- **The navigation is in a side panel at the left of every page of a signed-in user,** from the top of the
+  window to its foot, its items one under the other. In a window narrower than 56rem it is a row under the
+  top bar. The item of the page shown has a frame, as the unfolded row has.
+  [2026-12-01 16:41:29](DEVLOG/DEVLOG2.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
 - **The navigation marks where the user is.** The item of the page itself is marked and not a link; the item
   above a page further in is marked and stays a link. `places` in `config/app.json` says which item each page
   belongs to.
@@ -461,9 +527,11 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Tests
 
-- **Tests use the program as a browser would:** each starts it with a database in memory and a stopped clock, and
-  requests pages, follows links and sends forms.
+- **Tests use the program as a browser would:** each starts it in a schema of its own in the database of the
+  tests, with a stopped clock, requests pages, follows links and sends forms, and removes the schema
+  afterwards. Replaced: a database in memory.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
+  [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
 - **A test's number is in its name,** and follows the order in which the test files run, which is that of their names.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
 

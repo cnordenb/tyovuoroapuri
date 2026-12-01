@@ -24,7 +24,7 @@ export type Account = {
   username: string
   language: string
   cleaner_id: number | null
-  supervisor: number
+  supervisor: boolean
   csrf: string
   token_hash: string
 }
@@ -57,7 +57,9 @@ export type Outcome =
   | { go: string; cookies?: string[] }
   | { content: Buffer; type: string }
 
-export type Handler = (context: Context) => Outcome | undefined
+type Answer = Outcome | undefined
+
+export type Handler = (context: Context) => Answer | Promise<Answer>
 
 type Place = { route: string; moved: boolean }
 
@@ -77,10 +79,10 @@ function versionOf(assets: Map<string, Asset>): string {
   return hash.digest('hex')
 }
 
-export function openApp(config: Config, now: () => Date = () => new Date()): App {
-  const store = openStore(config.database, config.schema, config.queries)
+export async function openApp(config: Config, now: () => Date = () => new Date()): Promise<App> {
+  const store = await openStore(config.database, config.schema, config.queries)
   const { date } = momentOf(now(), config.timeZone, config.defaultLanguage)
-  if (config.seed) plant(config, store, readJson(config.seed) as Seed, date)
+  if (config.seed) await plant(config, store, readJson(config.seed) as Seed, date)
   const assets = loadAssets(config)
   return {
     config,
@@ -112,13 +114,13 @@ function chosen(offered: Record<string, string>, fallback: string, wanted = fall
   return Object.hasOwn(offered, wanted) ? wanted : fallback
 }
 
-function contextOf(app: App, request: Request, route: string): Context {
+async function contextOf(app: App, request: Request, route: string): Promise<Context> {
   const { config, store } = app
   const { cookies } = request
   const token = cookies[config.sessionCookie] ?? ''
   const [, ...asked] = request.url.split('?')
   const now = app.now()
-  const account = get<Account>(store, 'session.account', { token_hash: digest(token), now: seconds(app) })
+  const account = await get<Account>(store, 'session.account', { token_hash: digest(token), now: seconds(app) })
   return {
     app,
     account,
@@ -145,13 +147,13 @@ function asset(app: App, method: string, route: string): Outcome | undefined {
   return method === 'GET' ? app.assets.get(route) : undefined
 }
 
-function decide(context: Context, method: string): Outcome {
+async function decide(context: Context, method: string): Promise<Outcome> {
   const found = match(method, context.route)
   if (!found) return notice('missing')
   const refused = refusal(context, found.access, method)
   if (refused) return refused
-  extendRecurrences(context.app.config, context.app.store, context.today.date)
-  return found.handler({ ...context, params: found.params }) ?? notice('missing')
+  await extendRecurrences(context.app, context.today.date)
+  return (await found.handler({ ...context, params: found.params })) ?? notice('missing')
 }
 
 function frame(context: Context): Model {
@@ -196,12 +198,12 @@ function present(context: Context, outcome: Outcome): Reply {
   return reply(config, outcome.status ?? status.ok, [['Content-Type', config.pageType]], body)
 }
 
-export function respond(app: App, request: Request): Reply {
+export async function respond(app: App, request: Request): Promise<Reply> {
   const [path] = request.url.split('?')
   const place = locate(app.config, path)
   if (!place) return reply(app.config, status.missing)
   const target = encodeURI(app.config.basePath) + place.route + request.url.slice(path.length)
   if (place.moved) return reply(app.config, status.moved, [['Location', target]])
-  const context = contextOf(app, request, place.route)
-  return present(context, asset(app, request.method, place.route) ?? decide(context, request.method))
+  const context = await contextOf(app, request, place.route)
+  return present(context, asset(app, request.method, place.route) ?? (await decide(context, request.method)))
 }

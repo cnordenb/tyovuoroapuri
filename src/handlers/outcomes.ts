@@ -22,8 +22,8 @@ export function formPage(page: string, values: Model, error?: string, extra: Mod
 }
 
 export function editing(find: string, page: string): Handler {
-  return ({ app, params }) => {
-    const found = get<Model>(app.store, find, params)
+  return async ({ app, params }) => {
+    const found = await get<Model>(app.store, find, params)
     return found && formPage(page, found, undefined, params)
   }
 }
@@ -33,19 +33,19 @@ export function failing(error?: string): number {
 }
 
 export function removing<Row>(find: string, remove: string, after: (row: Row) => Outcome): Handler {
-  return ({ app, params }) => {
-    const found = get<Row>(app.store, find, params)
+  return async ({ app, params }) => {
+    const found = await get<Row>(app.store, find, params)
     if (!found) return undefined
-    run(app.store, remove, params)
+    await run(app.store, remove, params)
     return after(found)
   }
 }
 
 export function noting(find: string, save: string, after: (id: number) => Outcome): Handler {
-  return ({ app, params, form }) => {
+  return async ({ app, params, form }) => {
     const notes = parseNotes(app.config, form)
-    if (notes === undefined || !get(app.store, find, params)) return undefined
-    run(app.store, save, { id: params.id, notes })
+    if (notes === undefined || !(await get(app.store, find, params))) return undefined
+    await run(app.store, save, { id: params.id, notes })
     return after(params.id)
   }
 }

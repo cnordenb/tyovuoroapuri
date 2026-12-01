@@ -45,17 +45,19 @@ function requestOf(incoming: IncomingMessage, body: string): Request {
   }
 }
 
-function answer(config: Config, respond: (request: Request) => Reply, request: Request, size: number): Reply {
+export type Respond = (request: Request) => Promise<Reply>
+
+async function answer(config: Config, respond: Respond, request: Request, size: number): Promise<Reply> {
   if (size > config.maxBodyBytes) return reply(config, status.tooLarge)
   try {
-    return respond(request)
+    return await respond(request)
   } catch (error) {
     console.error(error)
     return reply(config, status.failed)
   }
 }
 
-export function serve(config: Config, respond: (request: Request) => Reply): Server {
+export function serve(config: Config, respond: Respond): Server {
   return createServer((incoming, outgoing) => {
     const chunks: Buffer[] = []
     let size = 0
@@ -63,9 +65,9 @@ export function serve(config: Config, respond: (request: Request) => Reply): Ser
       size += chunk.length
       if (size <= config.maxBodyBytes) chunks.push(chunk)
     })
-    incoming.on('end', () => {
+    incoming.on('end', async () => {
       const request = requestOf(incoming, Buffer.concat(chunks).toString())
-      const result = answer(config, respond, request, size)
+      const result = await answer(config, respond, request, size)
       outgoing.writeHead(result.status, result.headers.flat())
       outgoing.end(result.body)
     })

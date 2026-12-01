@@ -4,6 +4,10 @@ document.addEventListener('click', (event) => {
   })
 })
 
+addEventListener('beforeunload', () => document.documentElement.classList.add('loading'))
+
+addEventListener('pageshow', () => document.documentElement.classList.remove('loading'))
+
 document.addEventListener('click', (event) => {
   const button = event.target.closest('[commandfor]')
   if (!button || 'commandForElement' in button) return

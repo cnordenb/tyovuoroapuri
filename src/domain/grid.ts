@@ -1,4 +1,4 @@
-import { pathOf, rangeOf, weekFrom, weekOf, weekdayOf, weeklyDates } from './dates.ts'
+import { monthOf, pathOf, rangeOf, stepped, weekFrom, weekOf, weekdayOf, weeklyDates } from './dates.ts'
 import type { Period, Range } from './dates.ts'
 
 export type Slot = {
@@ -8,7 +8,7 @@ export type Slot = {
   end_time: string
   address: string
   cleaners_needed: number
-  unassigned: number
+  unassigned: boolean
 }
 
 export type Setting = Range & {
@@ -25,6 +25,8 @@ type Grid = { columns: object[]; rows: object[] }
 const hourDigits = 2
 const hoursPerDay = 24
 const monday = 1
+const monthsPerYear = 12
+const noRoom = 0
 
 function firstHour(slot: Slot): number {
   const [hour] = slot.start_time.split(':').map(Number)
@@ -120,20 +122,45 @@ function dayCell(slots: Slot[], setting: Setting, date: string): object {
   }
 }
 
-function byWeek(slots: Slot[], setting: Setting): Grid {
+function weekdays(setting: Setting): object[] {
+  return weekFrom(rangeOf('week', setting.from).from).map((date) => ({ weekday: weekdayOf(date) }))
+}
+
+function weekRows(slots: Slot[], setting: Setting): object[] {
   const mondays = weeklyDates(monday, rangeOf('week', setting.from).from, setting.to)
-  const columns = weekFrom(mondays[0]).map((date) => ({ weekday: weekdayOf(date) }))
-  const rows = mondays.map((first) => {
+  return mondays.map((first) => {
     const cells = weekFrom(first).map((date) => dayCell(slots, setting, date))
     return { week: weekOf(first), path: pathOf(first), cells }
   })
-  return { columns, rows }
+}
+
+function byWeek(slots: Slot[], setting: Setting): Grid {
+  return { columns: weekdays(setting), rows: weekRows(slots, setting) }
+}
+
+function monthCell(slots: Slot[], setting: Setting, first: string): object {
+  const range = rangeOf('month', first)
+  const shifts = slots.filter((slot) => range.from <= slot.date && slot.date <= range.to)
+  return {
+    month: monthOf(first),
+    path: pathOf(first),
+    count: shifts.length,
+    single: shifts.length === 1,
+    unassigned: shifts.filter((slot) => slot.unassigned).length,
+    weeks: weekRows(shifts, { ...setting, ...range, fits: noRoom }),
+  }
+}
+
+function byMonth(slots: Slot[], setting: Setting): Grid {
+  const firsts = Array.from({ length: monthsPerYear }, (_, index) => stepped('month', setting.from, index))
+  return { columns: weekdays(setting), rows: firsts.map((first) => monthCell(slots, setting, first)) }
 }
 
 const grids: Record<Period, (slots: Placed[], setting: Setting) => Grid> = {
   day: byCity,
   week: byDay,
   month: byWeek,
+  year: byMonth,
 }
 
 export function gridOf(period: Period, slots: Slot[], setting: Setting): Grid {
