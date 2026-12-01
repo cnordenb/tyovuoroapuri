@@ -37,7 +37,7 @@ test(async function test_09_supervisor_changes_a_cleaner(context) {
 
 test(async function test_10_supervisor_removes_a_cleaner(context) {
   const client = await supervising(context)
-  const { page } = await follow(client, fi.nav.cleaners, aino.name)
+  const { page } = await follow(client, fi.nav.cleaners, aino.name, fi.cleaner.change)
   await client.post(actions(page.body, removingCleaner)[0])
   const list = await follow(client, fi.nav.cleaners)
   assert.equal(rows(list.page.body, 'cleaners').length, fixture.cleaners.length - 1)

@@ -8,7 +8,6 @@
     "overview": "Asiakkaat",
     "customer": "Asiakas",
     "customerform": "Asiakkaan tiedot",
-    "shiftform": "Työvuoro",
     "cleaners": "Siivoojat",
     "cleaner": "Siivooja",
     "cleanerform": "Siivoojan tiedot",
@@ -59,7 +58,8 @@
     "none": "Ei työvuoroja tällä ajanjaksolla.",
     "shifts": "työvuoroa",
     "unassigned": "avointa",
-    "elsewhere": "Muu"
+    "elsewhere": "Muu",
+    "shift": "työvuoro"
   },
   "state": {
     "ended": "Päättynyt",
@@ -96,22 +96,36 @@
     "week": "Viikon työvuorot",
     "recurring": "Toistuva",
     "oneoff": "Yksittäinen",
-    "hint": "Lisää työvuoro napsauttamalla aikataulun ruutua."
+    "hint": "Lisää työvuoro napsauttamalla aikataulun ruutua tai vetämällä ruutujen yli.",
+    "changing": "Muokkaa työvuoroa",
+    "fewer": "Vähemmän siivoojia",
+    "more": "Enemmän siivoojia"
   },
   "assign": {
     "heading": "Määrää siivooja",
     "cleaner": "Vapaa siivooja",
-    "replaces": "Korvaa",
-    "nobody": "Ei ketään",
     "submit": "Määrää",
-    "none": "Ei vapaita siivoojia."
+    "none": "Ei vapaita siivoojia.",
+    "search": "Hae nimellä",
+    "swap": "Vaihda siivooja",
+    "change": "Vaihda",
+    "ask": "Vaihdetaanko",
+    "to": "→",
+    "confirm": "Vahvista"
   },
   "recurrence": {
     "heading": "Toistuvat työvuorot",
-    "weekday": "Viikonpäivä",
     "until": "Päättyen (valinnainen)",
-    "open": "Toistaiseksi",
-    "weekly": "Toistuu viikoittain"
+    "weekly": "Toistuu viikoittain",
+    "change": "Muokkaa toistuvaa työvuoroa",
+    "none": "Ei toistuvia työvuoroja.",
+    "ends": "Päättyy",
+    "weekday": "Viikonpäivä"
+  },
+  "regular": {
+    "heading": "Vakiosiivoojat",
+    "none": "Ei vakiosiivoojia.",
+    "add": "Lisää vakiosiivooja"
   },
   "weekday": {
     "1": "maanantai",
@@ -121,6 +135,15 @@
     "5": "perjantai",
     "6": "lauantai",
     "7": "sunnuntai"
+  },
+  "weekdays": {
+    "1": "maanantaisin",
+    "2": "tiistaisin",
+    "3": "keskiviikkoisin",
+    "4": "torstaisin",
+    "5": "perjantaisin",
+    "6": "lauantaisin",
+    "7": "sunnuntaisin"
   },
   "month": {
     "1": "tammikuu",
@@ -145,17 +168,22 @@
     "passwordKeep": "Jätä salasana tyhjäksi, jos sitä ei vaihdeta.",
     "add": "Lisää siivooja",
     "change": "Muokkaa siivoojaa",
-    "city": "Paikkakunta"
+    "city": "Paikkakunnat",
+    "generate": "Luo"
   },
   "absence": {
     "heading": "Poissaolot",
     "add": "Lisää poissaolo",
     "from": "Alkaa",
-    "to": "Päättyy"
+    "to": "Päättyy",
+    "hint": "Lisää poissaolo napsauttamalla päivää tai vetämällä päivien yli.",
+    "back": "Takaisin siivoojan sivulle",
+    "mark": "Poissa"
   },
   "form": {
     "save": "Tallenna",
-    "cancel": "Peruuta"
+    "cancel": "Peruuta",
+    "close": "Sulje"
   },
   "notice": {
     "missing": "Sivua ei löytynyt.",
@@ -164,7 +192,8 @@
   },
   "refused": {
     "overlap": "Siivoojalla on jo päällekkäinen työvuoro.",
-    "absent": "Siivooja on poissa työvuoron päivänä."
+    "absent": "Siivooja on poissa työvuoron päivänä.",
+    "city": "Siivooja ei työskentele asiakkaan paikkakunnalla."
   },
   "list": {
     "search": "Haku",
@@ -181,7 +210,7 @@
     "username": "Käyttäjätunnus",
     "email": "Sähköposti",
     "phone": "Puhelin",
-    "city": "Paikkakunta"
+    "city": "Paikkakunnat"
   },
   "notes": {
     "heading": "Muistiinpano",
@@ -193,14 +222,16 @@
     "cleaner": "Poista siivooja",
     "shift": "Poista",
     "recurrence": "Poista",
-    "absence": "Poista"
+    "absence": "Poista",
+    "regular": "Poista"
   },
   "sure": {
     "customer": "Haluatko varmasti poistaa tämän asiakkaan?",
     "cleaner": "Haluatko varmasti poistaa tämän siivoojan?",
     "shift": "Haluatko varmasti poistaa tämän työvuoron?",
     "recurrence": "Haluatko varmasti poistaa tämän toistuvan työvuoron?",
-    "absence": "Haluatko varmasti poistaa tämän poissaolon?"
+    "absence": "Haluatko varmasti poistaa tämän poissaolon?",
+    "regular": "Haluatko varmasti poistaa tämän vakiosiivoojan?"
   },
   "confirm": {
     "yes": "Kyllä",

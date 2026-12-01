@@ -14,12 +14,16 @@
 <a href="{{base}}{{later}}">{{t schedule.later}}</a>
 </nav>
 <ul class="legend">
+{{#if picking}}
+<li class="off">{{t absence.mark}}</li>
+{{else}}
 {{#if managed}}
 <li class="recurring">{{t shift.recurring}}</li>
 <li class="oneoff">{{t shift.oneoff}}</li>
 {{/if}}
-{{#if marks}}<li class="open">{{t status.unassigned}}</li>{{/if}}
+{{#if marks}}<li class="open">{{t status.unassigned}}</li>{{else}}<li class="off">{{t absence.mark}}</li>{{/if}}
 <li class="ongoing">{{t state.ongoing}}</li>
 <li class="ended">{{t state.ended}}</li>
+{{/if}}
 </ul>
 </div>

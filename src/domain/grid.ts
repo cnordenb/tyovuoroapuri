@@ -7,14 +7,23 @@ export type Slot = {
   start_time: string
   end_time: string
   address: string
+  cleaners_needed: number
   unassigned: number
 }
 
-export type Setting = Range & { date: string; hour: string; fits: number; city: RegExp; hours: number[] }
+export type Setting = Range & {
+  date: string
+  hour: string
+  fits: number
+  city: RegExp
+  hours: number[]
+  off: Range[]
+}
 
 type Grid = { columns: object[]; rows: object[] }
 
 const hourDigits = 2
+const hoursPerDay = 24
 const monday = 1
 
 function firstHour(slot: Slot): number {
@@ -22,17 +31,33 @@ function firstHour(slot: Slot): number {
   return hour
 }
 
-function lastHour(slot: Slot): number {
+function endHour(slot: Slot): number {
   const [hour, minute] = slot.end_time.split(':').map(Number)
-  return minute > 0 ? hour : hour - 1
+  return minute > 0 ? hour + 1 : hour
 }
 
-function hoursOf(slots: Slot[], always: number[]): number[] {
-  const closing = always.length > 0 ? firstHour : lastHour
-  const hours = [...slots.flatMap((slot) => [firstHour(slot), closing(slot)]), ...always]
-  if (hours.length === 0) return []
-  const first = Math.min(...hours)
-  return Array.from({ length: Math.max(...hours) - first + 1 }, (_, index) => first + index)
+function hoursOf(slots: Slot[], [opens, closes]: number[]): number[] {
+  const first = Math.min(opens, ...slots.map(firstHour))
+  const end = Math.max(closes, ...slots.map(endHour))
+  return Array.from({ length: end - first }, (_, index) => first + index)
+}
+
+function labelOf(hour: number): string {
+  return hour < hoursPerDay ? String(hour).padStart(hourDigits, '0') : ''
+}
+
+function spread<Placed extends Slot>(slots: Placed[], key: keyof Placed) {
+  return slots.map((slot) => {
+    const beside = slots.filter((other) => {
+      return other[key] === slot[key] && firstHour(other) < endHour(slot) && firstHour(slot) < endHour(other)
+    })
+    return { ...slot, rows: endHour(slot) - firstHour(slot), alone: beside.length === 1 }
+  })
+}
+
+function hourCell(shifts: Slot[]): object {
+  const unassigned = shifts.filter((slot) => slot.unassigned).length
+  return { shifts, count: shifts.length, single: shifts.length === 1, unassigned }
 }
 
 function hourRows<Placed extends Slot, Column>(
@@ -41,32 +66,39 @@ function hourRows<Placed extends Slot, Column>(
   setting: Setting,
   key: keyof Placed & keyof Column,
 ): object[] {
+  const spans = spread(slots, key)
   return hoursOf(slots, setting.hours).map((hour) => {
-    const label = String(hour).padStart(hourDigits, '0')
-    const begun = slots.filter((slot) => firstHour(slot) === hour)
+    const label = labelOf(hour)
+    const starting = spans.filter((slot) => firstHour(slot) === hour)
     const cells = columns.map((column) => {
-      return { ...column, shifts: begun.filter((slot) => String(slot[key]) === String(column[key])) }
+      return { ...column, ...hourCell(starting.filter((slot) => String(slot[key]) === String(column[key]))) }
     })
-    return { hour: label, now: label === setting.hour, cells }
+    return { hour: label, next: labelOf(hour + 1), now: label === setting.hour, cells }
   })
 }
 
-function located(slot: Slot, pattern: RegExp): Slot & { city: string } {
+type Placed = Slot & { city: string }
+
+function located(slot: Slot, pattern: RegExp): Placed {
   const { city = '', rest = slot.address } = pattern.exec(slot.address)?.groups ?? {}
   return { ...slot, city, address: rest }
 }
 
-function byCity(slots: Slot[], setting: Setting): Grid {
-  const placed = slots.map((slot) => located(slot, setting.city))
+function byCity(placed: Placed[], setting: Setting): Grid {
   const cities = [...new Set(placed.map((slot) => slot.city))]
   cities.sort((one, other) => Number(!one) - Number(!other) || one.localeCompare(other))
   const columns = cities.map((city) => ({ city }))
-  return { columns, rows: hourRows(placed, columns, { ...setting, hours: [] }, 'city') }
+  return { columns, rows: hourRows(placed, columns, setting, 'city') }
+}
+
+function covered(ranges: Range[], date: string): boolean {
+  return ranges.some((range) => range.from <= date && date <= range.to)
 }
 
 function byDay(slots: Slot[], setting: Setting): Grid {
   const columns = weekFrom(setting.from).map((date) => {
-    return { date, path: pathOf(date), weekday: weekdayOf(date), today: date === setting.date }
+    const marks = { today: date === setting.date, off: covered(setting.off, date) }
+    return { date, path: pathOf(date), weekday: weekdayOf(date), ...marks }
   })
   return { columns, rows: hourRows(slots, columns, setting, 'date') }
 }
@@ -77,7 +109,9 @@ function dayCell(slots: Slot[], setting: Setting, date: string): object {
   const crowded = shifts.length > setting.fits
   return {
     number,
+    date,
     path: pathOf(date),
+    off: covered(setting.off, date),
     outside: date < setting.from || date > setting.to,
     today: date === setting.date,
     count: crowded ? shifts.length : 0,
@@ -96,12 +130,12 @@ function byWeek(slots: Slot[], setting: Setting): Grid {
   return { columns, rows }
 }
 
-const grids: Record<Period, (slots: Slot[], setting: Setting) => Grid> = {
+const grids: Record<Period, (slots: Placed[], setting: Setting) => Grid> = {
   day: byCity,
   week: byDay,
   month: byWeek,
 }
 
 export function gridOf(period: Period, slots: Slot[], setting: Setting): Grid {
-  return grids[period](slots, setting)
+  return grids[period](slots.map((slot) => located(slot, setting.city)), setting)
 }

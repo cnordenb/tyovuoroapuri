@@ -15,9 +15,16 @@ export function cityOf(address: string, pattern: RegExp): string {
   return pattern.exec(address)?.groups?.city ?? ''
 }
 
+function served(row: Row): string[] {
+  return Array.isArray(row.cities) ? row.cities.filter(Boolean) : []
+}
+
 export function citiesOf(rows: Row[], language: string): string[] {
-  const cities = rows.map((row) => row.city).filter((city): city is string => typeof city === 'string' && city !== '')
-  return [...new Set(cities)].sort(new Intl.Collator(language).compare)
+  return [...new Set(rows.flatMap(served))].sort(new Intl.Collator(language).compare)
+}
+
+export function within<Item extends Row>(rows: Item[], city: string): Item[] {
+  return city ? rows.filter((row) => served(row).includes(city)) : rows
 }
 
 const backwards = -1

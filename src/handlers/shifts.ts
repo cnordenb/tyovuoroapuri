@@ -1,44 +1,72 @@
-import type { App, Handler } from '../app.ts'
-import { weekdayOf } from '../domain/dates.ts'
-import { entered, parseRepeat, parseShift, whole } from '../domain/parse.ts'
-import { addRecurrence, assign } from '../domain/roster.ts'
+import type { App, Context, Handler } from '../app.ts'
+import { parseRepeat, parseRule, parseShift, whole } from '../domain/parse.ts'
+import { assign, changeRecurrence, makeShift, repeatShift } from '../domain/roster.ts'
+import type { Rule } from '../domain/roster.ts'
 import { get, run } from '../store.ts'
 import { status } from '../web.ts'
 import { customerView } from './customers.ts'
-import { editing, formPage, removing, toCustomer } from './outcomes.ts'
+import { removing, toCustomer } from './outcomes.ts'
 
 type Owned = { id: number; customer_id: number }
 
-type Dated = Owned & { date: string }
+type Dated = Owned & { date: string; recurrence_id: number | null }
+
+type Change<Old, Fields> = {
+  find: string
+  parse: (context: Context) => Fields | undefined
+  apply: (context: Context, old: Old, fields: Fields) => string | undefined
+}
 
 function customerExists(app: App, id: number): boolean {
   return get(app.store, 'customer.get', { id }) !== undefined
 }
 
 export const addShift: Handler = (context) => {
-  const { app, params, form, today } = context
+  const { app, params, form } = context
   if (!customerExists(app, params.id)) return undefined
   const shift = parseShift(app.config, form)
-  const repeat = parseRepeat(form)
-  if (!shift || !repeat) return customerView(context, 'invalid')
-  const { date, ...slot } = shift
-  const { weekly, until_date } = repeat
-  const rule = { ...slot, customer_id: params.id, weekday: weekdayOf(date), next_date: date, until_date }
-  if (weekly) addRecurrence(app.store, rule, today.date, app.config.horizonWeeks)
-  else run(app.store, 'shift.add', { ...shift, customer_id: params.id, recurrence_id: null })
-  return toCustomer(params.id, date)
+  if (!shift) return customerView(context, params.id, 'invalid')
+  makeShift(app.config, app.store, { ...shift, customer_id: params.id, recurrence_id: null })
+  return toCustomer(params.id, shift.date)
 }
 
-export const editShift = editing('shift.get', 'shiftform')
+function changing<Old extends Owned, Fields>({ find, parse, apply }: Change<Old, Fields>): Handler {
+  return (context) => {
+    const old = get<Old>(context.app.store, find, context.params)
+    if (!old) return undefined
+    const fields = parse(context)
+    if (!fields) return customerView(context, old.customer_id, 'invalid')
+    return toCustomer(old.customer_id, apply(context, old, fields))
+  }
+}
 
-export const changeShift: Handler = ({ app, params, form }) => {
-  const old = get<Owned>(app.store, 'shift.get', params)
-  if (!old) return undefined
+function parseChange({ app, form }: Context) {
   const shift = parseShift(app.config, form)
-  if (!shift) return formPage('shiftform', entered(form), 'invalid')
-  run(app.store, 'shift.change', { ...shift, id: old.id })
-  return toCustomer(old.customer_id, shift.date)
+  const repeat = parseRepeat(form)
+  return shift && repeat && { shift, repeat }
 }
+
+export const changeShift = changing<Dated, NonNullable<ReturnType<typeof parseChange>>>({
+  find: 'shift.get',
+  parse: parseChange,
+  apply: ({ app, today }, old, { shift, repeat }) => {
+    const { id, customer_id } = old
+    const held = { ...shift, id, customer_id }
+    run(app.store, 'shift.change', { ...shift, id })
+    const starts = repeat.weekly && old.recurrence_id === null
+    if (starts) repeatShift(app.config, app.store, held, repeat.until_date, today.date)
+    return shift.date
+  },
+})
+
+export const changeRule = changing<Owned, Rule>({
+  find: 'recurrence.get',
+  parse: ({ app, form }) => parseRule(app.config, form),
+  apply: ({ app, today }, old, rule) => {
+    changeRecurrence(app.config, app.store, old.id, rule, today)
+    return undefined
+  },
+})
 
 export const removeShift = removing<Dated>('shift.get', 'shift.remove', (shift) => {
   return toCustomer(shift.customer_id, shift.date)
@@ -53,7 +81,7 @@ export const assignCleaner: Handler = ({ app, params, form }) => {
   const cleaner_id = whole(form, 'cleaner')
   if (!shift || cleaner_id === undefined) return undefined
   if (!get(app.store, 'cleaner.get', { id: cleaner_id })) return undefined
-  const reason = assign(app.store, { shift_id: shift.id, cleaner_id }, whole(form, 'replaces'))
+  const reason = assign(app.config, app.store, { shift_id: shift.id, cleaner_id }, whole(form, 'replaces'))
   if (reason === undefined) return toCustomer(shift.customer_id, shift.date)
   return { page: 'notice', model: { reason, back: '/customers/' + shift.customer_id }, status: status.conflict }
 }

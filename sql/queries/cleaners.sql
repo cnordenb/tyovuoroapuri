@@ -5,9 +5,11 @@ SELECT
   cleaner.phone,
   cleaner.email,
   account.username,
-  (SELECT city FROM cleaner_home WHERE cleaner_id = cleaner.id) AS city
+  cleaner_cities.cities,
+  cleaner_cities.city
 FROM cleaner
 JOIN account ON account.cleaner_id = cleaner.id
+JOIN cleaner_cities ON cleaner_cities.cleaner_id = cleaner.id
 ORDER BY cleaner.name, cleaner.id
 
 [cleaner.get]
@@ -17,22 +19,36 @@ SELECT
   cleaner.phone,
   cleaner.email,
   account.username,
-  (SELECT city FROM cleaner_home WHERE cleaner_id = cleaner.id) AS city,
+  cleaner_cities.cities,
+  cleaner_cities.city,
   coalesce((SELECT notes FROM cleaner_note WHERE cleaner_id = cleaner.id), '') AS notes
 FROM cleaner
 JOIN account ON account.cleaner_id = cleaner.id
+JOIN cleaner_cities ON cleaner_cities.cleaner_id = cleaner.id
 WHERE cleaner.id = :id
 
 [cleaner.note]
 INSERT INTO cleaner_note (cleaner_id, notes) VALUES (:id, :notes)
 ON CONFLICT (cleaner_id) DO UPDATE SET notes = excluded.notes
 
-[cleaner.home]
-INSERT INTO cleaner_home (cleaner_id, city) VALUES (:id, :city)
-ON CONFLICT (cleaner_id) DO UPDATE SET city = excluded.city
+[cleaner.placed]
+SELECT cleaner_id FROM cleaner_city LIMIT 1
+
+[cleaner.settle]
+INSERT INTO cleaner_city (cleaner_id, city)
+SELECT cleaner_id, :city FROM account WHERE username = :username AND cleaner_id IS NOT NULL
+ON CONFLICT DO NOTHING
+
+[cleaner.leave]
+DELETE FROM cleaner_city WHERE cleaner_id = :id
+
+[cleaner.serve]
+INSERT INTO cleaner_city (cleaner_id, city) VALUES (:id, :city)
+ON CONFLICT DO NOTHING
 
 [cleaner.add]
 INSERT INTO cleaner (name, phone, email) VALUES (:name, :phone, :email)
+RETURNING id
 
 [cleaner.change]
 UPDATE cleaner SET name = :name, phone = :phone, email = :email WHERE id = :id
@@ -45,6 +61,9 @@ SELECT id, from_date, to_date
 FROM absence
 WHERE cleaner_id = :cleaner_id AND to_date >= :date
 ORDER BY from_date, id
+
+[absence.spans]
+SELECT from_date AS "from", to_date AS "to" FROM absence WHERE cleaner_id = :cleaner_id
 
 [absence.get]
 SELECT id, cleaner_id FROM absence WHERE id = :id

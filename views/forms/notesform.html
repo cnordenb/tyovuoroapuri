@@ -3,12 +3,19 @@
 <h2>{{t notes.heading}}</h2>
 <p class="note">{{notes.text}}</p>
 {{/if}}
-<details>
-<summary class="button">{{#if notes.text}}{{t notes.edit}}{{else}}{{t notes.add}}{{/if}}</summary>
+<button type="button" commandfor="notes" command="show-modal">
+{{#if notes.text}}{{t notes.edit}}{{else}}{{t notes.add}}{{/if}}
+</button>
+<dialog class="pop" id="notes" closedby="any">
+<h2>{{t notes.heading}}</h2>
 <form method="post" action="{{base}}{{notes.route}}">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
-<textarea name="notes" rows="4" maxlength="{{notes.limit}}" aria-label="{{t notes.heading}}">{{notes.text}}</textarea>
-<button>{{t form.save}}</button>
+<textarea name="notes" rows="6" maxlength="{{notes.limit}}" aria-label="{{t notes.heading}}">{{notes.text}}</textarea>
+<p class="actions">
+<button class="primary">{{t form.save}}</button>
+<button type="button" commandfor="notes" command="close">{{t form.cancel}}</button>
+</p>
 </form>
-</details>
+<button type="button" class="shut" commandfor="notes" command="close" aria-label="{{t form.close}}">×</button>
+</dialog>
 </div>

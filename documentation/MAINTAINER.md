@@ -12,9 +12,11 @@
    - [The schedule](#the-schedule)
    - [Search and sort in the lists](#search-and-sort-in-the-lists)
    - [The pages of a customer and of a cleaner](#the-pages-of-a-customer-and-of-a-cleaner)
+   - [Popups](#popups)
    - [The top bar and scrolling](#the-top-bar-and-scrolling)
    - [Themes, icons and the font](#themes-icons-and-the-font)
    - [SQL](#sql)
+   - [Moving to PostgreSQL](#moving-to-postgresql)
    - [What the database itself enforces](#what-the-database-itself-enforces)
    - [Recurrences](#recurrences)
    - [Accounts and security](#accounts-and-security)
@@ -101,17 +103,21 @@ The service listens on `127.0.0.1` only, so nothing reaches it except through ng
 - **A setting.** `config/app.json` holds the port, the address (`basePath`, and `aliasPaths` that redirect to it), the
   time zone, how dates are written (`dateFormat`, and `dayFormat` for a date with its weekday), how many weeks
   ahead recurrences make shifts (`horizonWeeks`), how many shifts a day of the month's schedule
-  shows before it counts them instead (`scheduleDayFits`), the first and the last hour that a week
-  always shows (`weekFirstHour`, `weekLastHour`), how the city is read from an address (`cityPattern`), which
-  item of the navigation each page belongs to (`places`), which pages load a style sheet
-  or a script of their own (`sheets`, `scripts`), what the lists are searched in and which columns they have
+  shows before it counts them instead (`scheduleDayFits`), the hours that a grid of hours
+  always shows (`scheduleFirstHour`, `scheduleLastHour`), how the city is read from an address (`cityPattern`),
+  which item of the navigation each page belongs to (`places`), which pages load style sheets
+  or scripts of their own (`sheets`, `scripts`), what the lists are searched in and which columns they have
   (`searches`, `sorts`), how long a session lasts, the limits of the forms (`maxNotesLength` for notes), the
   headers sent with every page, and the assets: the files of `public/` and the address of each. The program
   refuses to start if a setting is missing, and names it.
 - **Start the demo data afresh.** Stop the service, move `data/tyovuoroapuri.db` out of the way, and start the
   service: an empty database is filled from `seed/demo.json` again. The dates in that file are counted in days from
   the day the database is filled (`in_days`, `from_in_days`), so the demo never starts out of date. Every
-  cleaner in the file has a `city`.
+  cleaner in the file has `cities`, a list of the cities they work in; a shift in the file whose customer is
+  in another city is left without that cleaner.
+- **A database from before cleaners had cities** needs nothing done to it. At the next start, when no cleaner
+  in it has a city, `settle` in `src/domain/seed.ts` gives every cleaner of `seed/demo.json` the cities of the
+  file, found by username. The newest `seed/demo.json` must be on the server for that.
 - **Keep the demo data fabricated.** No name, address, telephone number or e-mail address of a real person goes
   into `seed/demo.json` or `tests/support/`. A name is a common first name and a common surname put together at
   random. An e-mail address ends in `example.com`, which belongs to nobody. A telephone number begins with `00`,
@@ -123,10 +129,13 @@ Restart the service after any of these: files are read once, when the program st
 ## How the code works
 
 Työvuoroapuri is one small web server. It keeps its data in one SQLite file, builds every page on the server and
-sends plain HTML. Three small scripts run in the browser: `public/clock.js` makes the clock of the top bar run,
-`public/finder.js` searches a list while the user types, and `public/slots.js` fills the form of a new shift
-from the slot that was clicked. Everything works without them. The supervisor's pages change the data; a
-cleaner's page only reads it.
+sends plain HTML. Seven small scripts run in the browser, all in `public/scripts/`: `clock.js` makes the clock
+of the top bar run, `menus.js` closes a menu on a click outside it and helps an older browser with popups,
+`finder.js` searches a list while the user types, `slots.js` picks slots and days by click and drag, `fold.js`
+fits a grid of hours to the window, `chooser.js` searches the cleaners of a seat, and `fields.js` holds the
+buttons beside a field: − and + for a number, and "Luo", which makes a password. Dragging, folding, that
+search and those buttons need a script; everything else works
+without them. The supervisor's pages change the data; a cleaner's page only reads it.
 
 ### Files and folders
 
@@ -143,7 +152,7 @@ cleaner's page only reads it.
 | `sql/queries/` | Every SQL statement the program runs, each under a name. |
 | `views/` | The HTML of the pages: `layout.html` around every page, `pages/`, `forms/`, and `schedule/` with the schedule and its parts. |
 | `locales/` | Every text of the pages, one file per language. |
-| `public/` | The assets: `style.css` and `bar.css`, the style sheets of every page and of its top bar; `grid.css`, the style sheet of the pages with a grid; `clock.js`, `finder.js` and `slots.js`, the three scripts; in `flags/` one flag per language; in `icons/` the icons of the two menus; in `fonts/` the font and its licence, `OFL.txt`. |
+| `public/` | The assets: `style.css` and `bar.css`, the style sheets of every page and of its top bar; `grid.css`, the style sheet of the pages with a grid; `planner.css`, that of the customer page and the cleaner page; in `scripts/` the seven scripts; in `flags/` one flag per language; in `icons/` the icons of the two menus and of the two buttons of a shift; in `fonts/` the font and its licence, `OFL.txt`. |
 | `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types. |
 | `seed/demo.json` | Fabricated customers (homes in and around Helsinki), cleaners, shifts and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
 | `tests/` | The tests, and in `tests/support/` what they share: `harness.ts`, `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
@@ -191,7 +200,7 @@ Rule 31 keeps data out of the code, so each kind of data has one home, and the `
 | Demo data, and the tests' data | `seed/demo.json`, `tests/support/*.json` |
 
 What stays in the code are the names the code itself is made of: addresses in `routes.ts`, names of form fields, names
-of SQL statements and pages, HTTP status numbers. Test 41 fails when a string in a `.ts` file holds two words or a
+of SQL statements and pages, HTTP status numbers. Test 42 fails when a string in a `.ts` file holds two words or a
 letter outside ASCII, which is how a sentence, a query or a piece of HTML would show.
 
 ### How a request is answered
@@ -254,47 +263,122 @@ supervisor, `/myshifts` for a cleaner.
 - **The shifts** are read by the statement `shift.during`. It marks each `ended`, `ongoing` or `coming`, as of
   the moment the page was made, and `unassigned` when the supervisor looks and the shift lacks cleaners.
 - **A shift** is drawn by `chip.html`: its times and the address of its customer, for the supervisor a link to
-  the customer's page, and on a day also its cleaners. On a day the address stands without its city, which the
-  column already names.
+  the customer's page. The schedule shows no cleaners; the customer page does. On a day the
+  address stands without its city, which the column already names.
 - **The grid.** `gridOf` in `src/domain/grid.ts` turns the shifts into `columns` and `rows` of cells, and a view
   of `views/schedule/` draws them:
 
 | Period | View | A row | A column | A cell holds |
 | --- | --- | --- | --- | --- |
-| day | `hourgrid.html` | an hour | a city with a shift that day | the shifts that begin in that hour |
-| week | `hourgrid.html` | an hour | a day, a link to that day | the shifts that begin in that hour |
+| day | `hourgrid.html` | an hour | a city with a shift that day | the shifts of that hour |
+| week | `hourgrid.html` | an hour | a day, a link to that day | the shifts of that hour |
 | month | `monthgrid.html` | a week, a link to it | a weekday | the day, a link to it, with its shifts or their numbers |
 
 - **The city** of a shift is what `cityPattern` in `config/app.json` finds in the customer's address. The
-  pattern names two parts: `city`, the text after a postal code of five digits, and `rest`, what is shown of the
-  address on a day. An address the pattern does not fit comes whole under a last column, "Muu".
-- **The hours** of a day run from the earliest beginning to the latest end of its shifts. A week always shows
-  the hours from `weekFirstHour` to `weekLastHour`, 06:00 to 18:00 now, also when it has no shifts, and an
-  hour before or after them only when a shift begins there.
+  pattern names two parts: `city`, the text after a postal code of five digits, and `rest`, the address before
+  it. `located` in `grid.ts` parts them for every shift, and `chip.html` shows `rest` and, on a line of its own,
+  the city. On a day the city is the column instead, its heading in larger letters (`.place` in
+  `public/grid.css`); an address the pattern does not fit comes whole under a last column, "Muu". A day
+  without shifts has no column, and says so.
+- **The hours.** A day and a week always show the rows from `scheduleFirstHour` to `scheduleLastHour`, 08:00
+  to 18:00 now: ten rows, the last of 17:00. `hoursOf` in `grid.ts` adds an hour before or after them only when
+  a shift lies there.
+- **A shift stands in the hour it begins in.** `hourRows` puts a shift into the cell of the hour of its start
+  and into no other: a row holds only the shifts that begin in its hour, and no shift shows twice. `spread`
+  marks a shift `alone` when no other shift of its column shares an hour with it, and gives it `rows`, the
+  number of hours it covers. In a grid that fits, a shift that is alone is drawn as one block from its start
+  down over its hours; shifts that overlap stand one under the other, each in the hour it begins in.
+- **Fitting the window.** The grid takes the height the window leaves, `flex` in `public/grid.css`. The
+  heading row is only as high as its text, and the rows under it share the rest: `.grid thead th` has a set
+  height and `.grid td` has none. Keep it so: Firefox gives the spare height to the rows without a set height,
+  and a height on the cells of the hours would hand it all to the heading row. `public/scripts/fold.js` then
+  gives the grid one of two classes. `fitted`, when everything
+  fits: each block is laid over its hours, as high as `rows` rows, and a text too long for it is cut. `folded`,
+  when the grid would be higher or wider than its place: every cell shows its button of the class `count`,
+  "3 työvuoroa", instead of its shifts. A click on a row gives the row the class `unfolded`: the shifts of
+  each cell, which `hourgrid.html` wraps in a `div` of the class `held`, then show as a panel that starts at
+  the top of the cell and lies over the rows below, so that no row changes its height (Rule 32) and no shift
+  shows above its hour. `room` in the script gives the panel the space from the row to the foot of the grid
+  as its greatest height, `--room`; a longer panel scrolls. Only one row is
+  unfolded at a time. The script decides again when the
+  window changes, unless a row or a popup is open. Without the script the grid has neither class: it shows
+  everything and scrolls.
 - **A day of the month** shows its shifts one by one up to `scheduleDayFits` of them, 3 now; above that it shows
   how many there are and how many are unassigned.
 
-- **The width.** The schedule is wider than the other pages: `main.wide` in `public/style.css`, half-way between
-  their 72rem and the whole window. A grid is as high as its rows need; when it is higher than the window, it
-  scrolls under its headings.
+- **The width.** The schedule is wider than the other pages: `main.wide` in `public/style.css`, half-way
+  between their 72rem and the whole window. The customer page and the cleaner page are 72rem and centred, like
+  the others.
 - **The week of one person.** The customer page, `/customers/14`, and the cleaner page, `/cleaners/7`, show the
   same grid of a week with the shifts of that customer or that cleaner only, and
   `/customers/14/week/2026/12/07` another week. `scheduleOf` in `schedule.ts` makes the model for the schedule
   and for both pages; their views draw it with `browse.html` and `hourgrid.html`. `sheets` in `config/app.json`
-  says which pages load `grid.css`.
+  lists the style sheets each page loads besides `style.css` and `bar.css`: `grid.css`, and for these two pages
+  `planner.css`.
+- **The absences of a cleaner** are red on every schedule of that cleaner: `scheduleOf` reads them with the
+  statement `absence.spans` whenever the schedule is of one cleaner, `byDay` marks the days of a week `off`, and
+  `hourgrid.html` gives their cells the class `off`. The colour is `--danger`.
 - **On the customer page** the model carries `managed`, and `chip.html` then draws a shift for managing it: a
   stripe in the colour of its kind, `recurring` or `oneoff`, which `shift.during` gives; how many cleaners it
-  needs; its cleaners; and, while the shift is upcoming, `tending.html`: the button "Toiminnot", which is the
-  `summary` of a `details`, and under it the forms to assign, change and remove. `customerView` in
-  `customers.ts` gives each shift its `assigned` and `free` cleaners; only free cleaners are offered. After any
-  of the forms the browser comes back to the week of that shift (`toCustomer` in `outcomes.ts`). The two
-  colours are `--accent` and `--oneoff` in `public/style.css`.
-- **Adding a shift.** On the customer page every slot holds a button, `.slot` in `hourgrid.html`. It opens
-  `views/forms/newshift.html`, a `dialog` with the attribute `popover`, which the browser shows above the page
-  without a script; `public/slots.js` only writes the day and the hour of the slot into the form. The form is
-  sent to `/customers/14/shifts`. `addShift` in `shifts.ts` makes a one-off shift, or, when "Toistuu
-  viikoittain" is ticked, a recurrence on the weekday of that day, from that day on. A form that cannot be
-  right, such as an end before the start, gives the customer page again with the text `error.invalid`.
+  needs; its cleaners; and, while the shift is upcoming, `tending.html`: the button with a pencil, named
+  "Muokkaa", and the popup it opens, see [Popups](#popups). On a block a click anywhere opens it. The popup
+  holds the seats of the shift, then `views/forms/shiftform.html`, the form that changes the shift, and the
+  button that removes the shift.
+- **Seats.** `customerView` in `customers.ts` gives each shift its `assigned` and `free` cleaners and its
+  `seats`, which `seatsOf` in `src/domain/roster.ts` makes: one for each cleaner assigned, then a vacant one
+  for each cleaner still needed. `tending.html` draws every seat as a small form. A vacant seat is a chooser:
+  a search field and a list of the free cleaners that shows five at a time. A held seat, of the class `taken`,
+  shows its cleaner as text beside the button "Vaihda"; `open` in `chooser.js` then lays the chooser over the
+  name, and the form sends the cleaner as `replaces`, so that choosing another swaps the two. Both go to
+  `/shifts/12/assign`. Only free cleaners who work in the customer's city are offered, see
+  [What the database itself enforces](#what-the-database-itself-enforces).
+- **The chooser** is the work of `public/scripts/chooser.js`. When the field is entered, `enter` empties it
+  and `place` puts the list right under the field. The list is `position: fixed` in `public/planner.css`: it
+  lies above the popup and moves nothing (Rule 32). Typing narrows it. A click on a name, or Enter, is the
+  work of `send`: a vacant seat sends its form at once; a held seat first opens its question, a `dialog` of
+  the class `sure` inside the form, with the two names, and only its "Vahvista" sends the form. Leaving the
+  chooser empties it, and hides it again in a held seat. Without the script the list always shows, with a
+  button to send it, and nothing asks.
+- **The button that assigns.** An unassigned shift has a second button in `tending.html`, of the class
+  `assign`, before the pencil. It opens the same popup, and `seat` in `chooser.js` then enters the first
+  vacant seat, so that its list is open at once.
+- **The buttons − and +** beside "Siivoojia tarvitaan", in `shiftform.html` and `repeatform.html`, are a
+  `span` of the class `stepper`; `public/scripts/fields.js` moves the number, and the style sheet hides the
+  arrows of the browser. After any of the forms the browser comes back
+  to the week of that shift (`toCustomer` in `outcomes.ts`). A form that cannot be right, such as an end before
+  the start, gives the customer page again with the text `error.invalid`. The two colours are `--accent` and
+  `--oneoff` in `public/style.css`.
+- **Regular cleaners.** The right margin of the customer page lists the regular cleaners of the customer,
+  the table `regular`: each a link to the cleaner, with a button that takes the cleaner off the list. Under
+  them is a chooser of the cleaners who work in the customer's city, the statement `regular.offered`; a pick
+  is sent at once to `/customers/14/regulars`, `addRegular` in `customers.ts`. `makeShift` in `roster.ts`
+  adds every new shift, one made by a slot and one made by a recurrence alike, and then runs the statement
+  `regular.assign`: the regular cleaners whom nothing blocks and who work in the city are assigned, in the
+  order they were made regular, until the shift has the cleaners it needs. A regular cleaner who is not free
+  is passed over without a word, and shifts that exist already are not touched. The demo data names them
+  under `regulars` of a customer; only an empty database gets them.
+- **Adding a shift.** On the customer page every slot is a small form of its own in `hourgrid.html`, with the
+  day, the hour, the next hour and 1 cleaner in hidden fields, and a button, `.slot`. A click sends it to
+  `/customers/14/shifts`, and `addShift` in `shifts.ts` adds a one-off shift of that hour. Beside a shift the
+  slot is the strip at the right of the cell. A drag over slots of
+  one day is the work of `public/scripts/slots.js`: it marks the slots, and when the button is let go it writes the end
+  of the last slot into the form of the first and sends it.
+- **Picking by click and drag** is the same script for slots and for the days of the calendar of absences. A
+  button of the class `slot` is one thing to pick; `data-lane` holds what a drag must stay within, the day of a
+  slot; the field marked `data-end` in the button's form is the one that takes the value of the last one picked.
+- **Making a shift weekly.** The popup of a one-off shift has the box "Toistuu viikoittain" and a last day.
+  Ticked, `changeShift` calls `repeatShift` in `roster.ts`: the shift becomes the first of a new recurrence on
+  its weekday, and the following weeks are made up to the horizon.
+- **The recurrences** of the customer stand at the left of the week as a table, `#recurrences` in
+  `views/pages/customer.html`: a line for each with its weekday in the plural, the texts `weekdays`, its time,
+  its last day and the buttons "Muokkaa", which
+  opens `views/forms/repeatform.html` in a popup, and "Poista". See [Recurrences](#recurrences).
+- **Beside the week.** `.planner` in `public/planner.css` keeps the week in the middle of the window, as wide
+  as the rest of the page, and puts the `aside` into the margin beside it in a window of 110rem or wider: at
+  the left on the customer page and, with the class `right`, at the right on the cleaner page, where it holds
+  the absences. The two margins are equally wide, at least `--side`, so the list moves nothing. In a narrower
+  window the `aside` comes below the week.
+- **"Tallenna" beside "Peruuta"** has the class `primary`, which makes it blue.
 
 Example: to show up to five shifts in a day of the month, set `scheduleDayFits` to 5 in `config/app.json`.
 
@@ -309,9 +393,10 @@ in the address, as in `/customers?search=katu&city=Espoo&sort=name&order=descend
 - **Search.** A row stays when every word typed is found in one of its columns named in `searches` in
   `config/app.json`. Capitals and small letters count as the same.
 - **City.** The menu offers every city found in the rows, `citiesOf` in `listing.ts`, and "Kaikki" first; a
-  chosen city keeps only its rows. A customer's `city` is read from the address with `cityPattern` (`cityOf`),
-  a cleaner's is their own, from the table `cleaner_home`.
-- **While typing.** `public/finder.js` asks the server for the page again 150 milliseconds after the last key,
+  chosen city keeps only its rows, `within` in `listing.ts`. Every row carries `cities`, a list: a customer's
+  one city is read from the address with `cityPattern` (`cityOf`); a cleaner's are their own, from the table
+  `cleaner_city`. The column of the cleaners page shows them as one text, `city`.
+- **While typing.** `public/scripts/finder.js` asks the server for the page again 150 milliseconds after the last key,
   and puts the `#list` of the answer in place of the one shown; the address follows. The server stays the only
   place that searches. `scripts` in `config/app.json` says which pages load the script. Without the script,
   Enter sends the field.
@@ -330,24 +415,57 @@ Example: to give the cleaners page a new column, add it to the statement `cleane
 
 - **The heading** says what the person is: the text `title.customer` or `title.cleaner`, a colon and the name.
 - **The note.** Each of the two pages holds one note, a text such as "cannot work Mondays", drawn by
-  `views/forms/notesform.html`. Without a note there is only the button "Lisää muistiinpano". It is the
-  `summary` of a `details`: pressed, it shows the field and "Tallenna". A saved note stands as text under the
+  `views/forms/notesform.html`. Without a note there is only the button "Lisää muistiinpano". It opens a
+  popup, the `dialog` with the `id` `notes`, with the field, "Tallenna" and "Peruuta", so that nothing on the
+  page moves (Rule 32). A saved note stands as text under the
   heading "Muistiinpano", and the button reads "Muokkaa muistiinpanoa". Saving an empty field takes the note
   away. The text is sent to `/customers/14/notes` or `/cleaners/7/notes`; `noting` in
   `src/handlers/outcomes.ts` checks it with `parseNotes` and stores it. Only the supervisor sees a note. A text
   longer than `maxNotesLength`, 2000 now, is not stored.
+- **The cities of a cleaner** are the cities the cleaner works in. The form of a cleaner,
+  `views/forms/cleanerform.html`, has a box to tick for every city of the customers; `cleanerForm` in
+  `cleaners.ts` lists them. They are shown and searched, and a cleaner can be assigned only to a shift of a
+  customer in one of them.
+- **A password can be made by the button "Luo"** beside the password field of `cleanerform.html`. `generate`
+  in `public/scripts/fields.js` draws `generatedLength` characters, 10 now, from the sets `generatedSets` of
+  `config/app.json` (small letters, capitals, digits, signs), at least one from each set, and shows them in
+  the field as plain text, to be copied before the form is saved. The program keeps only the hash.
 - **Where notes and cities are kept.** In tables of their own: `customer_note`, `cleaner_note`, and
-  `cleaner_home` for the city of a cleaner. `sql/schema.sql` makes a table that is missing at every start, so a
-  database made before them needs nothing done to it; its cleaners have no city until each is changed, or the
-  demo data is started afresh.
+  `cleaner_city`, one row for each city of a cleaner; the view `cleaner_cities` puts them together for the
+  pages. `sql/schema.sql` makes what is missing at every start, so a database made before them needs nothing
+  done to it.
+- **Adding an absence.** "Lisää poissaolo" on the cleaner page leads to the calendar,
+  `views/forms/absenceform.html`, at `/cleaners/7/absences/new`: the grid of a month, each free day a small form
+  with a button, each absent day marked. A click on a day sends that day as the first and the last; a drag
+  over days sends the first and the last of them, by `public/scripts/slots.js`. `addAbsence` in `cleaners.ts`
+  stores the absence and shows the month again. `absenceView` makes the model with `scheduleOf`, which marks
+  the cleaner's absences; other months are at `/cleaners/7/absences/new/month/2027/01/01`.
 - **Removing asks first.** Every button that removes is drawn by `views/forms/sure.html`, as in
-  `{{view sure customer}}`. It opens a `dialog` with the attribute `popover` that asks the text
-  `sure.customer` and has "Kyllä", which sends the form to `/customers/14/remove`, and "Ei". No script is
-  needed. A new thing that can be removed needs a route `/<name>s/:id/remove` and the texts `remove.<name>` and
-  `sure.<name>`.
+  `{{view sure customer}}`. It opens a popup that asks the text `sure.customer` and has "Kyllä", which sends the
+  form to `/customers/14/remove`, and "Ei". A new thing that can be removed needs a route
+  `/<name>s/:id/remove` and the texts `remove.<name>` and `sure.<name>`. The buttons that remove a customer
+  and a cleaner stand on the page that changes them, under the form; `editing` in `outcomes.ts` and
+  `cleanerForm` in `cleaners.ts` give that page the `id` that `sure.html` needs.
 - **Customer since** is not asked for a new customer: `addCustomer` in `customers.ts` sets it to the day the
   customer is added. The form that changes a customer still has the field.
 - **The week** below them is described in [The schedule](#the-schedule).
+
+### Popups
+
+The popup of a shift, the popup of a recurrence, the popup of a note, the question before removing and the
+question before a swap are each a `dialog` with an `id`.
+
+- **Opening and closing.** A button with `commandfor="shift-12"` and `command="show-modal"` opens the `dialog`
+  with that `id`; a button with `command="close"` closes it. The browser does this by itself, without a script.
+- **Nothing behind an open popup can be used:** the browser keeps clicks and the keyboard away from the rest
+  of the page until the popup is closed. A popup opened from a popup, as the question before removing a shift,
+  lies above the first one.
+- **Four ways to close:** "Peruuta" or "Ei"; the cross at the top right, the button of the class `shut` that
+  ends every popup; Escape; and a click beside the popup, which `closedby="any"` allows.
+- **An older browser,** before Chrome 135, Firefox 144 or Safari 26.2, does not know `command`. The second half
+  of `public/scripts/menus.js` then opens and closes the popups.
+- **A new popup** needs a `dialog` with an `id` of its own, a button that opens it, and the button `shut`
+  copied from `views/forms/repeatform.html` with that `id`.
 
 Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
 
@@ -357,8 +475,10 @@ Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
   as a label with the clock to its right, and on the far right the username, the button to sign out and the two
   menus. In a window narrower than 112rem the name and the clock have a row of their own. The bar has a padding
   of up to 7.5rem at both ends. Its styles are in `public/bar.css`.
+- **The two menus** are `details` elements, which the browser opens and closes without a script, and only one
+  at a time. `public/scripts/menus.js` closes an open one when anything outside it is clicked.
 - **The clock** shows the date and time of the moment the page was made, in the time zone of `config/app.json`.
-  `public/clock.js` then keeps it running in the browser: it reads the moment, the time zone and `dateFormat`
+  `public/scripts/clock.js` then keeps it running in the browser: it reads the moment, the time zone and `dateFormat`
   from the clock's `data-` values, so the date turns by itself at midnight. On the schedule it also fetches the
   page again at midnight; other pages are left alone, so that nothing typed into a form is lost. Without the
   script the time stands still.
@@ -407,6 +527,44 @@ DELETE FROM customer WHERE id = :id
 The code runs a statement by its name, `run(store, 'customer.remove', { id })`, and gives the values for the `:names`.
 Every statement is prepared when the program starts, so a mistake in one stops the start and names itself.
 
+A statement that adds a row whose `id` is needed ends in `RETURNING id` and is run with
+`add(store, 'customer.add', values)`, which gives the `id`. `all` gives every row, `get` the first, and
+`transaction` runs several statements as one. They are all in `src/store.ts`, the only file that knows which
+database is used.
+
+### Moving to PostgreSQL
+
+It has been decided to move from SQLite to PostgreSQL. The statements of `sql/queries/` are written so that
+both can run them: `ON CONFLICT DO NOTHING`, `RETURNING id`, `CASE`, `string_agg`, `FALSE`,
+`CAST(:name AS INTEGER) IS NULL`, and no function that reckons with dates, which `src/domain/dates.ts` does
+instead. Keep them so: before a new statement uses a function, check that both databases have it. All 68
+were prepared on PostgreSQL 17 without a fault, against a draft of the schema; the program itself has not run
+on PostgreSQL yet.
+
+For development a PostgreSQL 17 lies in the folder `postgresql` beside the project's folder. It is not part
+of the project. `..\postgresql\start.cmd` starts it on port 5433, for this machine only and without a
+password, and `..\postgresql\stop.cmd` stops it; the database `tyovuoroapuri` in it is empty.
+
+What is left, the smallest first:
+
+1. **A schema for PostgreSQL** beside `sql/schema.sql`: `GENERATED BY DEFAULT AS IDENTITY` where SQLite has
+   `id INTEGER PRIMARY KEY`, no `STRICT` and no `WITHOUT ROWID`, `bigint` for `expires_at` and `at`,
+   `json_agg` for `json_group_array` in the view `cleaner_cities`, cast to text so that it is read as now,
+   and each of the three triggers as a function with a trigger `FOR EACH ROW`.
+2. **Values that come back differently.** PostgreSQL gives `true` and `false` where SQLite gives 1 and 0
+   (`staffed`, `unassigned`, `upcoming`, `oneoff`, `supervisor`), the count of `signin.failures` as text
+   unless it is cast to `INTEGER`, and names in the order of its own collation. A statement that fails
+   inside a transaction ends that transaction, as when a blocked cleaner is refused.
+3. **A driver.** PostgreSQL needs a package while the program runs; `postgres` was chosen, and the program
+   has none now. See [Packages](#packages) for adding one to the lockfile by hand.
+4. **`src/store.ts`.** Open a connection from settings instead of a file, turn each `:name` into `$1`, `$2`,
+   and let `all`, `get`, `run`, `add` and `transaction` answer later, as promises.
+5. **Everything that calls the store** must then wait for it with `await`: about 75 calls in the handlers,
+   `roster.ts`, `seed.ts` and `app.ts`, and with them `Handler` and `respond` in `app.ts`.
+6. **The tests** start each test on an empty database in memory; with PostgreSQL each needs a database of
+   its own.
+7. **The server:** install PostgreSQL, move the data, and take backups of it.
+
 ### What the database itself enforces
 
 `sql/schema.sql` holds the rules that must never be broken, so that no code can forget them:
@@ -414,6 +572,11 @@ Every statement is prepared when the program starts, so a mistake in one stops t
 - **The view `blocked`** lists every pair of shift and cleaner that may not be assigned, with the reason: `overlap`
   (the cleaner has another shift at that time) or `absent` (the cleaner has an absence that day). The select box of
   the customer page leaves these cleaners out, and a trigger refuses to insert such an assignment.
+- **The city is checked beside it,** since the city of a customer is read from the address by the program and
+  not by the database. `shift.free` and `assignment.blocked` in `sql/queries/shifts.sql` take the city as
+  `:city`; `customerView` and `assign` in `roster.ts` give it with `cityOf`. A cleaner who does not work in the
+  city is left out of the select box, and assigning one is refused with the reason `city`, the text
+  `refused.city`. An assignment that was made before stays.
 - **The view `staffing`** gives each shift its number of assigned cleaners, and `staffed`: whether it has as many as
   it needs. The overview and the customer page both read their status from it.
 - **Two triggers free shifts.** When an absence is added, the cleaner's assignments on those days are removed. When a
@@ -428,6 +591,12 @@ A weekly recurring shift is stored as a recurrence: a weekday, times, and `next_
 shift has been made yet. `extendRecurrences` in `roster.ts` runs with every request, and makes the dated shifts up to
 `horizonWeeks` ahead, moving `next_date` forward. Each dated shift is then an ordinary shift: it is assigned, changed
 and removed on its own, and a removed one does not come back. Removing the recurrence removes all its shifts.
+
+A recurrence is changed with `changeRecurrence` in `roster.ts`: its times, how many cleaners it needs and its last
+day. Its shifts that have not begun get the new times, shifts after the last day are removed, and `next_date` is
+set back to the day after its last shift, so that a later last day makes the missing shifts. Its weekday is not
+changed, and the cleaners assigned to its shifts stay. A shift that a recurrence makes is added by `makeShift`,
+like any other, and so gets the regular cleaners of the customer who are free that day.
 
 ### Accounts and security
 
@@ -465,6 +634,7 @@ request; a green tick in the repository's **Actions** tab means they all passed.
 | `tests/customer.test.ts` | The customer page: shifts, assigning, and the pages for customers. |
 | `tests/locales.test.ts` | That the three languages are complete and the views hold no text. |
 | `tests/overview.test.ts` | The overview of customers. |
+| `tests/periods.test.ts` | The hours of the schedule. |
 | `tests/rules.test.ts` | Rules 10, 11 and 31 in the code. |
 
 Each test starts the program with an empty database in memory, filled from `tests/support/fixture.json`, with the
@@ -516,12 +686,18 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 - No comments in the code. Explain what needs explaining in this guide instead.
 - The page itself never scrolls; see [The top bar and scrolling](#the-top-bar-and-scrolling). Try a new page in a
   low and in a narrow window.
-- Three style sheets, to stay within 400 lines each: `public/style.css` for every page, `public/bar.css` for the
-  top bar, and `public/grid.css`, which only the pages with a grid load.
-- `public/clock.js`, `public/finder.js` and `public/slots.js` are plain JavaScript, because a browser cannot run
-  TypeScript. No test runs them and nothing checks their types: keep them short, and try them in a browser
-  after changing them.
+- Four style sheets, to stay within 400 lines each: `public/style.css` for every page, `public/bar.css` for the
+  top bar, `public/grid.css`, which only the pages with a grid load, and `public/planner.css` for the customer
+  page and the cleaner page.
+- The scripts of `public/scripts/` are plain JavaScript, because a browser cannot run TypeScript. No test runs
+  them and nothing checks their types: keep them short, and try them in a browser after changing them. A new
+  script needs a line under `assets` and its pages under `scripts` in `config/app.json`.
+- After changing a style sheet or a view, look at the page in Firefox and in Chrome: they lay a table out
+  differently, and no test sees it.
+- Rule 32: whatever opens must lie above the page, as a popup, a menu or a list does, and move or resize
+  nothing. A part that shows only sometimes keeps its place while hidden, with `visibility`, not `display`.
 - No data in the code; see [No data in the code](#no-data-in-the-code).
+- SQL that both SQLite and PostgreSQL run; see [Moving to PostgreSQL](#moving-to-postgresql).
 - TypeScript only of the kind Node.js can run by removing the types: no `enum`, no `namespace`, and imports end
   in `.ts`.
 - `REQUIREMENTS.md` defines what the project does, and only the chief developer may change it.

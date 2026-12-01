@@ -12,9 +12,14 @@
     "/style.css": "public/style.css",
     "/bar.css": "public/bar.css",
     "/grid.css": "public/grid.css",
-    "/clock.js": "public/clock.js",
-    "/finder.js": "public/finder.js",
-    "/slots.js": "public/slots.js",
+    "/planner.css": "public/planner.css",
+    "/clock.js": "public/scripts/clock.js",
+    "/finder.js": "public/scripts/finder.js",
+    "/slots.js": "public/scripts/slots.js",
+    "/menus.js": "public/scripts/menus.js",
+    "/fold.js": "public/scripts/fold.js",
+    "/chooser.js": "public/scripts/chooser.js",
+    "/fields.js": "public/scripts/fields.js",
     "/flags/fi.svg": "public/flags/fi.svg",
     "/flags/sv.svg": "public/flags/sv.svg",
     "/flags/en.svg": "public/flags/en.svg",
@@ -22,6 +27,8 @@
     "/icons/theme.svg": "public/icons/theme.svg",
     "/icons/sun.svg": "public/icons/sun.svg",
     "/icons/moon.svg": "public/icons/moon.svg",
+    "/icons/edit.svg": "public/icons/edit.svg",
+    "/icons/assign.svg": "public/icons/assign.svg",
     "/fonts/NunitoSans-Bold.woff": "public/fonts/NunitoSans-Bold.woff"
   },
   "seed": "seed/demo.json",
@@ -42,8 +49,8 @@
   "dayFormat": "{weekday} {day}.{month}.{year}",
   "horizonWeeks": 8,
   "scheduleDayFits": 3,
-  "weekFirstHour": 6,
-  "weekLastHour": 18,
+  "scheduleFirstHour": 8,
+  "scheduleLastHour": 18,
   "cityPattern": "^(?<rest>.*\\d{5})\\s+(?<city>.+)$",
   "places": {
     "schedule": "schedule",
@@ -51,21 +58,25 @@
     "overview": "customers",
     "customer": "customers",
     "customerform": "customers",
-    "shiftform": "customers",
     "cleaners": "cleaners",
     "cleaner": "cleaners",
     "cleanerform": "cleaners",
     "absenceform": "cleaners"
   },
   "sheets": {
-    "schedule": "/grid.css",
-    "customer": "/grid.css",
-    "cleaner": "/grid.css"
+    "schedule": ["/grid.css"],
+    "customer": ["/grid.css", "/planner.css"],
+    "cleaner": ["/grid.css", "/planner.css"],
+    "absenceform": ["/grid.css"]
   },
   "scripts": {
-    "overview": "/finder.js",
-    "customer": "/slots.js",
-    "cleaners": "/finder.js"
+    "schedule": ["/fold.js"],
+    "overview": ["/finder.js"],
+    "customer": ["/slots.js", "/fold.js", "/chooser.js", "/fields.js"],
+    "cleanerform": ["/fields.js"],
+    "cleaner": ["/fold.js"],
+    "absenceform": ["/slots.js"],
+    "cleaners": ["/finder.js"]
   },
   "searches": {
     "overview": ["name", "address"],
@@ -92,6 +103,8 @@
   "maxFieldLength": 200,
   "maxNotesLength": 2000,
   "maxCleanersNeeded": 20,
+  "generatedLength": 10,
+  "generatedSets": ["abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789", "!#%&*+-=?@"],
   "pageType": "text/html; charset=utf-8",
   "assetTypes": {
     ".css": "text/css; charset=utf-8",

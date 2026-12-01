@@ -1,15 +1,37 @@
-import type { Handler } from '../app.ts'
+import type { Context, Handler, Outcome } from '../app.ts'
+import { pathOf } from '../domain/dates.ts'
+import { citiesOf, cityOf } from '../domain/listing.ts'
+import type { Row } from '../domain/listing.ts'
 import { entered, parseAbsence, parseCleaner, parseNewPassword, parsePassword } from '../domain/parse.ts'
 import { addCleaner, changeCleaner, usernameTaken } from '../domain/roster.ts'
 import { all, get, run } from '../store.ts'
 import type { Model } from '../template.ts'
-import { cleanerRoute, editing, formPage, listPage, notesOf, noting, removing, toCleaner } from './outcomes.ts'
+import { cleanerRoute, failing, formPage, listPage, notesOf, noting, removing, toCleaner } from './outcomes.ts'
 import { scheduleOf } from './schedule.ts'
 
 const adding = { adding: true }
+const absenceRoot = '/absences/new'
+
+function placed(row: Row): Row & { cities: string[] } {
+  return { ...row, cities: JSON.parse(String(row.cities)) }
+}
 
 export const cleanersPage: Handler = (context) => {
-  return listPage(context, 'cleaners', all(context.app.store, 'cleaner.list'))
+  return listPage(context, 'cleaners', all<Row>(context.app.store, 'cleaner.list').map(placed))
+}
+
+function cleanerForm(context: Context, values: Model, chosen: string[], error?: string, extra: Model = {}): Outcome {
+  const { store, config } = context.app
+  const pattern = new RegExp(config.cityPattern)
+  const homes = all<{ address: string }>(store, 'customer.addresses').map(({ address }) => cityOf(address, pattern))
+  const cities = citiesOf([{ cities: [...homes, ...chosen] }], context.language)
+  const places = cities.map((name) => ({ name, chosen: chosen.includes(name) }))
+  const generated = { length: config.generatedLength, sets: config.generatedSets.join(' ') }
+  return formPage('cleanerform', values, error, { ...extra, ...context.params, places, generated })
+}
+
+function refused(context: Context, error: string, extra?: Model): Outcome {
+  return cleanerForm(context, entered(context.form), context.form.getAll('city'), error, extra)
 }
 
 export const myShifts: Handler = ({ app, account, today }) => {
@@ -29,25 +51,29 @@ export const cleanerPage: Handler = (context) => {
   return { page: 'cleaner', model: { ...week, cleaner, absences, notes: notesOf(app, home, cleaner) } }
 }
 
-export const newCleaner: Handler = () => formPage('cleanerform', {}, undefined, adding)
+export const newCleaner: Handler = (context) => cleanerForm(context, {}, [], undefined, adding)
 
-export const addNewCleaner: Handler = ({ app, form }) => {
-  const { config, store } = app
-  const person = parseCleaner(config, form)
-  const password = parsePassword(config, form)
-  if (!person || password === undefined) return formPage('cleanerform', entered(form), 'invalid', adding)
-  if (usernameTaken(store, person.username)) return formPage('cleanerform', entered(form), 'taken', adding)
+export const addNewCleaner: Handler = (context) => {
+  const { config, store } = context.app
+  const person = parseCleaner(config, context.form)
+  const password = parsePassword(config, context.form)
+  if (!person || password === undefined) return refused(context, 'invalid', adding)
+  if (usernameTaken(store, person.username)) return refused(context, 'taken', adding)
   return toCleaner(addCleaner(config, store, person, password))
 }
 
-export const editCleaner = editing('cleaner.get', 'cleanerform')
+export const editCleaner: Handler = (context) => {
+  const cleaner = get<Row>(context.app.store, 'cleaner.get', context.params)
+  return cleaner && cleanerForm(context, cleaner, placed(cleaner).cities)
+}
 
-export const changeOldCleaner: Handler = ({ app, params, form }) => {
+export const changeOldCleaner: Handler = (context) => {
+  const { app, params, form } = context
   const { config, store } = app
   const person = parseCleaner(config, form)
   const password = parseNewPassword(config, form)
-  if (!person || password === undefined) return formPage('cleanerform', entered(form), 'invalid')
-  if (usernameTaken(store, person.username, params.id)) return formPage('cleanerform', entered(form), 'taken')
+  if (!person || password === undefined) return refused(context, 'invalid')
+  if (usernameTaken(store, person.username, params.id)) return refused(context, 'taken')
   changeCleaner(config, store, params.id, person, password)
   return toCleaner(params.id)
 }
@@ -56,16 +82,25 @@ export const noteCleaner = noting('cleaner.get', 'cleaner.note', toCleaner)
 
 export const removeCleaner = removing('cleaner.get', 'cleaner.remove', () => ({ go: '/cleaners' }))
 
-export const newAbsence: Handler = ({ app, params }) => {
-  return get(app.store, 'cleaner.get', params) ? formPage('absenceform', {}) : undefined
+function absenceView(context: Context, error?: string): Outcome | undefined {
+  const { app, params } = context
+  const cleaner_id = params.id
+  const cleaner = get<Model>(app.store, 'cleaner.get', { id: cleaner_id })
+  const root = cleanerRoute(cleaner_id) + absenceRoot
+  const month = scheduleOf(context, { period: 'month', cleaner_id, customer_id: null, root, home: root })
+  if (!cleaner || !month) return undefined
+  return { page: 'absenceform', model: { ...month, cleaner, picking: true, error }, status: failing(error) }
 }
 
-export const addAbsence: Handler = ({ app, params, form }) => {
+export const newAbsence: Handler = (context) => absenceView(context)
+
+export const addAbsence: Handler = (context) => {
+  const { app, params, form } = context
   if (!get(app.store, 'cleaner.get', params)) return undefined
   const absence = parseAbsence(form)
-  if (!absence) return formPage('absenceform', entered(form), 'invalid')
+  if (!absence) return absenceView(context, 'invalid')
   run(app.store, 'absence.add', { ...absence, cleaner_id: params.id })
-  return toCleaner(params.id)
+  return { go: [cleanerRoute(params.id) + absenceRoot, 'month', pathOf(absence.from_date)].join('/') }
 }
 
 export const removeAbsence = removing<{ cleaner_id: number }>('absence.get', 'absence.remove', (absence) => {

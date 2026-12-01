@@ -116,10 +116,6 @@ th[aria-sort="descending"] a::after {
   content: " \25BC";
 }
 
-.slide {
-  overflow-x: auto;
-}
-
 .person {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
@@ -140,10 +136,6 @@ th[aria-sort="descending"] a::after {
   overflow-wrap: anywhere;
 }
 
-.notes:has(details[open]) .note {
-  display: none;
-}
-
 .notes form {
   display: grid;
   gap: 0.5rem;
@@ -156,26 +148,10 @@ th[aria-sort="descending"] a::after {
   resize: vertical;
 }
 
-.button {
-  display: inline-block;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--paper);
-  border: 1px solid var(--ink);
-  border-radius: 0.25rem;
-  cursor: pointer;
-}
-
-.button::-webkit-details-marker {
-  display: none;
-}
-
-details[open] > .button {
-  background: color-mix(in srgb, var(--ink) 12%, var(--paper));
-}
-
-dialog[popover] {
+dialog {
   width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
   padding: 1.25rem;
   font-size: 1rem;
   color: var(--ink);
@@ -184,13 +160,26 @@ dialog[popover] {
   border-radius: 0.5rem;
 }
 
-dialog[popover]::backdrop {
+dialog::backdrop {
   background: rgb(0 0 0 / 0.5);
 }
 
 dialog h2,
 dialog p {
   margin: 0 0 1rem;
+}
+
+dialog > :first-child {
+  padding-right: 2.5rem;
+}
+
+.shut {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-height: 0;
+  padding: 0 0.625rem;
+  font-size: 1.5rem;
 }
 
 dialog .actions {
@@ -210,7 +199,7 @@ input[type="checkbox"] {
 }
 
 form:not(:has([name="repeat"]:checked)) > .until {
-  display: none;
+  visibility: hidden;
 }
 
 ::-webkit-scrollbar {
@@ -345,9 +334,46 @@ button[aria-current] {
   border-width: 2px;
 }
 
+.generated {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.generated input {
+  flex: 1;
+  min-width: 0;
+}
+
+.generated:not(.ready) button {
+  display: none;
+}
+
+.fields ~ form {
+  margin-top: 2rem;
+}
+
 .danger {
   color: var(--danger);
   border-color: var(--danger);
+}
+
+.primary {
+  color: var(--paper);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+fieldset {
+  padding: 0.5rem 0.75rem;
+  margin: 0 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+}
+
+hr {
+  margin: 1.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
 }
 
 .open {

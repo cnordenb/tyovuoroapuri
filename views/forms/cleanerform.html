@@ -4,9 +4,12 @@
 <label>{{t cleaner.name}}
 <input name="name" value="{{values.name}}" required>
 </label>
-<label>{{t cleaner.city}}
-<input name="city" value="{{values.city}}" required>
-</label>
+<fieldset>
+<legend>{{t cleaner.city}}</legend>
+{{#each places}}
+<label class="check"><input type="checkbox" name="city" value="{{name}}"{{#if chosen}} checked{{/if}}>{{name}}</label>
+{{/each}}
+</fieldset>
 <label>{{t cleaner.phone}}
 <input type="tel" name="phone" value="{{values.phone}}" required>
 </label>
@@ -16,16 +19,15 @@
 <label>{{t cleaner.username}}
 <input name="username" value="{{values.username}}" autocomplete="off" required>
 </label>
-{{#if adding}}
 <label>{{t cleaner.password}}
-<input type="password" name="password" autocomplete="new-password" required>
+<span class="generated" data-length="{{generated.length}}" data-sets="{{generated.sets}}">
+<input type="password" name="password" autocomplete="new-password"
+{{#if adding}}required{{else}}aria-describedby="keep"{{/if}}>
+<button type="button">{{t cleaner.generate}}</button>
+</span>
 </label>
-{{else}}
-<label>{{t cleaner.password}}
-<input type="password" name="password" autocomplete="new-password" aria-describedby="keep">
-</label>
-<p id="keep">{{t cleaner.passwordKeep}}</p>
-{{/if}}
+{{#if adding}}{{else}}<p id="keep">{{t cleaner.passwordKeep}}</p>{{/if}}
 <button>{{t form.save}}</button>
 </form>
 {{#if error}}<p role="alert">{{t error error}}</p>{{/if}}
+{{#if adding}}{{else}}{{view sure cleaner}}{{/if}}

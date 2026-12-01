@@ -150,7 +150,7 @@ function decide(context: Context, method: string): Outcome {
   if (!found) return notice('missing')
   const refused = refusal(context, found.access, method)
   if (refused) return refused
-  extendRecurrences(context.app.store, context.today.date, context.app.config.horizonWeeks)
+  extendRecurrences(context.app.config, context.app.store, context.today.date)
   return found.handler({ ...context, params: found.params }) ?? notice('missing')
 }
 
@@ -189,7 +189,8 @@ function present(context: Context, outcome: Outcome): Reply {
     day: (value: string) => showDate(value, config.dayFormat, said(['weekday', weekdayOf(value)].join('.'))),
   }
   const { page } = outcome
-  const extras = { sheet: config.sheets[page], script: config.scripts[page] }
+  const linked = (paths: string[] = []) => paths.map((path) => ({ path }))
+  const extras = { sheets: linked(config.sheets[page]), scripts: linked(config.scripts[page]) }
   const where = { here: { [page]: true }, place: { [config.places[page]]: true }, ...extras }
   const body = renderPage(app.views, page, { ...frame(context), ...where, ...outcome.model }, speech)
   return reply(config, outcome.status ?? status.ok, [['Content-Type', config.pageType]], body)

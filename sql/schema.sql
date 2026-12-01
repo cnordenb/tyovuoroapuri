@@ -134,7 +134,24 @@ CREATE TABLE IF NOT EXISTS cleaner_note (
   notes TEXT NOT NULL
 ) STRICT;
 
-CREATE TABLE IF NOT EXISTS cleaner_home (
-  cleaner_id INTEGER PRIMARY KEY REFERENCES cleaner (id) ON DELETE CASCADE,
-  city TEXT NOT NULL
+CREATE TABLE IF NOT EXISTS cleaner_city (
+  cleaner_id INTEGER NOT NULL REFERENCES cleaner (id) ON DELETE CASCADE,
+  city TEXT NOT NULL,
+  PRIMARY KEY (cleaner_id, city)
+) STRICT, WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS regular (
+  id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customer (id) ON DELETE CASCADE,
+  cleaner_id INTEGER NOT NULL REFERENCES cleaner (id) ON DELETE CASCADE,
+  UNIQUE (customer_id, cleaner_id)
 ) STRICT;
+
+CREATE VIEW IF NOT EXISTS cleaner_cities AS
+SELECT
+  cleaner.id AS cleaner_id,
+  json_group_array(home.city ORDER BY home.city) FILTER (WHERE home.city IS NOT NULL) AS cities,
+  coalesce(string_agg(home.city, ', ' ORDER BY home.city), '') AS city
+FROM cleaner
+LEFT JOIN cleaner_city AS home ON home.cleaner_id = cleaner.id
+GROUP BY cleaner.id;

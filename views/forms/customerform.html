@@ -19,3 +19,4 @@
 <button>{{t form.save}}</button>
 </form>
 {{#if error}}<p role="alert">{{t error error}}</p>{{/if}}
+{{#if adding}}{{else}}{{view sure customer}}{{/if}}

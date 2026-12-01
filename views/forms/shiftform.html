@@ -1,18 +1,29 @@
-<h1>{{t title.shiftform}}</h1>
-<form class="fields" method="post">
+<form class="fields" method="post" action="{{base}}/shifts/{{id}}/edit">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
 <label>{{t shift.date}}
-<input type="date" name="date" value="{{values.date}}" required>
+<input type="date" name="date" value="{{date}}" required autofocus>
 </label>
 <label>{{t shift.start}}
-<input type="time" name="start_time" value="{{values.start_time}}" required>
+<input type="time" name="start_time" value="{{start_time}}" required>
 </label>
 <label>{{t shift.end}}
-<input type="time" name="end_time" value="{{values.end_time}}" required>
+<input type="time" name="end_time" value="{{end_time}}" required>
 </label>
 <label>{{t shift.needed}}
-<input type="number" name="cleaners_needed" value="{{values.cleaners_needed}}" min="1" required>
+<span class="stepper">
+<input type="number" name="cleaners_needed" value="{{cleaners_needed}}" min="1" required>
+<button type="button" data-step="-1" aria-label="{{t shift.fewer}}">−</button>
+<button type="button" data-step="1" aria-label="{{t shift.more}}">+</button>
+</span>
 </label>
-<button>{{t form.save}}</button>
+{{#if oneoff}}
+<label class="check"><input type="checkbox" name="repeat" value="weekly">{{t recurrence.weekly}}</label>
+<label class="until">{{t recurrence.until}}
+<input type="date" name="until_date">
+</label>
+{{/if}}
+<p class="actions">
+<button class="primary">{{t form.save}}</button>
+<button type="button" commandfor="shift-{{id}}" command="close">{{t form.cancel}}</button>
+</p>
 </form>
-{{#if error}}<p role="alert">{{t error error}}</p>{{/if}}

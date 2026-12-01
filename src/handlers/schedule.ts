@@ -1,11 +1,17 @@
 import type { Context, Handler } from '../app.ts'
 import { dateOf, monthOf, pathOf, periodNames, rangeOf, stepped, weekOf } from '../domain/dates.ts'
-import type { Period } from '../domain/dates.ts'
+import type { Period, Range } from '../domain/dates.ts'
 import { gridOf } from '../domain/grid.ts'
 import type { Slot } from '../domain/grid.ts'
 import { all } from '../store.ts'
 
-type Shown = { period: Period; cleaner_id: number | null; customer_id: number | null; root: string; home: string }
+type Shown = {
+  period: Period
+  cleaner_id: number | null
+  customer_id: number | null
+  root: string
+  home: string
+}
 
 type Dress = (shift: Slot) => Slot
 
@@ -21,8 +27,9 @@ export function scheduleOf(context: Context, shown: Shown, dress: Dress = (shift
   if (date === undefined) return undefined
   const range = rangeOf(period, date)
   const away = range.from !== rangeOf(period, today.date).from
-  const { scheduleDayFits: fits, cityPattern, weekFirstHour, weekLastHour } = app.config
-  const frame = { fits, city: new RegExp(cityPattern), hours: [weekFirstHour, weekLastHour] }
+  const { scheduleDayFits: fits, cityPattern, scheduleFirstHour, scheduleLastHour } = app.config
+  const off = cleaner_id === null ? [] : all<Range>(app.store, 'absence.spans', { cleaner_id })
+  const frame = { fits, off, city: new RegExp(cityPattern), hours: [scheduleFirstHour, scheduleLastHour] }
   const setting = { ...range, ...frame, date: today.date, hour: away ? '' : clock.hour }
   const shifts = all<Slot>(app.store, 'shift.during', { ...range, ...today, cleaner_id, customer_id }).map(dress)
   const [year] = range.from.split('-')

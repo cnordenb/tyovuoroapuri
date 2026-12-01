@@ -8,7 +8,6 @@
     "overview": "Kunder",
     "customer": "Kund",
     "customerform": "Kundens uppgifter",
-    "shiftform": "Arbetspass",
     "cleaners": "Städare",
     "cleaner": "Städare",
     "cleanerform": "Städarens uppgifter",
@@ -59,7 +58,8 @@
     "none": "Inga arbetspass under perioden.",
     "shifts": "arbetspass",
     "unassigned": "ej tillsatta",
-    "elsewhere": "Övriga"
+    "elsewhere": "Övriga",
+    "shift": "arbetspass"
   },
   "state": {
     "ended": "Avslutat",
@@ -92,26 +92,40 @@
     "needed": "Städare som behövs",
     "assigned": "Tilldelade städare",
     "actions": "Åtgärder",
-    "change": "Ändra",
+    "change": "Redigera",
     "week": "Veckans arbetspass",
     "recurring": "Återkommande",
     "oneoff": "Enstaka",
-    "hint": "Lägg till ett arbetspass genom att klicka på en ruta i schemat."
+    "hint": "Lägg till ett arbetspass genom att klicka på en ruta i schemat eller dra över flera rutor.",
+    "changing": "Redigera arbetspass",
+    "fewer": "Färre städare",
+    "more": "Fler städare"
   },
   "assign": {
     "heading": "Tilldela städare",
     "cleaner": "Ledig städare",
-    "replaces": "Ersätter",
-    "nobody": "Ingen",
     "submit": "Tilldela",
-    "none": "Inga lediga städare."
+    "none": "Inga lediga städare.",
+    "search": "Sök på namn",
+    "swap": "Byt städare",
+    "change": "Byt",
+    "ask": "Byt",
+    "to": "mot",
+    "confirm": "Bekräfta"
   },
   "recurrence": {
     "heading": "Återkommande arbetspass",
-    "weekday": "Veckodag",
     "until": "Till och med (valfritt)",
-    "open": "Tills vidare",
-    "weekly": "Återkommer varje vecka"
+    "weekly": "Återkommer varje vecka",
+    "change": "Redigera återkommande arbetspass",
+    "none": "Inga återkommande arbetspass.",
+    "ends": "Slutar",
+    "weekday": "Veckodag"
+  },
+  "regular": {
+    "heading": "Ordinarie städare",
+    "none": "Inga ordinarie städare.",
+    "add": "Lägg till ordinarie städare"
   },
   "weekday": {
     "1": "måndag",
@@ -121,6 +135,15 @@
     "5": "fredag",
     "6": "lördag",
     "7": "söndag"
+  },
+  "weekdays": {
+    "1": "måndagar",
+    "2": "tisdagar",
+    "3": "onsdagar",
+    "4": "torsdagar",
+    "5": "fredagar",
+    "6": "lördagar",
+    "7": "söndagar"
   },
   "month": {
     "1": "januari",
@@ -145,17 +168,22 @@
     "passwordKeep": "Lämna lösenordet tomt om det inte ska bytas.",
     "add": "Lägg till städare",
     "change": "Ändra städare",
-    "city": "Ort"
+    "city": "Orter",
+    "generate": "Skapa"
   },
   "absence": {
     "heading": "Frånvaro",
     "add": "Lägg till frånvaro",
     "from": "Börjar",
-    "to": "Slutar"
+    "to": "Slutar",
+    "hint": "Lägg till frånvaro genom att klicka på en dag eller dra över flera dagar.",
+    "back": "Tillbaka till städaren",
+    "mark": "Frånvarande"
   },
   "form": {
     "save": "Spara",
-    "cancel": "Avbryt"
+    "cancel": "Avbryt",
+    "close": "Stäng"
   },
   "notice": {
     "missing": "Sidan hittades inte.",
@@ -164,7 +192,8 @@
   },
   "refused": {
     "overlap": "Städaren har redan ett överlappande arbetspass.",
-    "absent": "Städaren är frånvarande den dag arbetspasset infaller."
+    "absent": "Städaren är frånvarande den dag arbetspasset infaller.",
+    "city": "Städaren arbetar inte på kundens ort."
   },
   "list": {
     "search": "Sök",
@@ -181,7 +210,7 @@
     "username": "Användarnamn",
     "email": "E-post",
     "phone": "Telefon",
-    "city": "Ort"
+    "city": "Orter"
   },
   "notes": {
     "heading": "Anteckning",
@@ -193,14 +222,16 @@
     "cleaner": "Ta bort städare",
     "shift": "Ta bort",
     "recurrence": "Ta bort",
-    "absence": "Ta bort"
+    "absence": "Ta bort",
+    "regular": "Ta bort"
   },
   "sure": {
     "customer": "Vill du verkligen ta bort den här kunden?",
     "cleaner": "Vill du verkligen ta bort den här städaren?",
     "shift": "Vill du verkligen ta bort det här arbetspasset?",
     "recurrence": "Vill du verkligen ta bort det här återkommande arbetspasset?",
-    "absence": "Vill du verkligen ta bort den här frånvaron?"
+    "absence": "Vill du verkligen ta bort den här frånvaron?",
+    "regular": "Vill du verkligen ta bort den här ordinarie städaren?"
   },
   "confirm": {
     "yes": "Ja",

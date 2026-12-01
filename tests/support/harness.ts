@@ -130,6 +130,10 @@ export function optionOf(body: string, label: string): string {
   return new RegExp('<option\\svalue="(\\d+)">' + label + '</option>').exec(body)?.[1] ?? ''
 }
 
+export function seatOf(body: string, holder: string): string {
+  return new RegExp('name="replaces"\\svalue="(\\d+)">\\s<span\\sclass="holder">' + holder).exec(body)?.[1] ?? ''
+}
+
 export function actions(body: string, ending: string): string[] {
   const form = new RegExp('action="([^"]*' + ending + ')"', 'g')
   return [...body.matchAll(form)].map(([, action]) => action.slice(base.length))

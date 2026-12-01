@@ -41,11 +41,14 @@ hashes.
   browsed to other days, weeks and months. A cleaner sees only their own shifts there.
 - **The supervisor** has a page of customers, with the customers whose next shift lacks cleaners first, and a
   page of cleaners. Both lists are searched while typing, narrowed to a city, and sorted by clicking a column
-  heading. A customer's page and a cleaner's page each show the shifts of a week as a grid, from 06:00 to
-  18:00, and a note about that person. On a customer's page one-off and recurring shifts have a colour each; a
-  shift is added by clicking a slot of the week, and cleaners are assigned and reassigned, and shifts changed
-  and removed, in the shift itself. Customers, cleaners and their absences are added, changed and removed in
-  the same way. Removing anything asks first.
+  heading. A customer's page and a cleaner's page each show the shifts of a week as a grid, from 08:00 to
+  18:00, each shift over its hours, and a note about that person. A grid too full for the window shows how
+  many shifts each hour holds, and a click on a row shows them. On a customer's page one-off and recurring
+  shifts have a colour each; a shift is added by clicking a slot of the week or dragging over several, and
+  changed, assigned and removed in a popup, the cleaner picked from a list that is searched by name; the
+  recurring shifts stand at the left, and can be changed too. A cleaner has the cities they work in, and is
+  assigned only there; their absences stand at the right and are red on their week, and one is added by
+  clicking or dragging over days of a month. Removing anything asks first.
 - **A cleaner** has a page that lists the shifts assigned to them, and sees nothing else.
 - **The top bar** stays in place, shows the date and time, and marks the page the user is on; the page itself
   never scrolls.

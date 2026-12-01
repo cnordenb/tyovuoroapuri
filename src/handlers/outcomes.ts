@@ -1,6 +1,6 @@
 import type { App, Context, Handler, Outcome } from '../app.ts'
 import { pathOf } from '../domain/dates.ts'
-import { citiesOf, found, sorted } from '../domain/listing.ts'
+import { citiesOf, found, sorted, within } from '../domain/listing.ts'
 import type { Row } from '../domain/listing.ts'
 import { parseNotes } from '../domain/parse.ts'
 import { get, run } from '../store.ts'
@@ -18,14 +18,18 @@ export function notice(code: 'missing' | 'forbidden'): Outcome {
 }
 
 export function formPage(page: string, values: Model, error?: string, extra: Model = {}): Outcome {
-  return { page, model: { values, error, ...extra }, status: error === undefined ? status.ok : status.invalid }
+  return { page, model: { values, error, ...extra }, status: failing(error) }
 }
 
 export function editing(find: string, page: string): Handler {
   return ({ app, params }) => {
     const found = get<Model>(app.store, find, params)
-    return found && formPage(page, found)
+    return found && formPage(page, found, undefined, params)
   }
+}
+
+export function failing(error?: string): number {
+  return error === undefined ? status.ok : status.invalid
 }
 
 export function removing<Row>(find: string, remove: string, after: (row: Row) => Outcome): Handler {
@@ -77,8 +81,7 @@ export function listPage(context: Context, page: string, all: Row[]): Outcome {
   const cities = citiesOf(all, context.language)
   const wanted = asked(context, page, cities)
   const [, falling] = config.sortOrders
-  const local = wanted.city ? all.filter((row) => row.city === wanted.city) : all
-  const kept = found(local, config.searches[page], wanted.search, context.language)
+  const kept = found(within(all, wanted.city), config.searches[page], wanted.search, context.language)
   const rows = wanted.sort ? sorted(kept, wanted.sort, wanted.order === falling, context.language) : kept
   const places = cities.map((name) => ({ name, chosen: name === wanted.city }))
   const columns = columnsOf(context, page, wanted)

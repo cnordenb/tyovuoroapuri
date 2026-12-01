@@ -2,11 +2,13 @@ import type { Context, Handler, Outcome } from '../app.ts'
 import type { Slot } from '../domain/grid.ts'
 import { cityOf } from '../domain/listing.ts'
 import type { Row } from '../domain/listing.ts'
-import { entered, parseCustomer, parseNewCustomer } from '../domain/parse.ts'
-import { all, get, run } from '../store.ts'
+import { entered, parseCustomer, parseNewCustomer, whole } from '../domain/parse.ts'
+import { seatsOf } from '../domain/roster.ts'
+import type { Named } from '../domain/roster.ts'
+import { add, all, get, run } from '../store.ts'
 import type { Model } from '../template.ts'
-import { status } from '../web.ts'
-import { customerRoute, editing, formPage, listPage, notesOf, noting, removing, toCustomer } from './outcomes.ts'
+import { customerRoute, editing, failing, formPage, listPage } from './outcomes.ts'
+import { notesOf, noting, removing, toCustomer } from './outcomes.ts'
 import { scheduleOf } from './schedule.ts'
 
 const adding = { adding: true }
@@ -15,42 +17,44 @@ export const overview: Handler = (context) => {
   const { store, config } = context.app
   const pattern = new RegExp(config.cityPattern)
   const rows = all<Row>(store, 'customer.overview', context.today)
-  return listPage(context, 'overview', rows.map((row) => ({ ...row, city: cityOf(String(row.address), pattern) })))
+  return listPage(context, 'overview', rows.map((row) => ({ ...row, cities: [cityOf(String(row.address), pattern)] })))
 }
 
-export function customerView(context: Context, error?: string): Outcome | undefined {
-  const { app, params } = context
-  const customer_id = params.id
+export function customerView(context: Context, customer_id: number, error?: string): Outcome | undefined {
+  const { app } = context
   const customer = get<Model>(app.store, 'customer.get', { id: customer_id })
   const home = customerRoute(customer_id)
-  const tended = (shift: Slot) => ({
-    ...shift,
-    assigned: all(app.store, 'shift.assigned', { shift_id: shift.id }),
-    free: all(app.store, 'shift.free', { shift_id: shift.id }),
-  })
+  const city = cityOf(String(customer?.address), new RegExp(app.config.cityPattern))
+  const tended = (shift: Slot) => {
+    const assigned = all<Named>(app.store, 'shift.assigned', { shift_id: shift.id })
+    const free = all(app.store, 'shift.free', { shift_id: shift.id, city })
+    return { ...shift, assigned, free, seats: seatsOf(assigned, shift.cleaners_needed) }
+  }
   const week = scheduleOf(context, { period: 'week', cleaner_id: null, customer_id, root: home, home }, tended)
   if (!customer || !week) return undefined
   const recurrences = all(app.store, 'recurrence.ofCustomer', { customer_id })
+  const regulars = all(app.store, 'regular.ofCustomer', { customer_id })
+  const offered = all(app.store, 'regular.offered', { customer_id, city })
   const notes = notesOf(app, home, customer)
-  const model = { ...week, managed: true, customer, recurrences, notes, error }
-  return { page: 'customer', model, status: error === undefined ? status.ok : status.invalid }
+  const model = { ...week, managed: true, customer, recurrences, regulars, offered, notes, error }
+  return { page: 'customer', model, status: failing(error) }
 }
 
-export const customerPage: Handler = (context) => customerView(context)
+export const customerPage: Handler = (context) => customerView(context, context.params.id)
 
 export const newCustomer: Handler = () => formPage('customerform', {}, undefined, adding)
 
 export const addCustomer: Handler = ({ app, form, today }) => {
   const customer = parseNewCustomer(app.config, form)
   if (!customer) return formPage('customerform', entered(form), 'invalid', adding)
-  return toCustomer(run(app.store, 'customer.add', { ...customer, customer_since: today.date }))
+  return toCustomer(add(app.store, 'customer.add', { ...customer, customer_since: today.date }))
 }
 
 export const editCustomer = editing('customer.get', 'customerform')
 
 export const changeCustomer: Handler = ({ app, params, form }) => {
   const customer = parseCustomer(app.config, form)
-  if (!customer) return formPage('customerform', entered(form), 'invalid')
+  if (!customer) return formPage('customerform', entered(form), 'invalid', params)
   run(app.store, 'customer.change', { ...customer, id: params.id })
   return toCustomer(params.id)
 }
@@ -58,3 +62,14 @@ export const changeCustomer: Handler = ({ app, params, form }) => {
 export const removeCustomer = removing('customer.get', 'customer.remove', () => ({ go: '/customers' }))
 
 export const noteCustomer = noting('customer.get', 'customer.note', toCustomer)
+
+export const addRegular: Handler = ({ app, params, form }) => {
+  const cleaner_id = whole(form, 'cleaner')
+  if (cleaner_id === undefined) return undefined
+  run(app.store, 'regular.add', { customer_id: params.id, cleaner_id })
+  return toCustomer(params.id)
+}
+
+export const removeRegular = removing<{ customer_id: number }>('regular.get', 'regular.remove', (regular) => {
+  return toCustomer(regular.customer_id)
+})

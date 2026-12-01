@@ -38,8 +38,14 @@ export function get<Row>(store: Store, name: string, params: Params = {}): Row |
   return statement(store, name).get(params) as Row | undefined
 }
 
-export function run(store: Store, name: string, params: Params = {}): number {
-  return Number(statement(store, name).run(params).lastInsertRowid)
+export function run(store: Store, name: string, params: Params = {}): void {
+  statement(store, name).run(params)
+}
+
+export function add(store: Store, name: string, params: Params = {}): number {
+  const made = get<{ id: number }>(store, name, params)
+  if (!made) throw new Error(name)
+  return made.id
 }
 
 export function transaction<Result>(store: Store, work: () => Result): Result {

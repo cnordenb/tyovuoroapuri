@@ -28,6 +28,11 @@ export function whole(form: Form, name: string, most = Number.MAX_SAFE_INTEGER):
   return Number.isInteger(value) && value >= 1 && value <= most ? value : undefined
 }
 
+function texts(form: Form, name: string, limit: number): string[] | undefined {
+  const values = form.getAll(name).map((value) => value.trim()).filter(Boolean)
+  return values.every((value) => value.length <= limit) ? [...new Set(values)] : undefined
+}
+
 function ordered<Fields>(fields: Fields | undefined, isOrdered: (fields: Fields) => boolean): Fields | undefined {
   return fields && isOrdered(fields) ? fields : undefined
 }
@@ -61,14 +66,24 @@ export function parseNotes(config: Config, form: Form): string | undefined {
   return notes.length <= config.maxNotesLength ? notes : undefined
 }
 
+function begins(fields: { start_time: string; end_time: string }): boolean {
+  return fields.start_time < fields.end_time
+}
+
+function until(form: Form): string | null | undefined {
+  return field(form, 'until_date') ? matching(form, 'until_date', isDate) : null
+}
+
 export function parseShift(config: Config, form: Form) {
-  const shift = complete({ date: matching(form, 'date', isDate), ...slot(config, form) })
-  return ordered(shift, (fields) => fields.start_time < fields.end_time)
+  return ordered(complete({ date: matching(form, 'date', isDate), ...slot(config, form) }), begins)
 }
 
 export function parseRepeat(form: Form) {
-  const until_date = field(form, 'until_date') ? matching(form, 'until_date', isDate) : null
-  return complete({ weekly: field(form, 'repeat') !== '', until_date })
+  return complete({ weekly: field(form, 'repeat') !== '', until_date: until(form) })
+}
+
+export function parseRule(config: Config, form: Form) {
+  return ordered(complete({ ...slot(config, form), until_date: until(form) }), begins)
 }
 
 export function parseAbsence(form: Form) {
@@ -84,7 +99,7 @@ export function parseCleaner(config: Config, form: Form) {
     name: text(form, 'name', config.maxFieldLength),
     phone: text(form, 'phone', config.maxFieldLength),
     email: text(form, 'email', config.maxFieldLength),
-    city: text(form, 'city', config.maxFieldLength),
+    cities: texts(form, 'city', config.maxFieldLength),
     username: text(form, 'username', config.maxFieldLength),
   })
 }

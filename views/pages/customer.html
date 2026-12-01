@@ -11,43 +11,75 @@
 </dl>
 <div class="actions">
 <a href="{{base}}/customers/{{customer.id}}/edit">{{t customer.change}}</a>
-{{view sure customer}}
 </div>
 </section>
 <section>
 {{view notesform}}
 </section>
 </div>
+{{#if error}}<p role="alert">{{t error error}}</p>{{/if}}
+<div class="planner">
+<div>
+<div class="lead">
 <h2>{{t shift.week}}</h2>
 <p>{{t shift.hint}}</p>
-{{#if error}}<p role="alert">{{t error error}}</p>{{/if}}
+</div>
 <section class="week">
 {{view browse}}
 {{view hourgrid}}
 </section>
-{{view newshift}}
+</div>
+<aside class="right">
+<h2>{{t regular.heading}}</h2>
+{{#if regulars}}
+<ul id="regulars">
+{{#each regulars}}
+<li><a href="{{base}}/cleaners/{{cleaner_id}}">{{name}}</a>{{view sure regular}}</li>
+{{/each}}
+</ul>
+{{else}}
+<p>{{t regular.none}}</p>
+{{/if}}
+<form class="seat" method="post" action="{{base}}/customers/{{customer.id}}/regulars">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<div class="choose">
+<input type="search" class="seek" autocomplete="off" placeholder="{{t regular.add}}" aria-label="{{t regular.add}}">
+<select name="cleaner" size="5" required aria-label="{{t regular.add}}">
+{{#each offered}}<option value="{{id}}">{{name}}</option>{{/each}}
+</select>
+</div>
+<button class="send">{{t regular.add}}</button>
+</form>
+</aside>
+<aside>
 <h2>{{t recurrence.heading}}</h2>
-<div class="slide">
+{{#if recurrences}}
 <table id="recurrences">
 <thead>
 <tr>
 <th scope="col">{{t recurrence.weekday}}</th>
 <th scope="col">{{t shift.time}}</th>
-<th scope="col">{{t shift.needed}}</th>
-<th scope="col">{{t recurrence.until}}</th>
+<th scope="col">{{t recurrence.ends}}</th>
 <th scope="col">{{t shift.actions}}</th>
 </tr>
 </thead>
 <tbody>
 {{#each recurrences}}
 <tr>
-<td>{{t weekday weekday}}</td>
+<td><span class="day">{{t weekdays weekday}}</span></td>
 <td>{{start_time}}–{{end_time}}</td>
-<td>{{cleaners_needed}}</td>
-<td>{{#if until_date}}{{date until_date}}{{else}}{{t recurrence.open}}{{/if}}</td>
-<td>{{view sure recurrence}}</td>
+<td>{{#if until_date}}{{date until_date}}{{/if}}</td>
+<td class="actions">
+<button type="button" commandfor="recurrence-{{id}}" command="show-modal">{{t shift.change}}</button>
+{{view sure recurrence}}
+{{view repeatform}}
+</td>
 </tr>
 {{/each}}
 </tbody>
 </table>
+{{else}}
+<p>{{t recurrence.none}}</p>
+{{/if}}
+</aside>
 </div>

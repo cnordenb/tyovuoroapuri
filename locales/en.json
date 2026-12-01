@@ -8,7 +8,6 @@
     "overview": "Customers",
     "customer": "Customer",
     "customerform": "Customer details",
-    "shiftform": "Shift",
     "cleaners": "Cleaners",
     "cleaner": "Cleaner",
     "cleanerform": "Cleaner details",
@@ -59,7 +58,8 @@
     "none": "No shifts in this period.",
     "shifts": "shifts",
     "unassigned": "unassigned",
-    "elsewhere": "Other"
+    "elsewhere": "Other",
+    "shift": "shift"
   },
   "state": {
     "ended": "Ended",
@@ -92,26 +92,40 @@
     "needed": "Cleaners needed",
     "assigned": "Assigned cleaners",
     "actions": "Actions",
-    "change": "Change",
+    "change": "Edit",
     "week": "Shifts of the week",
     "recurring": "Recurring",
     "oneoff": "One-off",
-    "hint": "Add a shift by clicking a slot in the schedule."
+    "hint": "Add a shift by clicking a slot in the schedule or dragging over several slots.",
+    "changing": "Edit shift",
+    "fewer": "Fewer cleaners",
+    "more": "More cleaners"
   },
   "assign": {
     "heading": "Assign cleaner",
     "cleaner": "Available cleaner",
-    "replaces": "Replaces",
-    "nobody": "Nobody",
     "submit": "Assign",
-    "none": "No available cleaners."
+    "none": "No available cleaners.",
+    "search": "Search by name",
+    "swap": "Swap cleaner",
+    "change": "Change",
+    "ask": "Change",
+    "to": "to",
+    "confirm": "Confirm"
   },
   "recurrence": {
     "heading": "Recurring shifts",
-    "weekday": "Weekday",
     "until": "Until (optional)",
-    "open": "Until further notice",
-    "weekly": "Repeats weekly"
+    "weekly": "Repeats weekly",
+    "change": "Edit recurring shift",
+    "none": "No recurring shifts.",
+    "ends": "Ends",
+    "weekday": "Weekday"
+  },
+  "regular": {
+    "heading": "Regular cleaners",
+    "none": "No regular cleaners.",
+    "add": "Add regular cleaner"
   },
   "weekday": {
     "1": "Monday",
@@ -121,6 +135,15 @@
     "5": "Friday",
     "6": "Saturday",
     "7": "Sunday"
+  },
+  "weekdays": {
+    "1": "Mondays",
+    "2": "Tuesdays",
+    "3": "Wednesdays",
+    "4": "Thursdays",
+    "5": "Fridays",
+    "6": "Saturdays",
+    "7": "Sundays"
   },
   "month": {
     "1": "January",
@@ -145,17 +168,22 @@
     "passwordKeep": "Leave the password empty to keep it unchanged.",
     "add": "Add cleaner",
     "change": "Change cleaner",
-    "city": "City"
+    "city": "Cities",
+    "generate": "Generate"
   },
   "absence": {
     "heading": "Absences",
     "add": "Add absence",
     "from": "Starts",
-    "to": "Ends"
+    "to": "Ends",
+    "hint": "Add an absence by clicking a day or dragging over several days.",
+    "back": "Back to the cleaner",
+    "mark": "Absent"
   },
   "form": {
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "notice": {
     "missing": "The page was not found.",
@@ -164,7 +192,8 @@
   },
   "refused": {
     "overlap": "The cleaner already has an overlapping shift.",
-    "absent": "The cleaner is absent on the day of the shift."
+    "absent": "The cleaner is absent on the day of the shift.",
+    "city": "The cleaner does not work in the customer’s city."
   },
   "list": {
     "search": "Search",
@@ -181,7 +210,7 @@
     "username": "Username",
     "email": "Email",
     "phone": "Phone",
-    "city": "City"
+    "city": "Cities"
   },
   "notes": {
     "heading": "Note",
@@ -193,14 +222,16 @@
     "cleaner": "Remove cleaner",
     "shift": "Remove",
     "recurrence": "Remove",
-    "absence": "Remove"
+    "absence": "Remove",
+    "regular": "Remove"
   },
   "sure": {
     "customer": "Are you sure you want to remove this customer?",
     "cleaner": "Are you sure you want to remove this cleaner?",
     "shift": "Are you sure you want to remove this shift?",
     "recurrence": "Are you sure you want to remove this recurring shift?",
-    "absence": "Are you sure you want to remove this absence?"
+    "absence": "Are you sure you want to remove this absence?",
+    "regular": "Are you sure you want to remove this regular cleaner?"
   },
   "confirm": {
     "yes": "Yes",

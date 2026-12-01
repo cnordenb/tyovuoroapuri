@@ -55,10 +55,12 @@ an earlier one, the earlier one is named after it, with its own link.
   stand in its grid, and those of later weeks are reached by browsing. The requirement says "list"; its wording
   is asked about.
   [2026-11-30 23:40:54](DEVLOG/DEVLOG1.md#234054-lists-are-searched-while-typing-and-sorted-by-their-headings-and-a-customer-page-shows-a-week-and-notes)
-- **Only free cleaners are offered for a shift** (Requirements 20 and 21): the menu leaves out a cleaner who is
-  blocked or already assigned, and says so when nobody is free. This held from the first version; the menu is
-  now labelled "Vapaa siivooja".
+- **Only free cleaners are offered for a shift** (Requirements 20, 21, 66 and 77): the chooser of a seat leaves
+  out a cleaner who is blocked or already assigned, and the popup says so when nobody is free.
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
 
 ## Code and files
 
@@ -67,6 +69,26 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The lockfile is written by hand** for three packages that only check types; `npm ci` installs them and
   `npm install` is never used.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
+- **The database is to be PostgreSQL in place of SQLite.** Until it is moved, the statements of
+  `sql/queries/` are kept in a form that both run, the `id` of a new row comes from `RETURNING id` through
+  `add` in `src/store.ts`, and no statement reckons with dates. The move itself waits: it needs a package
+  while the program runs, which the decision on no runtime dependencies rules out, and a store that answers
+  later, which changes every handler. `MAINTAINER.md` lists the steps under "Moving to PostgreSQL".
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+- **PostgreSQL is to run on the Raspberry Pi that runs the program,** not on a server of its own. The Pi is
+  a 3B+, with 1 GB of memory: PostgreSQL keeps its small default settings there. Its Raspbian 13 offers
+  PostgreSQL 17, the version the schema for PostgreSQL may count on.
+  [2026-12-01 13:31:01](DEVLOG/DEVLOG2.md#133101-the-new-database-is-to-run-on-the-same-raspberry-pi-as-the-program)
+  [2026-12-01 13:34:05](DEVLOG/DEVLOG2.md#133405-the-raspberry-pi-is-a-3b-so-the-database-must-fit-beside-the-program-in-1-gb-of-memory)
+  [2026-12-01 13:41:22](DEVLOG/DEVLOG2.md#134122-the-raspberry-pi-runs-raspbian-13-which-offers-postgresql-17)
+- **The driver of PostgreSQL is the package `postgres`,** which has no packages of its own, so the hand-written
+  lockfile gains one entry. Rejected: `pg`, which brings about a dozen packages.
+  [2026-12-01 13:46:04](DEVLOG/DEVLOG2.md#134604-the-driver-is-postgres-and-development-gets-a-postgresql-17-of-its-own-in-a-folder-beside-the-project)
+- **Development and the tests use a PostgreSQL 17 of their own,** unpacked into the folder `postgresql`
+  beside the project's folder and started by hand on port 5433, for this machine only. Rejected: a
+  PostgreSQL inside Node.js for the tests; the PostgreSQL 14 already on the machine, which is past its end of
+  life and not the Raspberry Pi's version.
+  [2026-12-01 13:46:04](DEVLOG/DEVLOG2.md#134604-the-driver-is-postgres-and-development-gets-a-postgresql-17-of-its-own-in-a-folder-beside-the-project)
 - **The address is `/työvuoroapuri`,** and `/tyovuoroapuri` redirects to it with 308. Both are settings in
   `config/app.json`. [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
 - **The database enforces the rules of assigning,** with the views `staffing` and `blocked` and three triggers in
@@ -116,24 +138,38 @@ an earlier one, the earlier one is named after it, with its own link.
   the language of the page. Both forms are settings, `dateFormat` and `dayFormat`. Replaced: dates written the way
   of each language.
   [2026-11-30 18:19:07](DEVLOG/DEVLOG1.md#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes)
-- **Three scripts run in the browser:** `public/clock.js` makes the clock of the top bar run, on every page, and
-  fetches the schedule again at midnight; `public/finder.js` searches a list while the user types;
-  `public/slots.js` fills the form of a new shift from the slot clicked. Everything works without them. `.js`
-  files count as code for Rules 10, 12 and 13. Replaced: no script in the browser; a script on the landing page
-  only; one script; two scripts.
+- **Seven scripts run in the browser,** all in `public/scripts/`: `clock.js` makes the clock of the top bar
+  run, on every page, and fetches the schedule again at midnight; `menus.js` closes a menu of the top bar on a
+  click outside it, and opens and closes popups in a browser that cannot do so by itself; `finder.js` searches
+  a list while the user types; `slots.js` picks slots and days by click and drag; `fold.js` fits a grid of
+  hours to the window; `chooser.js` searches the cleaners of a seat; `fields.js` holds the buttons beside a
+  field: it moves a number and makes a password. A click, a search and a menu work without them; dragging,
+  folding, the search for a cleaner and the buttons beside a field do not. `.js` files count as code for
+  Rules 10, 12 and 13. `scripts` in `config/app.json` lists the scripts of each page. The folder is full
+  under Rule 14, which is why the two kinds of button share a script. Replaced: no script in the browser; a
+  script on the landing page only; one script; two scripts; three scripts, one of which filled a form above
+  the page; four scripts in `public/`, one for a page at most; six scripts; a script for the buttons of a
+  number alone, `stepper.js`.
   [2026-11-30 18:19:07](DEVLOG/DEVLOG1.md#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes)
   [2026-11-30 21:24:33](DEVLOG/DEVLOG1.md#212433-the-schedule-is-browsed-by-day-week-and-month-and-the-clock-is-in-the-top-bar)
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
 - **A view can hold another view,** with `{{view name}}`, so the schedule is put together from views. A second
   word tells the view what it is about: `{{view sure customer}}` sets `what` and puts the values of `customer`
   first.
   [2026-11-30 18:19:07](DEVLOG/DEVLOG1.md#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes)
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
 - **The schedule is a grid for each period:** a day an hour a row and a city a column, a week an hour a row and
-  a day a column, a month a week a row and a day a column. A shift stands in the hour it begins in. Replaced: the
-  snapshot, a list of the shifts of a period; a column for each customer in the grid of today.
+  a day a column, a month a week a row and a day a column. A shift stands in every hour from its start to its
+  end. Replaced: the snapshot, a list of the shifts of a period; a column for each customer in the grid of
+  today; a shift in the hour it begins in only.
   [2026-11-30 18:19:07](DEVLOG/DEVLOG1.md#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes)
   [2026-11-30 20:53:18](DEVLOG/DEVLOG1.md#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls)
   [2026-11-30 21:24:33](DEVLOG/DEVLOG1.md#212433-the-schedule-is-browsed-by-day-week-and-month-and-the-clock-is-in-the-top-bar)
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
 - **The period shown is named in the middle, above the grid:** a day by its weekday and date, a week by its
   ISO 8601 week number, a month by its name and year. Replaced: the clock there for today.
   [2026-11-30 20:53:18](DEVLOG/DEVLOG1.md#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls)
@@ -168,32 +204,195 @@ an earlier one, the earlier one is named after it, with its own link.
   shift is marked unassigned on a cleaner page. Replaced: a table of the upcoming shifts on the customer page.
   [2026-11-30 22:22:55](DEVLOG/DEVLOG1.md#222255-the-lists-are-searched-and-sorted-a-cleaners-page-shows-their-week-and-the-month-is-compact)
   [2026-11-30 23:40:54](DEVLOG/DEVLOG1.md#234054-lists-are-searched-while-typing-and-sorted-by-their-headings-and-a-customer-page-shows-a-week-and-notes)
-- **A shift is managed inside its entry on the customer page:** an upcoming shift has the button "Toiminnot",
-  the `summary` of a `details` drawn as a button, and under it the forms to assign, change and remove; an ended
-  shift shows who was assigned. After any of them, and after a shift is added, the page shows the week of that
-  shift. The table of recurrences stays below the week. Replaced: a `summary` shown as a word with an arrow.
+- **A shift is managed in a popup on the customer page:** an upcoming shift has a button with a pencil, named
+  "Muokkaa", which opens a popup with the seats of the shift first, then the form that changes the shift,
+  "Tallenna" and "Peruuta", and the button that removes the shift. The seats come first so that the list of a
+  chooser has room below it. A click anywhere on a shift that is one block opens the popup too. An ended shift
+  shows who was assigned. After any of them, and after a shift is added, the page shows the week of that
+  shift. A form that cannot be right gives the customer page again with an error. Replaced: a `details` in the
+  shift's entry, labelled "Toiminnot"; a page of its own for changing a shift; a button with the text
+  "Muokkaa" as wide as the shift; the form of the shift before the form that assigned a cleaner.
   [2026-11-30 23:40:54](DEVLOG/DEVLOG1.md#234054-lists-are-searched-while-typing-and-sorted-by-their-headings-and-a-customer-page-shows-a-week-and-notes)
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
-- **A shift is added by clicking a slot of the week on the customer page.** The slot opens one form above the
-  page, with its day and hour filled in; ticking "Toistuu viikoittain" makes a recurrence on that weekday from
-  that day on. A form that cannot be right gives the customer page again with an error. Replaced: a page for
-  a new one-off shift and a page for a new recurrence, each reached by a link.
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+- **A shift is added by clicking a slot of the week on the customer page, or by dragging over slots of one
+  day.** It is added at once, with no form: a one-off shift from the hour of the first slot to the end of the
+  last, needing 1 cleaner and unassigned. Replaced: a form above the page, opened by the slot; before that, a
+  page for a new one-off shift and a page for a new recurrence.
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
-- **Removing asks first.** A customer, a cleaner, a shift, a recurrence and an absence are each removed only
-  after "Kyllä" is chosen in a question that opens above the page; "Ei", Escape or a click beside it leaves
-  everything as it was. The question is a `dialog` with the attribute `popover`, and needs no script.
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+- **A shift is made weekly in its popup:** ticking "Toistuu viikoittain" on a one-off shift makes it the first
+  shift of a recurrence on its weekday, with the following weeks made up to the horizon. Replaced: ticking it
+  in the form that added a shift.
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+- **Recurrences stand at the left of the week on the customer page,** in the margin of the centred page, in a
+  window of 110rem or wider, and below the week in a narrower one, as a table with a line for each: weekday,
+  time, last day if any, and "Muokkaa" and "Poista". How many cleaners one needs is shown in its popup and on
+  its shifts. Replaced: a table below the week; a tile for each recurrence; beside the week from 84rem, which
+  pushed the week off the centre, and above it in a narrower window.
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+- **A recurrence can be changed:** its times, how many cleaners it needs and its last day, in a popup. Its
+  shifts that have not begun follow; shifts after the last day are removed; when the last day is moved later
+  or taken away, the missing shifts are made up to the horizon. The weekday stays, and so do the assignments.
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+- **An absence is added on a calendar.** The page of a new absence shows a month; a click on a day, or a drag
+  over days, adds the absence at once, and the month is shown again with those days marked. Other months are
+  browsed to. Replaced: two fields for dates.
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+- **"Tallenna" is blue where it stands beside "Peruuta",** by the class `primary`.
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+- **A menu of the top bar closes on a click outside it,** by `public/menus.js`.
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+- **A popup keeps the page behind it still.** The popup of a shift, the popup of a recurrence and the question
+  before removing are each a `dialog` opened as a modal one: nothing behind it can be clicked or reached with
+  the keyboard. Each has a cross at its top right, which closes it as "Peruuta" or "Ei" does, and so do Escape
+  and a click beside it. A button opens and closes it by `command` and `commandfor`, without a script, in
+  Chrome 135, Firefox 144 and Safari 26.2 or newer; in an older browser `public/menus.js` does it. Replaced: a
+  `dialog` with the attribute `popover`, which left the page behind it in use.
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
+- **A cleaner is assigned only to a shift of a customer in one of the cleaner's cities.** The menu of a shift
+  leaves the others out, and sending one anyway is refused with a text. No requirement says this yet; one was
+  proposed. An assignment made before stays, also when the cities of the cleaner or the address change later.
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
+- **A database without cities gets them at its start.** When no cleaner has a city, every cleaner of
+  `seed/demo.json` found by username gets the cities the file gives; a fresh database gets them the same way.
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
+- **Absences stand at the right of the week on the cleaner page,** in the margin of the centred page, in a
+  window of 110rem or wider, and below the week in a narrower one. Replaced: a table above the week; beside the
+  week from 84rem, which pushed the week off the centre.
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+- **A shift on the schedule shows its city on a line of its own,** under the address without the city, on a
+  week, a month and a cleaner page. On a day the heading of the column names the city, in larger letters, and
+  the shift does not. Replaced: the city as the end of the address on a week; the city on the shifts of a day
+  as well.
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+- **Removing asks first.** A customer, a cleaner, a shift, a recurrence, an absence and a regular cleaner are
+  each removed only after "Kyllä" is chosen in a question that opens as a popup; "Ei", the cross, Escape or a
+  click beside it leaves everything as it was. The buttons that remove a customer and a cleaner stand on the
+  page that changes them, under the form. Replaced: those two buttons on the pages of the customer and of the
+  cleaner.
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
-- **A week always shows the hours 06:00 to 18:00,** `weekFirstHour` and `weekLastHour`, on the schedule, a
-  customer page and a cleaner page, also when it has no shifts; an hour outside them shows only when a shift
-  begins there. A day shows the hours of its shifts as before. Replaced: a week from its first beginning to
-  its last end.
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+- **A shift stands in the hour it begins in,** and in no other: a row of a grid of hours holds only the
+  shifts that begin in its hour, a count counts each shift once, and no shift shows twice. In a grid that
+  fits its window a shift that is alone in its column is still one block from its start down over its hours.
+  Replaced: a shift in every hour from its start to its end, as a stub in the later hours, which showed one
+  shift several times.
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+- **A grid of hours fits the window, and folds when it cannot.** The rows share the height the window leaves.
+  When the shifts make the grid higher or wider than that, each cell shows only how many shifts begin in it,
+  in the colour of unassigned when one of them is. A click on a row shows the shifts of that hour in a panel
+  that starts at the row and lies over the rows below; another click, or a click on another row, hides them.
+  No row changes its height (Rule 32), and a shift never shows above its hour. `fold.js` decides it in the
+  browser, at the start and when the window changes. Without the script the grid scrolls. Rejected: a number
+  set in `config/app.json`, which cannot know the window. Replaced: a row that grew to show its shifts and
+  pressed the other rows together; a panel above the row when there was more room there, which showed a
+  shift over earlier hours.
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+- **The heading row of a grid is only as high as its text,** and the rows under it share the rest of the
+  grid's height: `.grid thead th` has a set height and the cells of the rows under it have none, because
+  Firefox gives the spare height of a table to the rows without one. Replaced: a set height of 1.5rem on
+  every cell, under which the heading row took the spare height in Firefox.
+  [2026-12-01 11:01:56](DEVLOG/DEVLOG2.md#110156-the-heading-row-of-a-grid-is-only-as-high-as-its-text-in-firefox-too)
+- **A change of a page is looked at in Firefox and in Chrome,** because they lay a table out differently.
+  Replaced: Chrome only.
+  [2026-12-01 11:01:56](DEVLOG/DEVLOG2.md#110156-the-heading-row-of-a-grid-is-only-as-high-as-its-text-in-firefox-too)
+- **The text of a block is cut at the end of the block** when it is longer than the block's hours are high;
+  the grid is not folded for it. The times come first, then the address or the cleaners. Rejected: folding the
+  whole grid for one long text.
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+- **A cleaner is chosen in a chooser:** a search field with a list that shows five cleaners at a time. The
+  list opens below the field when the field is entered, is narrowed while a name is typed, and is drawn above
+  the popup, fixed to the window at the place of the field, so that it covers what is under it and moves
+  nothing, not the field either (Rule 32). A click on a name, or Enter, sends the choice at once, except in a
+  held seat, which asks first. Without the script the list always shows, with a button to send it. Replaced:
+  a dropdown menu of the browser, which opened upwards when there was more room there; a list in the flow of
+  the popup, which pushed the fields below it down; a name written into the field and a button "Määrää" to
+  send it.
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+- **A shift has a seat for each cleaner it needs,** and one for each cleaner assigned beyond that. The popup
+  of the shift shows every seat. A vacant seat is a chooser and assigns the cleaner chosen. A held seat shows
+  its cleaner as text beside the button "Vaihda"; the button lays a chooser over the name, and a choice opens
+  a question, "Vaihdetaanko", with the two names, "Vahvista" and "Peruuta". Only "Vahvista" swaps the two.
+  `seatsOf` in `src/domain/roster.ts` makes the seats. When nobody is free the held seats stand as names.
+  Replaced: one field for a free cleaner and a menu "Korvaa" for the cleaner to replace; a held seat that was
+  itself a chooser and swapped at one click.
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+- **An unassigned shift on the customer page has a button that assigns:** a person with a plus, named "Määrää
+  siivooja", before the pencil. It opens the popup of the shift with the first vacant seat entered and its
+  list open, so that one click leads to the names. On a block the click anywhere belongs to this button, and
+  the pencil keeps its own. Rejected: a second popup with the seats only, which would hold the same forms
+  twice.
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+- **Nothing moves when something opens (Rule 32).** The list of a chooser and the shifts of an unfolded row
+  lie above what is under them; a note is changed in a popup; the last day of a new recurrence has its place
+  beside "Toistuu viikoittain" before the box is ticked, and only shows then. The menus of the top bar and
+  the popups already lay above the page.
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+- **A number in a form has the buttons − and + beside it,** each as high and as wide as the field is high, in
+  place of the arrows of the browser: how many cleaners a shift or a recurrence needs. Without the script the
+  arrows of the browser stay.
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+- **A shift on the schedule shows no cleaners.** Its address is a link to the customer for the supervisor.
+  The cleaners of a shift show on the customer page only. Replaced: the cleaners on the shifts of a day; an
+  address without a link in the later hours of a shift, which no longer show the shift.
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+- **A customer has regular cleaners,** listed in the right margin of the customer page, where they are added
+  by a chooser and removed. Every new shift of the customer, added by hand or made by a recurrence, gets the
+  regular cleaners whom nothing blocks and who work in its city, in the order they were made regular, until
+  it has the cleaners it needs. Shifts that exist already are not touched. `makeShift` in
+  `src/domain/roster.ts` is the one place that adds a shift. Rejected: assigning a regular cleaner who is
+  blocked, which the database refuses.
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+- **A password can be made by a button,** "Luo", beside the password field of a cleaner: 10 characters, at
+  least one small letter, one capital, one digit and one sign, drawn in the browser and shown in the field as
+  plain text, so that it can be handed on. The length and the characters are the settings `generatedLength`
+  and `generatedSets`. A customer has no account, so the form of a customer has no such button.
+  [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
+- **A recurrence is listed by its weekday in the plural:** "Tiistaisin", "Tisdagar", "Tuesdays", the texts
+  `weekdays`. Replaced: the weekday in the singular.
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+- **The absences of a cleaner are red on the schedule of that cleaner:** the columns of the absent days on a
+  week, on the cleaner page and for the cleaner signed in, and the days on a month. `scheduleOf` reads them for
+  every schedule of one cleaner. The colour is `--danger`. Replaced: marked on the calendar of absences only,
+  in the colour of unassigned.
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+- **The customer page and the cleaner page are centred like every other page,** 72rem wide at most; the list
+  beside the week takes the margin and moves nothing. Replaced: pages as wide as the schedule.
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+- **A grid of hours always shows 08:00 to 18:00** (Requirement 47), `scheduleFirstHour` and `scheduleLastHour`:
+  ten rows, the last of 17:00, on a day and a week of the schedule, a customer page and a cleaner page, also
+  without shifts. An hour outside them shows only when a shift lies there, so that no shift is hidden. Replaced:
+  a week from its first beginning to its last end; a week from 06:00 with a row of 18:00, and a day with the
+  hours of its shifts only.
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
-- **A cleaner has a city,** asked when the cleaner is added or changed, shown in the list and on the cleaner
-  page, and kept in the table `cleaner_home`. The demo data gives each cleaner one of the customers' cities.
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
+- **A cleaner has the cities they work in:** none, one or several, ticked among the cities of the customers when
+  the cleaner is added or changed, shown in the list and on the cleaner page, and kept in the table
+  `cleaner_city`. The demo data gives each cleaner the cities of the customers they are assigned to, one to
+  six. Replaced: one city for each cleaner, typed into a field and kept in the table `cleaner_home`; cities
+  that did not limit who can be assigned.
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
+  [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
 - **The lists of customers and cleaners can be narrowed to a city,** by a menu beside the search with "Kaikki"
-  first. A customer's city is read from the address, a cleaner's is their own.
+  first. A customer's city is read from the address; a cleaner stays when the city is one of theirs.
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
+  [2026-12-01 01:03:58](DEVLOG/DEVLOG2.md#010358-shifts-and-absences-are-added-by-click-and-drag-a-shift-is-changed-in-a-popup-and-a-cleaner-has-cities)
 - **The kind of a shift is a stripe of colour at its left on the customer page:** `--accent` for a recurring
   shift, `--oneoff` for a one-off shift. The background keeps telling unassigned, ongoing and ended.
   [2026-11-30 23:40:54](DEVLOG/DEVLOG1.md#234054-lists-are-searched-while-typing-and-sorted-by-their-headings-and-a-customer-page-shows-a-week-and-notes)
@@ -201,11 +400,13 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-30 23:40:54](DEVLOG/DEVLOG1.md#234054-lists-are-searched-while-typing-and-sorted-by-their-headings-and-a-customer-page-shows-a-week-and-notes)
 - **A note is one text for each customer and each cleaner,** of at most `maxNotesLength` characters, seen and
   saved by the supervisor on that person's page. Without a note the page has the button "Lisää muistiinpano",
-  which opens the field; a saved note stands as text under "Muistiinpano", with the button "Muokkaa
-  muistiinpanoa". Notes are kept in tables of their own, so that a database made before them needs no change,
-  and the demo data holds none. Replaced: a field that always showed.
+  which opens a popup with the field, "Tallenna" and "Peruuta"; a saved note stands as text under
+  "Muistiinpano", with the button "Muokkaa muistiinpanoa". Notes are kept in tables of their own, so that a
+  database made before them needs no change, and the demo data holds none. Replaced: a field that always
+  showed; a field that opened in its place and pushed the week down.
   [2026-11-30 23:40:54](DEVLOG/DEVLOG1.md#234054-lists-are-searched-while-typing-and-sorted-by-their-headings-and-a-customer-page-shows-a-week-and-notes)
   [2026-12-01 00:21:45](DEVLOG/DEVLOG2.md#002145-a-shift-is-added-by-a-slot-of-the-week-removing-asks-first-and-the-lists-are-narrowed-to-a-city)
+  [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
 - **Customer since is the day a customer is added.** The form of a new customer does not ask it; the form that
   changes a customer still does.
   [2026-11-30 23:40:54](DEVLOG/DEVLOG1.md#234054-lists-are-searched-while-typing-and-sorted-by-their-headings-and-a-customer-page-shows-a-week-and-notes)
@@ -236,10 +437,13 @@ an earlier one, the earlier one is named after it, with its own link.
   above a page further in is marked and stays a link. `places` in `config/app.json` says which item each page
   belongs to.
   [2026-11-30 20:53:18](DEVLOG/DEVLOG1.md#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls)
-- **Three style sheets:** `style.css` for every page, `bar.css` for the top bar and `grid.css` for the schedule,
-  to keep each within Rule 13. Replaced: two style sheets.
+- **Four style sheets:** `style.css` for every page, `bar.css` for the top bar, `grid.css` for the schedule and
+  `planner.css` for the customer page and the cleaner page, to keep each within Rule 13. `sheets` in
+  `config/app.json` lists the sheets of each page. Replaced: two style sheets; three; one sheet for a page at
+  most.
   [2026-11-30 20:53:18](DEVLOG/DEVLOG1.md#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls)
   [2026-11-30 21:24:33](DEVLOG/DEVLOG1.md#212433-the-schedule-is-browsed-by-day-week-and-month-and-the-clock-is-in-the-top-bar)
+  [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
 - **The demo customers are homes** in Helsinki, Espoo, Vantaa, Kauniainen, Nurmijärvi, Kerava, Tuusula and
   Järvenpää, 120 of them. Replaced: 40 business customers.
   [2026-11-30 18:19:07](DEVLOG/DEVLOG1.md#181907-the-landing-page-shows-a-clock-and-a-snapshot-dates-have-one-form-and-demo-customers-are-homes)

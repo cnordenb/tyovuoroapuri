@@ -6,9 +6,10 @@
 <title>{{t title page}} – {{t app.name}}</title>
 <link rel="stylesheet" href="{{base}}/style.css?v={{version}}">
 <link rel="stylesheet" href="{{base}}/bar.css?v={{version}}">
-{{#if sheet}}<link rel="stylesheet" href="{{base}}{{sheet}}?v={{version}}">{{/if}}
+{{#each sheets}}<link rel="stylesheet" href="{{base}}{{path}}?v={{version}}">{{/each}}
 <script type="module" src="{{base}}/clock.js?v={{version}}"></script>
-{{#if script}}<script type="module" src="{{base}}{{script}}?v={{version}}"></script>{{/if}}
+<script type="module" src="{{base}}/menus.js?v={{version}}"></script>
+{{#each scripts}}<script type="module" src="{{base}}{{path}}?v={{version}}"></script>{{/each}}
 </head>
 <body>
 <header>

@@ -75,3 +75,5 @@ Rule 29: A requirement must be evaluable with yes or no.
 Rule 30: A requirement may not be a non-functional requirement.
 
 Rule 31: Must have strict data-code separation. No data may occur in code.
+
+Rule 32: No user-hostile user interface. Whenever something opens or expands, it is not allowed to cause itself nor other UI components to resize or move on the screen.

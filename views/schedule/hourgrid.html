@@ -1,16 +1,16 @@
-{{#if rows}}
+{{#if columns}}
 <div class="scroll">
-<table id="schedule" class="grid">
+<table id="schedule" class="grid hours">
 <thead>
 <tr>
 <th scope="col">{{t shift.time}}</th>
 {{#each columns}}
 {{#if date}}
-<th scope="col"{{#if today}} aria-current="date"{{/if}}>
+<th scope="col"{{#if today}} aria-current="date"{{/if}}{{#if off}} class="off"{{/if}}>
 <a href="{{base}}/day/{{path}}"><span class="day">{{t weekday weekday}}</span> {{date date}}</a>
 </th>
 {{else}}
-<th scope="col">{{#if city}}{{city}}{{else}}{{t schedule.elsewhere}}{{/if}}</th>
+<th scope="col" class="place">{{#if city}}{{city}}{{else}}{{t schedule.elsewhere}}{{/if}}</th>
 {{/if}}
 {{/each}}
 </tr>
@@ -18,14 +18,26 @@
 <tbody>
 {{#each rows}}
 <tr{{#if now}} class="now"{{/if}}>
-<th scope="row" class="time">{{hour}}:00</th>
+<th scope="row"><span class="hour">{{hour}}:00</span></th>
 {{#each cells}}
-<td{{#if today}} class="today"{{/if}}>
+<td class="{{#if today}}today{{/if}}{{#if off}} off{{/if}}">
+{{#if count}}
+<button type="button" class="count{{#if unassigned}} open{{/if}}">{{count}}
+<span class="unit">{{#if single}}{{t schedule.shift}}{{else}}{{t schedule.shifts}}{{/if}}</span></button>
+<div class="held">
 {{#each shifts}}{{view chip}}{{/each}}
-{{#if managed}}
-<button type="button" class="slot" popovertarget="newshift" data-date="{{date}}" data-start="{{hour}}:00"
-aria-label="{{t shift.add}}: {{day date}} {{hour}}:00"></button>
+</div>
 {{/if}}
+{{#if managed}}{{#if next}}
+<form method="post" action="{{base}}/customers/{{customer.id}}/shifts">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<input type="hidden" name="date" value="{{date}}">
+<input type="hidden" name="start_time" value="{{hour}}:00">
+<input type="hidden" name="end_time" value="{{next}}:00" data-end>
+<input type="hidden" name="cleaners_needed" value="1">
+<button class="slot" data-lane="{{date}}" aria-label="{{t shift.add}}: {{day date}} {{hour}}:00"></button>
+</form>
+{{/if}}{{/if}}
 </td>
 {{/each}}
 </tr>

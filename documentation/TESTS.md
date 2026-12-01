@@ -66,14 +66,15 @@ Functional completeness & correctness tests:
 - [Test 36](#test-36): row shows status of the next upcoming shift
 - [Test 37](#test-37): shift short of cleaners is unassigned
 - [Test 38](#test-38): row opens the customer's page
+- [Test 39](#test-39): a week shows the hours 08:00 to 18:00
 
 Accessibility tests:
 
 Maintainability tests:
 
-- [Test 39](#test-39): no comments in the code
-- [Test 40](#test-40): no function over 60 lines
-- [Test 41](#test-41): no data in the code
+- [Test 40](#test-40): no comments in the code
+- [Test 41](#test-41): no function over 60 lines
+- [Test 42](#test-42): no data in the code
 
 ## Test 1
 
@@ -183,7 +184,7 @@ The cleaner's page shows the new email after the change form is sent.
 Verify that the supervisor can remove a cleaner (Req. 29).
 
 ### Assertion expectation:
-The list of cleaners has one row fewer after the cleaner's remove form is sent.
+The list of cleaners has one row fewer after the remove form on the page that changes the cleaner is sent.
 
 ## Test 11
 
@@ -210,7 +211,7 @@ The cleaner's page lists one absence fewer after the absence's remove form is se
 ## Test 13
 
 ### File residence:
-`tests/customer.test.ts`, lines 35-38
+`tests/customer.test.ts`, lines 37-40
 
 ### Purpose:
 Verify that a customer page lists the upcoming shifts of the customer (Req. 11).
@@ -221,7 +222,7 @@ The first customer's page shows as many upcoming shifts as the fixture gives it 
 ## Test 14
 
 ### File residence:
-`tests/customer.test.ts`, lines 40-43
+`tests/customer.test.ts`, lines 42-45
 
 ### Purpose:
 Verify that a shift states how many cleaners it needs (Req. 16).
@@ -232,7 +233,7 @@ The "needed" cells of the second customer's page equal the `cleaners_needed` of 
 ## Test 15
 
 ### File residence:
-`tests/customer.test.ts`, lines 45-50
+`tests/customer.test.ts`, lines 47-52
 
 ### Purpose:
 Verify that the supervisor can assign a cleaner to a shift on the customer page (Req. 6).
@@ -243,18 +244,18 @@ After the assign form is sent with a free cleaner, the shift's "assigned" list h
 ## Test 16
 
 ### File residence:
-`tests/customer.test.ts`, lines 52-58
+`tests/customer.test.ts`, lines 54-60
 
 ### Purpose:
 Verify that the supervisor can reassign a shift to another cleaner on the customer page (Req. 6).
 
 ### Assertion expectation:
-After the assign form is sent with a cleaner to replace, the "assigned" list holds only the new cleaner.
+After the form of the held seat is sent with another cleaner, the "assigned" list holds only the new cleaner.
 
 ## Test 17
 
 ### File residence:
-`tests/customer.test.ts`, lines 60-66
+`tests/customer.test.ts`, lines 62-68
 
 ### Purpose:
 Verify that a cleaner is not assignable to a shift that overlaps another shift of theirs (Req. 20).
@@ -265,7 +266,7 @@ After the assign form is sent with such a cleaner, the "assigned" list still hol
 ## Test 18
 
 ### File residence:
-`tests/customer.test.ts`, lines 68-74
+`tests/customer.test.ts`, lines 70-76
 
 ### Purpose:
 Verify that a cleaner is not assignable to a shift during an absence of theirs (Req. 21).
@@ -276,29 +277,29 @@ After the assign form is sent with a cleaner absent that day, the shift's "assig
 ## Test 19
 
 ### File residence:
-`tests/customer.test.ts`, lines 76-81
+`tests/customer.test.ts`, lines 78-83
 
 ### Purpose:
 Verify that the supervisor can add a one-off shift to a customer (Req. 12).
 
 ### Assertion expectation:
-The customer's page shows one upcoming shift more after its form of a new shift is sent with a date.
+The customer's page shows one upcoming shift more after the form of one of its slots is sent.
 
 ## Test 20
 
 ### File residence:
-`tests/customer.test.ts`, lines 83-87
+`tests/customer.test.ts`, lines 85-89
 
 ### Purpose:
 Verify that the supervisor can add a weekly recurring shift to a customer (Req. 13).
 
 ### Assertion expectation:
-Sent with "repeat", that form gives one recurring shift in this week and each week up to the horizon, none after.
+A shift changed with "repeat" gives one recurring shift in this week and each week up to the horizon, none after.
 
 ## Test 21
 
 ### File residence:
-`tests/customer.test.ts`, lines 89-95
+`tests/customer.test.ts`, lines 91-97
 
 ### Purpose:
 Verify that a weekly recurring shift goes on being made as time passes (Req. 13).
@@ -309,18 +310,18 @@ A week later it shows one in that week and in each week up to the new horizon, a
 ## Test 22
 
 ### File residence:
-`tests/customer.test.ts`, lines 97-103
+`tests/customer.test.ts`, lines 99-104
 
 ### Purpose:
 Verify that the supervisor can change a shift (Req. 14).
 
 ### Assertion expectation:
-The customer's first upcoming shift shows the new start time after the change form is sent.
+The customer's first upcoming shift shows the new start time after its form of changes is sent.
 
 ## Test 23
 
 ### File residence:
-`tests/customer.test.ts`, lines 105-110
+`tests/customer.test.ts`, lines 106-111
 
 ### Purpose:
 Verify that the supervisor can remove a shift (Req. 15).
@@ -331,7 +332,7 @@ The customer's page shows one upcoming shift fewer after the shift's remove form
 ## Test 24
 
 ### File residence:
-`tests/customer.test.ts`, lines 112-117
+`tests/customer.test.ts`, lines 113-118
 
 ### Purpose:
 Verify that the supervisor can add a customer (Req. 24).
@@ -342,7 +343,7 @@ The overview has one row more after the form of a new customer is sent.
 ## Test 25
 
 ### File residence:
-`tests/customer.test.ts`, lines 119-124
+`tests/customer.test.ts`, lines 120-125
 
 ### Purpose:
 Verify that the supervisor can change a customer (Req. 25).
@@ -353,13 +354,13 @@ The customer's page shows the new address after the change form is sent.
 ## Test 26
 
 ### File residence:
-`tests/customer.test.ts`, lines 126-131
+`tests/customer.test.ts`, lines 127-132
 
 ### Purpose:
 Verify that the supervisor can remove a customer (Req. 26).
 
 ### Assertion expectation:
-The overview has one row fewer after the customer's remove form is sent.
+The overview has one row fewer after the remove form on the page that changes the customer is sent.
 
 ## Test 27
 
@@ -496,6 +497,17 @@ Following the link of the first customer's row gives a page that holds that cust
 ## Test 39
 
 ### File residence:
+`tests/periods.test.ts`, lines 8-11
+
+### Purpose:
+Verify that a schedule with time of day slots shows 08:00 to 18:00 (Req. 47).
+
+### Assertion expectation:
+A week without shifts has exactly the ten rows 08:00, 09:00 and so on to 17:00, whose slot ends at 18:00.
+
+## Test 40
+
+### File residence:
 `tests/rules.test.ts`, lines 51-56
 
 ### Purpose:
@@ -504,7 +516,7 @@ Enforce that the code has no comments (Rule 10).
 ### Assertion expectation:
 No `.ts` file in `src/` or `tests/` has a comment, and no `.sql`, `.html` or `.css` file a comment mark.
 
-## Test 40
+## Test 41
 
 ### File residence:
 `tests/rules.test.ts`, lines 58-61
@@ -515,7 +527,7 @@ Enforce that no function exceeds 60 lines of code (Rule 11).
 ### Assertion expectation:
 No function in a `.ts` file of `src/` or `tests/` spans more than 60 lines; the failure names the file.
 
-## Test 41
+## Test 42
 
 ### File residence:
 `tests/rules.test.ts`, lines 63-65

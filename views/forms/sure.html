@@ -1,12 +1,13 @@
 <form method="post" action="{{base}}/{{what}}s/{{id}}/remove">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
-<button type="button" class="danger" popovertarget="sure-{{what}}-{{id}}">{{t remove what}}</button>
-<dialog class="sure" popover id="sure-{{what}}-{{id}}">
+<button type="button" class="danger" commandfor="sure-{{what}}-{{id}}" command="show-modal">{{t remove what}}</button>
+<dialog class="sure" id="sure-{{what}}-{{id}}" closedby="any">
 <p>{{t sure what}}</p>
 <p class="actions">
 <button class="danger">{{t confirm.yes}}</button>
-<button type="button" popovertarget="sure-{{what}}-{{id}}" popovertargetaction="hide"
-autofocus>{{t confirm.no}}</button>
+<button type="button" commandfor="sure-{{what}}-{{id}}" command="close" autofocus>{{t confirm.no}}</button>
 </p>
+<button type="button" class="shut" commandfor="sure-{{what}}-{{id}}" command="close"
+aria-label="{{t form.close}}">×</button>
 </dialog>
 </form>

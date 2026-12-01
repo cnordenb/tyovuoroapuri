@@ -1,0 +1,261 @@
+main:has(> .planner) {
+  padding-inline: 1rem;
+}
+
+main:has(> .planner) > * {
+  align-self: center;
+  width: min(100%, 72rem);
+}
+
+main > .planner {
+  --side: 21rem;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 0 1.5rem;
+  width: 100%;
+  max-width: 72rem;
+}
+
+.planner > div,
+.week {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.planner > div {
+  min-height: 28rem;
+}
+
+.planner > div > * {
+  flex: none;
+}
+
+.planner > div > .week {
+  flex: 1 0 0;
+}
+
+main:has(> .planner) > h1 {
+  margin-block: 0 0.5rem;
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: baseline;
+}
+
+.planner h2 {
+  margin: 0.25rem 0;
+}
+
+.planner p {
+  margin: 0 0 0.25rem;
+}
+
+.planner .period {
+  min-width: 9rem;
+}
+
+.planner .grid:not(.folded) {
+  min-width: 46rem;
+}
+
+@media (min-width: 110rem) {
+  main > .planner {
+    display: grid;
+    flex: 1 0 0;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(var(--side), 1fr) minmax(0, 72rem) minmax(var(--side), 1fr);
+    max-width: none;
+    min-height: 28rem;
+  }
+
+  .planner > div {
+    grid-row: 1;
+    grid-column: 2;
+    min-height: 0;
+  }
+
+  .planner > aside {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: start;
+    justify-self: end;
+    max-width: 100%;
+    max-height: 100%;
+    overflow: auto;
+  }
+
+  .planner.right > aside,
+  .planner > .right {
+    grid-column: 3;
+    justify-self: start;
+  }
+
+  .planner > .right {
+    width: var(--side);
+  }
+}
+
+aside table {
+  font-size: 0.875rem;
+}
+
+aside th,
+aside td {
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+aside td button {
+  min-height: 0;
+  padding: 0.125rem 0.5rem;
+}
+
+td.actions,
+td.actions > form {
+  display: flex;
+  gap: 0.25rem;
+}
+
+dialog h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+dialog .fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+}
+
+dialog .fields > * {
+  grid-column: 1 / -1;
+}
+
+dialog .fields > label:has([type="time"]),
+dialog .fields > .check,
+dialog .fields > .until {
+  grid-column: auto;
+}
+
+dialog .fields > .check {
+  align-self: center;
+  margin: 0;
+}
+
+dialog .fields > button {
+  justify-self: start;
+}
+
+.seat {
+  margin: 0 0 0.5rem;
+}
+
+.choose select {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.choose option {
+  padding: 0.25rem 0.75rem;
+}
+
+.choose .seek {
+  width: 100%;
+}
+
+.choose:not(.ready) .seek,
+.choose.ready:not(:focus-within) select,
+.seat:not(:has(.ready)) .swap,
+.seat:has(.ready) > .send {
+  display: none;
+}
+
+.taken:has(.ready) {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.holder {
+  flex: 1;
+  min-width: 0;
+}
+
+.taken .ready {
+  position: absolute;
+  inset: 0;
+}
+
+.taken:not(.swapping) .ready {
+  visibility: hidden;
+}
+
+#regulars {
+  max-width: 21rem;
+  padding: 0;
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+#regulars li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.125rem 0;
+}
+
+#regulars form > button {
+  min-height: 0;
+  padding: 0.125rem 0.5rem;
+}
+
+aside .seat {
+  max-width: 21rem;
+  margin-bottom: 1rem;
+}
+
+.choose.ready select {
+  position: fixed;
+  z-index: 2;
+}
+
+.stepper {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.stepper input {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepper button {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.stepper:not(.ready) button {
+  display: none;
+}
+
+.stepper.ready input {
+  appearance: textfield;
+}
+
+.stepper.ready input::-webkit-inner-spin-button {
+  appearance: none;
+}

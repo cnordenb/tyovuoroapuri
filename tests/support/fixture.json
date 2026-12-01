@@ -8,7 +8,7 @@
   "cleaners": [
     {
       "name": "Aino Koesiivooja",
-      "city": "Helsinki",
+      "cities": ["Helsinki", "Espoo", "Vantaa"],
       "phone": "000 000 0001",
       "email": "aino@example.com",
       "username": "aino",
@@ -17,7 +17,7 @@
     },
     {
       "name": "Bertil Provstädare",
-      "city": "Espoo",
+      "cities": ["Espoo"],
       "phone": "000 000 0002",
       "email": "bertil@example.com",
       "username": "bertil",
@@ -26,7 +26,7 @@
     },
     {
       "name": "Cecilia Testcleaner",
-      "city": "Vantaa",
+      "cities": ["Vantaa", "Helsinki"],
       "phone": "000 000 0003",
       "email": "cecilia@example.com",
       "username": "cecilia",

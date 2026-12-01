@@ -1,5 +1,5 @@
 [transaction.begin]
-BEGIN IMMEDIATE
+BEGIN
 
 [transaction.commit]
 COMMIT

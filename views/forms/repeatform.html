@@ -1,0 +1,28 @@
+<dialog class="pop" id="recurrence-{{id}}" closedby="any">
+<h2>{{t recurrence.change}}</h2>
+<form class="fields" method="post" action="{{base}}/recurrences/{{id}}/edit">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<label>{{t shift.start}}
+<input type="time" name="start_time" value="{{start_time}}" required>
+</label>
+<label>{{t shift.end}}
+<input type="time" name="end_time" value="{{end_time}}" required>
+</label>
+<label>{{t shift.needed}}
+<span class="stepper">
+<input type="number" name="cleaners_needed" value="{{cleaners_needed}}" min="1" required>
+<button type="button" data-step="-1" aria-label="{{t shift.fewer}}">−</button>
+<button type="button" data-step="1" aria-label="{{t shift.more}}">+</button>
+</span>
+</label>
+<label>{{t recurrence.until}}
+<input type="date" name="until_date" value="{{until_date}}">
+</label>
+<p class="actions">
+<button class="primary">{{t form.save}}</button>
+<button type="button" commandfor="recurrence-{{id}}" command="close">{{t form.cancel}}</button>
+</p>
+</form>
+<button type="button" class="shut" commandfor="recurrence-{{id}}" command="close"
+aria-label="{{t form.close}}">×</button>
+</dialog>

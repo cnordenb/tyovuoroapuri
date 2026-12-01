@@ -48,18 +48,18 @@ function worded(file: string): boolean {
   return all.some((node) => (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) && words.test(node.text))
 }
 
-test(function test_39_no_code_file_holds_a_comment() {
+test(function test_40_no_code_file_holds_a_comment() {
   const marked = Object.entries(rules.commentMarks).flatMap(([extension, mark]) => {
     return files(rules.codeFolders, extension).filter((file) => readText(file).includes(mark))
   })
   assert.deepEqual([...marked, ...files(rules.scriptFolders, rules.scriptExtension).filter(commented)], [])
 })
 
-test(function test_40_no_function_is_longer_than_the_rules_allow() {
+test(function test_41_no_function_is_longer_than_the_rules_allow() {
   const scripts = files(rules.scriptFolders, rules.scriptExtension)
   assert.deepEqual(scripts.filter((file) => longest(file) > rules.functionLines), [])
 })
 
-test(function test_41_no_text_stands_in_the_code() {
+test(function test_42_no_text_stands_in_the_code() {
   assert.deepEqual(files(rules.scriptFolders, rules.scriptExtension).filter(worded), [])
 })

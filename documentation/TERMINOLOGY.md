@@ -29,11 +29,13 @@ cleaners page - the supervisor's page that lists the cleaners
 search - to keep in the list of the customers page or the cleaners page only the rows that hold the words typed
 sort - to put the rows of such a list in the order of one of its columns, chosen by the heading of that column
 period - a day, a week from Monday to Sunday, or a month of the calendar
-city - the town of a customer's address, or the town a cleaner is from, e.g. "Kerava"
+city - the town of a customer's address, or a town a cleaner works in, e.g. "Kerava"
 location - a choice of city on the customers page or the cleaners page that keeps only the rows of that city
 schedule - the landing page: the shifts of a period laid out by time, each of them ended, ongoing or coming
 grid - the table of the schedule: hours by cities for a day, hours by days for a week, weeks by days for a month
 slot - a cell of the grid of a week: one hour of one day, e.g. Tuesday 09:00
+block - a shift drawn as one box over all the hours of its column that it fills
+fold - to show in each cell of a grid of hours only how many shifts it holds, because they do not fit the window
 tab - an item on the schedule that chooses its period: day, week or month
 browse - to move the schedule to the period before or after the one shown, or back to the present one
 week number - the number of a week in its year, counted as ISO 8601 counts it, e.g. "Viikko 49"
@@ -44,8 +46,14 @@ place - the item of the navigation that a page belongs to, `places` in config/ap
 one-off shift - a shift added by itself, for one date
 recurrence - a weekly recurring shift: a weekday and a time for which a shift is made for a customer every week
 absence - a range of dates during which a cleaner cannot have an assignment
-blocked - of a cleaner for a shift: not assignable, because of an overlapping shift of theirs or an absence
+blocked - of a cleaner for a shift: not assignable, because of an overlapping shift, an absence or the city
 free - of a cleaner for a shift: neither blocked nor already holding an assignment to it
+popup - a box that opens above a page, which cannot be used until the box is closed, e.g. to change a shift
+calendar - the grid of a month on which the supervisor adds an absence by picking its days
+chooser - the search field and the list of five names in which the supervisor picks the cleaner to assign
+seat - a place for one cleaner on a shift, held by a cleaner or vacant, shown in the popup of the shift
+stepper - the buttons − and + beside a number in a form, e.g. beside how many cleaners a shift needs
+regular cleaner - a cleaner preferred for a customer, put on each new shift of that customer when possible
 horizon - how many weeks ahead a recurrence makes its shifts, `horizonWeeks` in config/app.json
 note - a text that the supervisor keeps about one customer or one cleaner, e.g. "cannot work Mondays"
 kind - of a shift: whether it is a one-off shift or was made by a recurrence, each shown by a colour of its own

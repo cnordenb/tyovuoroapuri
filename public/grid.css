@@ -66,6 +66,7 @@
 
 .grid {
   min-width: 68rem;
+  height: 100%;
   table-layout: fixed;
   border-spacing: 0;
   border-collapse: separate;
@@ -92,7 +93,6 @@
 }
 
 .grid td {
-  height: 3rem;
   padding: 0.25rem;
 }
 
@@ -119,7 +119,8 @@ span.day {
 }
 
 .chip {
-  background: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  --fill: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  background: var(--fill);
 }
 
 .chip,
@@ -135,6 +136,7 @@ span.day {
 }
 
 .chip .time {
+  font-size: 0.875rem;
   white-space: normal;
 }
 
@@ -144,8 +146,9 @@ span.day {
 
 .grid .open,
 .legend .open {
+  --fill: color-mix(in srgb, var(--open) 28%, var(--paper));
   color: var(--ink);
-  background: color-mix(in srgb, var(--open) 28%, var(--paper));
+  background: var(--fill);
 }
 
 .grid .sum.open {
@@ -155,12 +158,14 @@ span.day {
 
 .grid .ended,
 .legend .ended {
-  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --fill: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  background: var(--fill);
 }
 
 .chip.ongoing,
 .legend .ongoing {
-  outline: 2px solid var(--accent);
+  --edge: var(--accent);
+  outline: 2px solid var(--edge);
   outline-offset: -2px;
 }
 
@@ -174,15 +179,17 @@ span.day {
 
 .recurring,
 .oneoff {
-  border-left: 0.5rem solid var(--accent);
+  --stripe: var(--accent);
+  border-left: 0.5rem solid var(--stripe);
 }
 
 .oneoff {
-  border-left-color: var(--oneoff);
+  --stripe: var(--oneoff);
 }
 
 .needs {
   display: block;
+  clear: both;
 }
 
 .assigned {
@@ -191,46 +198,163 @@ span.day {
   list-style: none;
 }
 
-.tend > form,
-.tend label {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0.25rem 0;
+.tend {
+  float: right;
+  min-height: 0;
+  padding: 0.125rem 0.25rem;
+  line-height: 1;
 }
 
-.tend .button,
-.tend select,
-.tend > form > button {
-  display: block;
-  width: 100%;
-  min-height: 2.25rem;
-  padding: 0.25rem 0.5rem;
+.tend .icon {
+  width: 1rem;
+  height: 1rem;
 }
 
-.tend .button {
-  margin-top: 0.25rem;
-  text-align: center;
+.edit {
+  mask-image: url("icons/edit.svg");
+}
+
+.plus {
+  mask-image: url("icons/assign.svg");
 }
 
 .grid td {
   position: relative;
+  z-index: 0;
 }
 
 .slot {
-  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
   width: 100%;
-  min-height: 2rem;
-  padding: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0 0.25rem;
+  overflow: hidden;
   font-size: 1.25rem;
+  line-height: 1;
   color: var(--accent);
+  user-select: none;
   background: none;
   border: 0;
 }
 
-td:not(:has(.chip)) > .slot {
+td:has(.chip) .slot {
+  text-align: right;
+}
+
+td:has(.slot) .chip {
+  margin-right: 0.75rem;
+}
+
+.fitted .alone {
+  position: absolute;
+  inset: 0.25rem 0.25rem auto;
+  height: 1rem;
+  padding-right: 0.25rem;
+  margin: 0;
+  overflow: hidden;
+}
+
+.fitted td:has(.slot) .alone {
+  right: 1rem;
+}
+
+.fitted td:has(.alone) {
+  z-index: 1;
+}
+
+.hours tbody th,
+.folded td {
+  padding-block: 0;
+}
+
+.grid thead th {
+  height: 1px;
+  padding-block: 0.25rem;
+}
+
+.count {
+  display: none;
+  width: 100%;
+  min-height: 0;
+  padding: 0 0.25rem;
+  font-size: 0.875rem;
+  text-align: left;
+  border: 0;
+}
+
+.grid.folded {
+  min-width: 0;
+}
+
+.fitted .alone .tend::after {
   position: absolute;
   inset: 0;
-  height: 100%;
+  content: "";
+}
+
+.fitted .alone .assign ~ .tend {
+  position: relative;
+  z-index: 1;
+}
+
+.fitted .alone .assign ~ .tend::after {
+  content: none;
+}
+
+@media (max-width: 56rem) {
+  .grid th:first-child {
+    width: 4rem;
+  }
+
+  .unit {
+    display: none;
+  }
+}
+
+.folded tbody tr {
+  cursor: pointer;
+}
+
+.folded .count {
+  display: block;
+}
+
+.folded tr:not(.unfolded) td:has(.count) > :not(.count) {
+  display: none;
+}
+
+.folded .unfolded td {
+  z-index: 2;
+}
+
+.folded .unfolded .held {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  max-height: calc(var(--room) - 2px);
+  padding: 0.25rem;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 0.25rem;
+}
+
+.place {
+  font-size: 1.25rem;
+}
+
+.hour {
+  white-space: nowrap;
+}
+
+main > .scroll:has(.grid),
+.week > .scroll {
+  flex: 1 0 0;
+  min-height: 21rem;
 }
 
 .slot::before {
@@ -246,6 +370,36 @@ td:not(:has(.chip)) > .slot {
 .slot:hover::before,
 .slot:focus-visible::before {
   opacity: 1;
+}
+
+.slot.picked {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.city {
+  display: block;
+}
+
+.pick .slot {
+  display: flex;
+  align-items: start;
+  padding: 0.25rem 0.5rem;
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.pick td {
+  height: 4.5rem;
+  vertical-align: top;
+}
+
+.pick .slot::before {
+  content: none;
+}
+
+.grid .off,
+.legend .off {
+  background: color-mix(in srgb, var(--danger) 28%, var(--paper));
 }
 
 .mark {

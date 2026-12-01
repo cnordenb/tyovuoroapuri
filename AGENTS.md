@@ -6,10 +6,10 @@ customers, and each cleaner sees their own shifts. A demo prototype that holds f
 - Stack: TypeScript, run as it is by Node.js 22.18 or newer, with no runtime dependencies: `node:http` for the web
   server, `node:sqlite` for the SQLite database, `node:test` for the tests. `typescript` 5.9 only checks the types
   (`npm run check`). Never `npm install`; `npm ci` installs the three packages of the hand-written `package-lock.json`.
-  Three scripts run in the browser, `public/clock.js`, `public/finder.js` and `public/slots.js`, in plain
-  JavaScript; no test runs them.
+  Seven scripts run in the browser, `clock.js`, `menus.js`, `finder.js`, `slots.js`, `fold.js`, `chooser.js` and
+  `fields.js` in `public/scripts/`, in plain JavaScript; no test runs them.
 - No data in the code (Rule 31): texts are in `locales/`, pages in `views/`, SQL in `sql/`, settings in
-  `config/app.json`, demo data in `seed/`. Test 41 fails on a string of two words or more in a `.ts` file.
+  `config/app.json`, demo data in `seed/`. Test 42 fails on a string of two words or more in a `.ts` file.
 - Run the tests: `npm test`
 - Check the rules a script can check: `bash .github/scripts/check-rules.sh` (Git Bash on Windows)
 

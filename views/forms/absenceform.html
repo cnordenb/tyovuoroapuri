@@ -1,12 +1,44 @@
-<h1>{{t title.absenceform}}</h1>
-<form class="fields" method="post">
-<input type="hidden" name="csrf" value="{{account.csrf}}">
-<label>{{t absence.from}}
-<input type="date" name="from_date" value="{{values.from_date}}" required>
-</label>
-<label>{{t absence.to}}
-<input type="date" name="to_date" value="{{values.to_date}}" required>
-</label>
-<button>{{t form.save}}</button>
-</form>
+<h1>{{t title.absenceform}}: {{cleaner.name}}</h1>
+<p class="actions"><a href="{{base}}/cleaners/{{cleaner.id}}">{{t absence.back}}</a></p>
+<p>{{t absence.hint}}</p>
 {{#if error}}<p role="alert">{{t error error}}</p>{{/if}}
+<section class="week">
+{{view browse}}
+<div class="scroll">
+<table id="days" class="grid weeks pick">
+<thead>
+<tr>
+<th scope="col">{{t schedule.week}}</th>
+{{#each columns}}
+<th scope="col" class="day">{{t weekday weekday}}</th>
+{{/each}}
+</tr>
+</thead>
+<tbody>
+{{#each rows}}
+<tr>
+<th scope="row">{{week}}</th>
+{{#each cells}}
+{{#if outside}}
+<td class="outside"></td>
+{{else}}
+{{#if off}}
+<td class="off"><span class="number">{{number}}</span><span class="sum">{{t absence.mark}}</span></td>
+{{else}}
+<td{{#if today}} class="today"{{/if}}>
+<form method="post" action="{{base}}/cleaners/{{cleaner.id}}/absences/new">
+<input type="hidden" name="csrf" value="{{account.csrf}}">
+<input type="hidden" name="from_date" value="{{date}}">
+<input type="hidden" name="to_date" value="{{date}}" data-end>
+<button class="slot" aria-label="{{t absence.add}}: {{day date}}">{{number}}</button>
+</form>
+</td>
+{{/if}}
+{{/if}}
+{{/each}}
+</tr>
+{{/each}}
+</tbody>
+</table>
+</div>
+</section>
