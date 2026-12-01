@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
+import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
+import type { Server } from 'node:http'
 import { extname } from 'node:path'
 import type { Config } from './config.ts'
 import { readJson } from './config.ts'
@@ -7,11 +9,10 @@ import { clockOf, momentOf, showDate, weekdayOf } from './domain/dates.ts'
 import type { Clock, Moment } from './domain/dates.ts'
 import { digest } from './domain/password.ts'
 import { extendRecurrences } from './domain/roster.ts'
-import { plant } from './domain/seed.ts'
-import type { Seed } from './domain/seed.ts'
-import { notice, seconds } from './handlers/outcomes.ts'
-import { match } from './routes.ts'
-import type { Access } from './routes.ts'
+import { plant, toSeed } from './domain/seed.ts'
+import { notice } from './handlers/outcomes.ts'
+import { match, unasked } from './routes.ts'
+import type { Access, Asked } from './routes.ts'
 import { get, openStore } from './store.ts'
 import type { Store } from './store.ts'
 import { loadLocales, loadViews, renderPage, translate } from './template.ts'
@@ -19,7 +20,7 @@ import type { Locales, Model, Views } from './template.ts'
 import { reply, status } from './web.ts'
 import type { Reply, Request } from './web.ts'
 
-export type Account = {
+type Account = {
   id: number
   username: string
   language: string
@@ -49,7 +50,7 @@ export type Context = {
   clock: Clock
   form: URLSearchParams
   query: URLSearchParams
-  params: Record<string, number>
+  params: Asked
 }
 
 export type Outcome =
@@ -68,7 +69,7 @@ type Asset = { content: Buffer; type: string }
 function loadAssets(config: Config): Map<string, Asset> {
   const files = Object.entries(config.assets)
   const loaded = ([route, file]: [string, string]): [string, Asset] => {
-    return [route, { content: readFileSync(file), type: config.assetTypes[extname(file)] }]
+    return [route, { content: readFileSync(file), type: config.assetTypes[extname(file)] ?? config.pageType }]
   }
   return new Map(files.map(loaded))
 }
@@ -80,9 +81,9 @@ function versionOf(assets: Map<string, Asset>): string {
 }
 
 export async function openApp(config: Config, now: () => Date = () => new Date()): Promise<App> {
-  const store = await openStore(config.database, config.schema, config.queries)
+  const store = await openStore(config)
   const { date } = momentOf(now(), config.timeZone, config.defaultLanguage)
-  if (config.seed) await plant(config, store, readJson(config.seed) as Seed, date)
+  if (config.seed) await plant(config, store, toSeed(readJson(config.seed)), date)
   const assets = loadAssets(config)
   return {
     config,
@@ -93,6 +94,12 @@ export async function openApp(config: Config, now: () => Date = () => new Date()
     version: versionOf(assets),
     now,
   }
+}
+
+export async function closeApp(app: App, server: Server): Promise<void> {
+  server.close()
+  await once(server, 'close')
+  await app.store.close()
 }
 
 function decoded(segment: string): string {
@@ -120,7 +127,7 @@ async function contextOf(app: App, request: Request, route: string): Promise<Con
   const token = cookies[config.sessionCookie] ?? ''
   const [, ...asked] = request.url.split('?')
   const now = app.now()
-  const account = await get<Account>(store, 'session.account', { token_hash: digest(token), now: seconds(app) })
+  const account = await get<Account>(store, 'session.account', { token_hash: digest(token), now })
   return {
     app,
     account,
@@ -131,7 +138,7 @@ async function contextOf(app: App, request: Request, route: string): Promise<Con
     clock: clockOf(now, config.timeZone, config.defaultLanguage),
     form: request.form,
     query: new URLSearchParams(asked.join('?')),
-    params: {},
+    params: unasked,
   }
 }
 
@@ -193,13 +200,13 @@ function present(context: Context, outcome: Outcome): Reply {
   const { page } = outcome
   const linked = (paths: string[] = []) => paths.map((path) => ({ path }))
   const extras = { sheets: linked(config.sheets[page]), scripts: linked(config.scripts[page]) }
-  const where = { here: { [page]: true }, place: { [config.places[page]]: true }, ...extras }
+  const where = { here: { [page]: true }, place: { [config.places[page] ?? page]: true }, ...extras }
   const body = renderPage(app.views, page, { ...frame(context), ...where, ...outcome.model }, speech)
   return reply(config, outcome.status ?? status.ok, [['Content-Type', config.pageType]], body)
 }
 
 export async function respond(app: App, request: Request): Promise<Reply> {
-  const [path] = request.url.split('?')
+  const [path = ''] = request.url.split('?')
   const place = locate(app.config, path)
   if (!place) return reply(app.config, status.missing)
   const target = encodeURI(app.config.basePath) + place.route + request.url.slice(path.length)

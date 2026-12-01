@@ -67,14 +67,270 @@ Functional completeness & correctness tests:
 - [Test 37](#test-37): shift short of cleaners is unassigned
 - [Test 38](#test-38): row opens the customer's page
 - [Test 39](#test-39): a week shows the hours 08:00 to 18:00
+- [Test 40](#test-40): schedule is viewed by day week or month
+- [Test 41](#test-41): schedule is browsed to earlier days weeks and months
+- [Test 42](#test-42): schedule is browsed to later days weeks and months
+- [Test 43](#test-43): schedule of a day has a column for each city
+- [Test 44](#test-44): schedule of a week has a column for each day
+- [Test 45](#test-45): schedule of a month has a row for each week
+- [Test 46](#test-46): shift on the schedule shows the address of its customer
+- [Test 47](#test-47): shift on the schedule shows the city of its customer
+- [Test 48](#test-48): schedule marks the shift that is ongoing
+- [Test 49](#test-49): period shown is named above the schedule
+- [Test 50](#test-50): landing page shows the supervisor a schedule
+- [Test 51](#test-51): language is chosen from one dropdown menu
+- [Test 52](#test-52): menu of languages shows each flag and own name
+- [Test 53](#test-53): every page offers the three themes
+- [Test 54](#test-54): top bar shows the current date and time
+- [Test 55](#test-55): navigation marks the page the user is on
+- [Test 56](#test-56): date is written day month year in every language
+- [Test 57](#test-57): closed menu of the top bar shows only an icon or a flag
+- [Test 58](#test-58): signed out visitor is shown no navigation
+- [Test 59](#test-59): navigation of the supervisor leads to schedule customers and cleaners
+- [Test 60](#test-60): navigation of a cleaner leads to schedule and own shifts
+- [Test 61](#test-61): navigation marks the list of a page further in
+- [Test 62](#test-62): top bar shows the username of the signed in user
+- [Test 63](#test-63): signed in user signs out
+- [Test 64](#test-64): theme is chosen from one dropdown menu
+- [Test 65](#test-65): menu of themes shows each theme by its name
+- [Test 66](#test-66): chosen theme is remembered in the browser
+- [Test 67](#test-67): language of a signed out visitor is remembered in the browser
+- [Test 68](#test-68): user stays on the same page after choosing a language
+- [Test 69](#test-69): menus of the top bar mark the current choice
+- [Test 70](#test-70): pages are in finnish until another language is chosen
+- [Test 71](#test-71): title of a page names the page and the program
+- [Test 72](#test-72): failed sign in says that username or password is wrong
+- [Test 73](#test-73): failed sign in keeps the username that was typed
+- [Test 74](#test-74): username is refused after too many failed sign ins
+- [Test 75](#test-75): user is signed out when the session has run out
+- [Test 76](#test-76): address that leads nowhere says that the page was not found
+- [Test 77](#test-77): address that leads nowhere is answered as missing
+- [Test 78](#test-78): cleaner is told they have no right to a supervisor page
+- [Test 79](#test-79): page that refuses offers a link to the schedule
+- [Test 80](#test-80): alias address redirects to the address of the program
+- [Test 81](#test-81): schedule is viewed by year
+- [Test 82](#test-82): schedule is browsed to earlier and later years
+- [Test 83](#test-83): schedule is browsed back to the present period
+- [Test 84](#test-84): choice of the present period is marked
+- [Test 85](#test-85): tab leads to the period of the date shown
+- [Test 86](#test-86): week number is counted as iso 8601 counts it
+- [Test 87](#test-87): shift stands in the row of the hour it begins in
+- [Test 88](#test-88): hour outside the usual hours shows when a shift lies in it
+- [Test 89](#test-89): shift on the schedule shows its start and end time
+- [Test 90](#test-90): schedule marks the shifts that have ended
+- [Test 91](#test-91): schedule marks the unassigned shifts for the supervisor
+- [Test 92](#test-92): no shift is marked unassigned on the schedule of a cleaner
+- [Test 93](#test-93): schedule shows a legend that names its marks
+- [Test 94](#test-94): tooltip of a shift states whether it has begun
+- [Test 95](#test-95): present day is marked and headed by weekday and date
+- [Test 96](#test-96): row of the present hour is marked
+- [Test 97](#test-97): shift without a city stands in a last column of its own
+- [Test 98](#test-98): day without shifts says that it has none
+- [Test 99](#test-99): shift on the schedule does not show its cleaners
+- [Test 100](#test-100): address of a shift leads the supervisor to the customer page
+- [Test 101](#test-101): cleaner sees a schedule on the landing page
+- [Test 102](#test-102): schedule of a cleaner holds only their own shifts
+- [Test 103](#test-103): days of an absence are marked on the week of the absent cleaner
+- [Test 104](#test-104): number of a day in a month leads to that day
+- [Test 105](#test-105): crowded day of a month shows the number of its shifts
+- [Test 106](#test-106): crowded day of a month shows the number of its unassigned shifts
+- [Test 107](#test-107): days outside the month are left empty
+- [Test 108](#test-108): schedule of a year has a part for each month
+- [Test 109](#test-109): schedule of a year shows every day of the year
+- [Test 110](#test-110): name of a month in a year leads to that month
+- [Test 111](#test-111): month in a year shows the number of its shifts
+- [Test 112](#test-112): month in a year shows the number of its unassigned shifts
+- [Test 113](#test-113): day with a shift is marked in a year
+- [Test 114](#test-114): columns of a month in a year are headed by short weekdays
+- [Test 115](#test-115): supervisor searches the overview of customers
+- [Test 116](#test-116): supervisor searches the list of cleaners
+- [Test 117](#test-117): supervisor sorts the overview by a column heading
+- [Test 118](#test-118): supervisor sorts the cleaners by a column heading
+- [Test 119](#test-119): supervisor narrows the overview to one city
+- [Test 120](#test-120): supervisor narrows the cleaners to one city
+- [Test 121](#test-121): heading of a cleaner page says cleaner
+- [Test 122](#test-122): cleaner page shows the shifts of the cleaner in a week
+- [Test 123](#test-123): supervisor saves a note about a cleaner
+- [Test 124](#test-124): supervisor sets the cities a cleaner works in
+- [Test 125](#test-125): cleaner is not assigned in a city they do not work in
+- [Test 126](#test-126): clicking a day of a month adds an absence of that day
+- [Test 127](#test-127): address of a shift on a cleaner page leads to the customer page
+- [Test 128](#test-128): heading of a customer page says customer
+- [Test 129](#test-129): customer page shows the days of a week
+- [Test 130](#test-130): clicking a slot adds a shift of that hour
+- [Test 131](#test-131): shift added by a slot needs one cleaner
+- [Test 132](#test-132): only assignable cleaners are offered for a shift
+- [Test 133](#test-133): customer page has a row for each recurring shift
+- [Test 134](#test-134): row of a recurring shift shows weekday time and end date
+- [Test 135](#test-135): supervisor changes a recurring shift
+- [Test 136](#test-136): supervisor removes a recurring shift
+- [Test 137](#test-137): supervisor saves a note about a customer
+- [Test 138](#test-138): customer since of a new customer is the day it is added
+- [Test 139](#test-139): error of a form stands below its fields and button
+- [Test 140](#test-140): every popup has a button that closes it
+- [Test 141](#test-141): weekly recurring shift has its shifts made up to the horizon
+- [Test 142](#test-142): button that removes a customer stands on the page that changes the customer
+- [Test 143](#test-143): note is added and changed in a popup
+- [Test 144](#test-144): cleaner page shows cities phone email and username
+- [Test 145](#test-145): cleaner page lists only the absences that have not ended
+- [Test 146](#test-146): week of a cleaner page is browsed to another week
+- [Test 147](#test-147): days of an absence are marked in the week of a cleaner page
+- [Test 148](#test-148): no shift is marked unassigned on a cleaner page
+- [Test 149](#test-149): calendar is browsed to another month
+- [Test 150](#test-150): days of an absence are marked on the calendar
+- [Test 151](#test-151): day of an absence is not offered for a new absence
+- [Test 152](#test-152): calendar shows the month of an absence after it is added
+- [Test 153](#test-153): adding an absence frees the shifts of the cleaner on its days
+- [Test 154](#test-154): absence is not saved with a last day before its first
+- [Test 155](#test-155): cities offered for a cleaner are the cities of the customers
+- [Test 156](#test-156): cleaner is not saved with a username that is taken
+- [Test 157](#test-157): cleaner added by the supervisor signs in
+- [Test 158](#test-158): empty password keeps the password of a cleaner
+- [Test 159](#test-159): removing a cleaner frees the shifts of the cleaner
+- [Test 160](#test-160): removing a cleaner removes the account of the cleaner
+- [Test 161](#test-161): cleaners page is shown after removing a cleaner
+- [Test 162](#test-162): page of a new cleaner is shown after adding the cleaner
+- [Test 163](#test-163): row of a cleaner shows cities phone email and username
+- [Test 164](#test-164): cleaners are listed by name until a heading is chosen
+- [Test 165](#test-165): overview row shows the address of the customer
+- [Test 166](#test-166): overview row shows the day of the next shift with its weekday
+- [Test 167](#test-167): customer without an upcoming shift says so in the overview
+- [Test 168](#test-168): customer without an upcoming shift has the status unassigned
+- [Test 169](#test-169): overview is ordered by the next shift within one status
+- [Test 170](#test-170): choosing the sorted heading turns the order
+- [Test 171](#test-171): sorted heading shows the direction of the sort
+- [Test 172](#test-172): list keeps its search when it is sorted
+- [Test 173](#test-173): list keeps its sort when it is searched
+- [Test 174](#test-174): search of several words keeps the rows that hold every word
+- [Test 175](#test-175): search does not tell capital letters from small
+- [Test 176](#test-176): search of the cleaners looks in the phone
+- [Test 177](#test-177): list with no row left says that nothing was found
+- [Test 178](#test-178): choice of location offers all and every city of its list
+- [Test 179](#test-179): row without a value comes last in both directions
+- [Test 180](#test-180): list of own shifts holds only upcoming shifts
+- [Test 181](#test-181): row of own shifts shows day time customer and address
+- [Test 182](#test-182): list of own shifts is ordered by time
+- [Test 183](#test-183): calendar has a link back to the cleaner page
+- [Test 184](#test-184): calendar says how an absence is added
+- [Test 185](#test-185): button that removes a cleaner stands on the page that changes the cleaner
+- [Test 186](#test-186): customer page shows address contact and customer since
+- [Test 187](#test-187): week of a customer page is browsed to another week
+- [Test 188](#test-188): customer page shows the week of a shift after it is added
+- [Test 189](#test-189): customer page marks the unassigned shifts
+- [Test 190](#test-190): ended shift on a customer page has no button that opens a popup
+- [Test 191](#test-191): customer page shows a legend that names each kind
+- [Test 192](#test-192): unassigned upcoming shift has a button that assigns
+- [Test 193](#test-193): customer page says how a shift is added
+- [Test 194](#test-194): customer page says when there are no regular cleaners
+- [Test 195](#test-195): supervisor adds a regular cleaner to a customer
+- [Test 196](#test-196): supervisor removes a regular cleaner from a customer
+- [Test 197](#test-197): only cleaners of the city are offered as regular cleaners
+- [Test 198](#test-198): new one off shift is assigned the regular cleaners
+- [Test 199](#test-199): shift made by a recurring shift is assigned the regular cleaners
+- [Test 200](#test-200): new shift is assigned no more regular cleaners than it needs
+- [Test 201](#test-201): customer page says when there are no recurring shifts
+- [Test 202](#test-202): popup of a one off shift has a tick box for weekly
+- [Test 203](#test-203): changing a recurring shift changes its shifts that have not begun
+- [Test 204](#test-204): earlier last day removes the later shifts of a recurring shift
+- [Test 205](#test-205): removing a recurring shift removes the shifts it made
+- [Test 206](#test-206): removing a customer removes the shifts of the customer
+- [Test 207](#test-207): customers page is shown after removing a customer
+- [Test 208](#test-208): page of a new customer is shown after adding it
+- [Test 209](#test-209): popup of a shift shows each assigned cleaner in a seat
+- [Test 210](#test-210): popup of a shift shows a vacant seat for each cleaner it lacks
+- [Test 211](#test-211): popup of a shift says when no cleaner is free
+- [Test 212](#test-212): button that removes a shift stands in its popup
+- [Test 213](#test-213): shift is not saved with an end before its start
+- [Test 214](#test-214): recurring shift is not saved with an end before its start
+- [Test 215](#test-215): shift is not saved as needing no cleaner
+- [Test 216](#test-216): customer is not saved without its details
+- [Test 217](#test-217): refused form keeps what was typed
+- [Test 218](#test-218): refused assignment says why
+- [Test 219](#test-219): refused assignment offers a link back to the customer page
+- [Test 220](#test-220): changing the time of a shift frees the cleaners it blocks
+- [Test 221](#test-221): regular cleaner on a customer page leads to the cleaner page
+- [Test 222](#test-222): question before removing is answered with a yes and a no button
+- [Test 223](#test-223): search narrows its list while the supervisor types
+- [Test 224](#test-224): choice of location narrows its list without a new page
+- [Test 225](#test-225): address of the page follows a search
+- [Test 226](#test-226): one off and recurring shifts have different colours
+- [Test 227](#test-227): dragging over slots adds a shift from the first to the last
+- [Test 228](#test-228): button of a shift opens a popup for changing it
+- [Test 229](#test-229): dragging over days adds an absence from the first to the last
+- [Test 230](#test-230): nothing is removed before the supervisor confirms it
+- [Test 231](#test-231): button that closes a popup stands at its top right
+- [Test 232](#test-232): page behind an open popup does not react
+- [Test 233](#test-233): popup closes when the user presses escape
+- [Test 234](#test-234): popup closes when the user clicks beside it
+- [Test 235](#test-235): cancel button closes a popup
+- [Test 236](#test-236): grid whose shifts do not fit the window is folded
+- [Test 237](#test-237): row of the present hour is unfolded when the page opens
+- [Test 238](#test-238): clicking a row of a folded grid unfolds only that row
+- [Test 239](#test-239): clicking the unfolded row folds it again
+- [Test 240](#test-240): grid shows every shift while expand all is ticked
+- [Test 241](#test-241): lone shift is drawn as a block over its hours
+- [Test 242](#test-242): button that assigns opens the list of free cleaners
+- [Test 243](#test-243): list of a chooser is narrowed while the supervisor types
+- [Test 244](#test-244): picking a cleaner in a vacant seat assigns the cleaner at once
+- [Test 245](#test-245): swapping a cleaner asks first and names both cleaners
+- [Test 246](#test-246): button fills in a generated password with a letter of every kind
+- [Test 247](#test-247): generated password is shown as readable text
+- [Test 248](#test-248): stepper raises the number of cleaners a shift needs
+- [Test 249](#test-249): last day of a new recurring shift shows only while weekly is ticked
+- [Test 250](#test-250): clicking the block of an assigned shift opens its popup
+- [Test 251](#test-251): answering no leaves the popup of the shift open
+- [Test 252](#test-252): menu of the top bar closes on a click outside it
+- [Test 253](#test-253): top bar stays in view when the content is scrolled
+- [Test 254](#test-254): sign in form is centred across the window
+- [Test 255](#test-255): name of the program stands in the middle of the top bar
+- [Test 256](#test-256): period shown is named in the middle
+- [Test 257](#test-257): every text is set in nunito sans bold
+- [Test 258](#test-258): font of the texts is loaded
+- [Test 259](#test-259): dark theme is white on dark blue
+- [Test 260](#test-260): light theme is dark blue on white
+- [Test 261](#test-261): automatic theme follows the setting of the system
+- [Test 262](#test-262): scrollbar is shown wherever a part scrolls
+- [Test 263](#test-263): save button is blue beside a cancel button
+- [Test 264](#test-264): recurring shifts stand at the left of the week in a wide window
+- [Test 265](#test-265): regular cleaners stand at the right of the week in a wide window
+- [Test 266](#test-266): absences stand at the right of the week in a wide window
+- [Test 267](#test-267): navigation stands in a side panel at the left
+- [Test 268](#test-268): side panel is a row under the top bar in a narrow window
+- [Test 269](#test-269): side panel stays in view when the content is scrolled
+- [Test 270](#test-270): open menu of the top bar lies over the content
+- [Test 271](#test-271): opening one menu of the top bar closes the other
+- [Test 272](#test-272): clock goes on without the page being loaded anew
+- [Test 273](#test-273): clock stands to the right of the name of the program
+- [Test 274](#test-274): sign in form stands above the middle of the height
+- [Test 275](#test-275): tabs stand in the middle of the line of the heading
+- [Test 276](#test-276): day in a year shows the number of its shifts in a wide window
+- [Test 277](#test-277): hourglass turns when a page is left
+- [Test 278](#test-278): no hourglass shows on a page that has loaded
+- [Test 279](#test-279): hourglass does not keep the user from clicking
+- [Test 280](#test-280): headings of a list stay in view when the list is scrolled
+- [Test 281](#test-281): status in the overview has one colour for assigned and another for unassigned
+- [Test 282](#test-282): item of the navigation of the page shown has a frame
+- [Test 283](#test-283): unfolded row has a frame
+- [Test 284](#test-284): popup is laid over a darkened page
 
 Accessibility tests:
 
 Maintainability tests:
 
-- [Test 40](#test-40): no comments in the code
-- [Test 41](#test-41): no function over 60 lines
-- [Test 42](#test-42): no data in the code
+- [Test 285](#test-285): no comments in the code
+- [Test 286](#test-286): no function over 60 lines
+- [Test 287](#test-287): no data in the code
+- [Test 288](#test-288): every table has a primary key
+- [Test 289](#test-289): every foreign key column starts an index
+- [Test 290](#test-290): every column has the type made for its value
+- [Test 291](#test-291): migration is applied only once
+- [Test 292](#test-292): no query uses a form the rules forbid
+- [Test 293](#test-293): every wait on the database has a limit
+- [Test 294](#test-294): every dependency is pinned to an exact version
+- [Test 295](#test-295): no code silences the compiler
+- [Test 296](#test-296): no promise is left adrift
+- [Test 297](#test-297): only errors are thrown
+- [Test 298](#test-298): no catch is empty
 
 ## Test 1
 
@@ -123,7 +379,7 @@ A cleaner's request for the page of a customer answers 403.
 ## Test 5
 
 ### File residence:
-`tests/access.test.ts`, lines 37-46
+`tests/access.test.ts`, lines 37-40
 
 ### Purpose:
 Verify that every page offers a choice between Finnish, Swedish and English (Req. 30).
@@ -134,7 +390,7 @@ One page of every kind reached by links, signed out, as a cleaner and as the sup
 ## Test 6
 
 ### File residence:
-`tests/access.test.ts`, lines 48-56
+`tests/access.test.ts`, lines 42-50
 
 ### Purpose:
 Verify that the chosen language is remembered for the user's account (Req. 31).
@@ -211,7 +467,7 @@ The cleaner's page lists one absence fewer after the absence's remove form is se
 ## Test 13
 
 ### File residence:
-`tests/customer.test.ts`, lines 37-40
+`tests/customer.test.ts`, lines 30-33
 
 ### Purpose:
 Verify that a customer page lists the upcoming shifts of the customer (Req. 11).
@@ -222,7 +478,7 @@ The first customer's page shows as many upcoming shifts as the fixture gives it 
 ## Test 14
 
 ### File residence:
-`tests/customer.test.ts`, lines 42-45
+`tests/customer.test.ts`, lines 35-38
 
 ### Purpose:
 Verify that a shift states how many cleaners it needs (Req. 16).
@@ -233,7 +489,7 @@ The "needed" cells of the second customer's page equal the `cleaners_needed` of 
 ## Test 15
 
 ### File residence:
-`tests/customer.test.ts`, lines 47-52
+`tests/customer.test.ts`, lines 40-45
 
 ### Purpose:
 Verify that the supervisor can assign a cleaner to a shift on the customer page (Req. 6).
@@ -244,7 +500,7 @@ After the assign form is sent with a free cleaner, the shift's "assigned" list h
 ## Test 16
 
 ### File residence:
-`tests/customer.test.ts`, lines 54-60
+`tests/customer.test.ts`, lines 47-53
 
 ### Purpose:
 Verify that the supervisor can reassign a shift to another cleaner on the customer page (Req. 6).
@@ -255,7 +511,7 @@ After the form of the held seat is sent with another cleaner, the "assigned" lis
 ## Test 17
 
 ### File residence:
-`tests/customer.test.ts`, lines 62-68
+`tests/customer.test.ts`, lines 55-61
 
 ### Purpose:
 Verify that a cleaner is not assignable to a shift that overlaps another shift of theirs (Req. 20).
@@ -266,7 +522,7 @@ After the assign form is sent with such a cleaner, the "assigned" list still hol
 ## Test 18
 
 ### File residence:
-`tests/customer.test.ts`, lines 70-76
+`tests/customer.test.ts`, lines 63-69
 
 ### Purpose:
 Verify that a cleaner is not assignable to a shift during an absence of theirs (Req. 21).
@@ -277,7 +533,7 @@ After the assign form is sent with a cleaner absent that day, the shift's "assig
 ## Test 19
 
 ### File residence:
-`tests/customer.test.ts`, lines 78-83
+`tests/customer.test.ts`, lines 71-76
 
 ### Purpose:
 Verify that the supervisor can add a one-off shift to a customer (Req. 12).
@@ -288,7 +544,7 @@ The customer's page shows one upcoming shift more after the form of one of its s
 ## Test 20
 
 ### File residence:
-`tests/customer.test.ts`, lines 85-89
+`tests/customer.test.ts`, lines 78-82
 
 ### Purpose:
 Verify that the supervisor can add a weekly recurring shift to a customer (Req. 13).
@@ -299,7 +555,7 @@ A shift changed with "repeat" gives one recurring shift in this week and each we
 ## Test 21
 
 ### File residence:
-`tests/customer.test.ts`, lines 91-97
+`tests/customer.test.ts`, lines 84-90
 
 ### Purpose:
 Verify that a weekly recurring shift goes on being made as time passes (Req. 13).
@@ -310,7 +566,7 @@ A week later it shows one in that week and in each week up to the new horizon, a
 ## Test 22
 
 ### File residence:
-`tests/customer.test.ts`, lines 99-104
+`tests/customer.test.ts`, lines 92-97
 
 ### Purpose:
 Verify that the supervisor can change a shift (Req. 14).
@@ -321,7 +577,7 @@ The customer's first upcoming shift shows the new start time after its form of c
 ## Test 23
 
 ### File residence:
-`tests/customer.test.ts`, lines 106-111
+`tests/customer.test.ts`, lines 99-104
 
 ### Purpose:
 Verify that the supervisor can remove a shift (Req. 15).
@@ -332,7 +588,7 @@ The customer's page shows one upcoming shift fewer after the shift's remove form
 ## Test 24
 
 ### File residence:
-`tests/customer.test.ts`, lines 113-118
+`tests/customer.test.ts`, lines 106-111
 
 ### Purpose:
 Verify that the supervisor can add a customer (Req. 24).
@@ -343,7 +599,7 @@ The overview has one row more after the form of a new customer is sent.
 ## Test 25
 
 ### File residence:
-`tests/customer.test.ts`, lines 120-125
+`tests/customer.test.ts`, lines 113-118
 
 ### Purpose:
 Verify that the supervisor can change a customer (Req. 25).
@@ -354,7 +610,7 @@ The customer's page shows the new address after the change form is sent.
 ## Test 26
 
 ### File residence:
-`tests/customer.test.ts`, lines 127-132
+`tests/customer.test.ts`, lines 120-125
 
 ### Purpose:
 Verify that the supervisor can remove a customer (Req. 26).
@@ -412,7 +668,7 @@ With its tags and `{{...}}` taken out, no file in `views/` has a letter left.
 `tests/overview.test.ts`, lines 19-22
 
 ### Purpose:
-Verify that the supervisor sees an overview of customers, which is now on the customers page (Req. 1).
+Verify that the overview of customers is on a page of its own (Req. 51).
 
 ### Assertion expectation:
 Every customer of the fixture starts a row of the overview on the supervisor's page `/customers`.
@@ -497,7 +753,7 @@ Following the link of the first customer's row gives a page that holds that cust
 ## Test 39
 
 ### File residence:
-`tests/periods.test.ts`, lines 8-11
+`tests/periods.test.ts`, lines 35-38
 
 ### Purpose:
 Verify that a schedule with time of day slots shows 08:00 to 18:00 (Req. 47).
@@ -508,7 +764,2702 @@ A week without shifts has exactly the ten rows 08:00, 09:00 and so on to 17:00, 
 ## Test 40
 
 ### File residence:
-`tests/rules.test.ts`, lines 51-56
+`tests/periods.test.ts`, lines 40-48
+
+### Purpose:
+Verify that the schedule is viewed by day week or month (Req. 42; Draft 97).
+
+### Assertion expectation:
+On `/day`, `/week` and `/month` the marked tab reads "Päivä", "Viikko" and "Kuukausi".
+
+## Test 41
+
+### File residence:
+`tests/periods.test.ts`, lines 50-52
+
+### Purpose:
+Verify that the schedule is browsed to earlier days weeks and months (Req. 43; Draft 99, 101).
+
+### Assertion expectation:
+The "earlier" links lead to "maanantai 30.11.2026", "Viikko 48" and "marraskuu 2026".
+
+## Test 42
+
+### File residence:
+`tests/periods.test.ts`, lines 54-56
+
+### Purpose:
+Verify that the schedule is browsed to later days weeks and months (Req. 43).
+
+### Assertion expectation:
+The "later" links lead to "keskiviikko 02.12.2026", "Viikko 50" and "tammikuu 2027".
+
+## Test 43
+
+### File residence:
+`tests/periods.test.ts`, lines 58-62
+
+### Purpose:
+Verify that the schedule of a day has a column for each city (Req. 44; Draft 117).
+
+### Assertion expectation:
+The columns of the next day are "Espoo" and "Helsinki", in that order.
+
+## Test 44
+
+### File residence:
+`tests/periods.test.ts`, lines 64-70
+
+### Purpose:
+Verify that the schedule of a week has a column for each day (Req. 45; Draft 116).
+
+### Assertion expectation:
+The headings of the week link to its seven days, 30.11.2026 to 06.12.2026.
+
+## Test 45
+
+### File residence:
+`tests/periods.test.ts`, lines 72-76
+
+### Purpose:
+Verify that the schedule of a month has a row for each week (Req. 46; Draft 139, 140).
+
+### Assertion expectation:
+The rows of December 2026 link to the weeks 49, 50, 51, 52 and 53.
+
+## Test 46
+
+### File residence:
+`tests/periods.test.ts`, lines 78-82
+
+### Purpose:
+Verify that a shift on the schedule shows the address of its customer (Req. 48).
+
+### Assertion expectation:
+A shift of the next day holds "Koekatu 1, 00100".
+
+## Test 47
+
+### File residence:
+`tests/periods.test.ts`, lines 84-87
+
+### Purpose:
+Verify that a shift on the schedule shows the city of its customer (Req. 49).
+
+### Assertion expectation:
+A shift of the week holds "Helsinki" as its city.
+
+## Test 48
+
+### File residence:
+`tests/periods.test.ts`, lines 89-94
+
+### Purpose:
+Verify that the schedule marks the shift that is ongoing (Req. 50).
+
+### Assertion expectation:
+A shift added for 08:00 to 10:00 today is the one shift of the class `ongoing` at 08:00.
+
+## Test 49
+
+### File residence:
+`tests/periods.test.ts`, lines 96-99
+
+### Purpose:
+Verify that the period shown is named above the schedule (Req. 86; Draft 100).
+
+### Assertion expectation:
+The week of the stopped clock is named "Viikko 49".
+
+## Test 50
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 37-40
+
+### Purpose:
+Verify that the landing page shows the supervisor a schedule (Req. 1).
+
+### Assertion expectation:
+The heading of `/` reads "Aikataulu" for the supervisor.
+
+## Test 51
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 42-46
+
+### Purpose:
+Verify that the language is chosen from one dropdown menu (Req. 34).
+
+### Assertion expectation:
+One menu of the sign-in page holds the buttons of the languages.
+
+## Test 52
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 48-53
+
+### Purpose:
+Verify that the menu of languages shows each flag and own name (Req. 35).
+
+### Assertion expectation:
+Each language button holds its flag and its own name: "Suomi", "Svenska", "English".
+
+## Test 53
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 55-59
+
+### Purpose:
+Verify that every page offers the three themes (Req. 36).
+
+### Assertion expectation:
+No page reached by a visitor, a cleaner or the supervisor lacks the three theme buttons.
+
+## Test 54
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 61-64
+
+### Purpose:
+Verify that the top bar shows the current date and time (Req. 37).
+
+### Assertion expectation:
+The clock of the sign-in page reads "01.12.2026" and "08:00:00".
+
+## Test 55
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 66-70
+
+### Purpose:
+Verify that the navigation marks the page the user is on (Req. 38; Draft 252).
+
+### Assertion expectation:
+On `/customers` the navigation marks "Asiakkaat" as the current page, and nothing else.
+
+## Test 56
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 72-80
+
+### Purpose:
+Verify that the date is written day month year in every language (Req. 41).
+
+### Assertion expectation:
+The clock shows "01.12.2026" in Finnish, in Swedish and in English.
+
+## Test 57
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 82-86
+
+### Purpose:
+Verify that the closed menu of the top bar shows only an icon or a flag (Req. 84).
+
+### Assertion expectation:
+The summary of each of the two menus holds no text.
+
+## Test 58
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 88-91
+
+### Purpose:
+Verify that a signed-out visitor is shown no navigation (Draft 249).
+
+### Assertion expectation:
+The sign-in page has no side panel.
+
+## Test 59
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 93-97
+
+### Purpose:
+Verify that the navigation of the supervisor leads to schedule customers and cleaners (Draft 250).
+
+### Assertion expectation:
+On a customer page the side panel links to `/`, `/customers` and `/cleaners`.
+
+## Test 60
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 99-102
+
+### Purpose:
+Verify that the navigation of a cleaner leads to schedule and own shifts (Draft 251).
+
+### Assertion expectation:
+The side panel of a cleaner reads "Aikataulu" and "Omat työvuorot" only.
+
+## Test 61
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 104-108
+
+### Purpose:
+Verify that the navigation marks the list of a page further in (Draft 254).
+
+### Assertion expectation:
+On a customer page the link "Asiakkaat" is marked and still a link.
+
+## Test 62
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 110-114
+
+### Purpose:
+Verify that the top bar shows the username of the signed-in user (Draft 255).
+
+### Assertion expectation:
+The top bar holds "esimies" when the supervisor is signed in.
+
+## Test 63
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 116-120
+
+### Purpose:
+Verify that a signed-in user signs out (Draft 256).
+
+### Assertion expectation:
+After signing out, `/` sends the user to the sign-in page.
+
+## Test 64
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 122-126
+
+### Purpose:
+Verify that the theme is chosen from one dropdown menu (Draft 260).
+
+### Assertion expectation:
+One menu of the sign-in page holds the buttons of the themes.
+
+## Test 65
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 128-132
+
+### Purpose:
+Verify that the menu of themes shows each theme by its name (Draft 261).
+
+### Assertion expectation:
+The theme buttons read "Automaattinen", "Tumma" and "Vaalea".
+
+## Test 66
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 134-138
+
+### Purpose:
+Verify that the chosen theme is remembered in the browser (Draft 262).
+
+### Assertion expectation:
+After choosing the dark theme the next page has `data-theme="dark"`.
+
+## Test 67
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 140-144
+
+### Purpose:
+Verify that the language of a signed-out visitor is remembered in the browser (Draft 265).
+
+### Assertion expectation:
+After a visitor chooses Swedish the sign-in page is in Swedish.
+
+## Test 68
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 146-149
+
+### Purpose:
+Verify that a user stays on the same page after choosing a language (Draft 266).
+
+### Assertion expectation:
+Choosing a language on `/customers` leads back to `/customers`.
+
+## Test 69
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 151-155
+
+### Purpose:
+Verify that the menus of the top bar mark the current choice (Draft 267).
+
+### Assertion expectation:
+Each of the two menus marks exactly one button as current.
+
+## Test 70
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 157-160
+
+### Purpose:
+Verify that the pages are in Finnish until another language is chosen (Draft 272).
+
+### Assertion expectation:
+The sign-in page of a new visitor is in Finnish.
+
+## Test 71
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 162-166
+
+### Purpose:
+Verify that the title of a page names the page and the program (Draft 273).
+
+### Assertion expectation:
+The title of the sign-in page is "Kirjaudu sisään – Työvuoroapuri".
+
+## Test 72
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 168-170
+
+### Purpose:
+Verify that a failed sign-in says that username or password is wrong (Draft 307).
+
+### Assertion expectation:
+A wrong password answers "Väärä käyttäjätunnus tai salasana."
+
+## Test 73
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 172-174
+
+### Purpose:
+Verify that a failed sign-in keeps the username that was typed (Draft 308).
+
+### Assertion expectation:
+The page after a wrong password holds the username in its field.
+
+## Test 74
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 176-180
+
+### Purpose:
+Verify that a username is refused after too many failed sign-ins (Draft 309).
+
+### Assertion expectation:
+After five wrong passwords the right one answers "Liian monta yritystä."
+
+## Test 75
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 182-186
+
+### Purpose:
+Verify that a user is signed out when the session has run out (Draft 310).
+
+### Assertion expectation:
+A week later `/` sends the user to the sign-in page.
+
+## Test 76
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 188-191
+
+### Purpose:
+Verify that an address that leads nowhere says that the page was not found (Draft 312).
+
+### Assertion expectation:
+`/nowhere` answers "Sivua ei löytynyt."
+
+## Test 77
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 193-196
+
+### Purpose:
+Verify that an address that leads nowhere is answered as missing (Draft 312).
+
+### Assertion expectation:
+`/nowhere` answers with the status 404.
+
+## Test 78
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 198-201
+
+### Purpose:
+Verify that a cleaner is told they have no right to a supervisor page (Draft 313).
+
+### Assertion expectation:
+`/customers` answers a cleaner "Sinulla ei ole oikeutta tähän sivuun."
+
+## Test 79
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 203-206
+
+### Purpose:
+Verify that a page that refuses offers a link to the schedule (Draft 314).
+
+### Assertion expectation:
+The refusal links "Aikatauluun" to `/`.
+
+## Test 80
+
+### File residence:
+`tests/pages/bar.test.ts`, lines 208-213
+
+### Purpose:
+Verify that the alias address redirects to the address of the program (Req. 32).
+
+### Assertion expectation:
+A request for `/tyovuoroapuri/signin` is answered with the location `/ty%C3%B6vuoroapuri/signin`.
+
+## Test 81
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 43-46
+
+### Purpose:
+Verify that the schedule is viewed by year (Draft 93).
+
+### Assertion expectation:
+`/year` holds one list with the id `schedule`.
+
+## Test 82
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 48-56
+
+### Purpose:
+Verify that the schedule is browsed to earlier and later years (Draft 94, 102).
+
+### Assertion expectation:
+The "earlier" and "later" links of 2026 lead to "2025" and "2027".
+
+## Test 83
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 58-61
+
+### Purpose:
+Verify that the schedule is browsed back to the present period (Draft 95).
+
+### Assertion expectation:
+A week of 2027 links "Tämä viikko" to `/week`.
+
+## Test 84
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 63-66
+
+### Purpose:
+Verify that the choice of the present period is marked (Draft 96).
+
+### Assertion expectation:
+On `/week`, "Tämä viikko" is marked and not a link.
+
+## Test 85
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 68-72
+
+### Purpose:
+Verify that the tab leads to the period of the date shown (Draft 98).
+
+### Assertion expectation:
+On the day 02.12.2026 the tab "Viikko" leads to `/week/2026/12/02`.
+
+## Test 86
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 74-77
+
+### Purpose:
+Verify that a week number is counted as ISO 8601 counts it (Draft 103).
+
+### Assertion expectation:
+The week of 01.01.2027 is named "Viikko 53".
+
+## Test 87
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 79-85
+
+### Purpose:
+Verify that a shift stands in the row of the hour it begins in (Draft 104).
+
+### Assertion expectation:
+The rows of the next day that hold shifts are 09:00 and 10:00, although both shifts last two hours.
+
+## Test 88
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 91-94
+
+### Purpose:
+Verify that an hour outside the usual hours shows when a shift lies in it (Draft 105).
+
+### Assertion expectation:
+The first row of the week is 07:00, for the shift 07:00 to 09:00.
+
+## Test 89
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 96-99
+
+### Purpose:
+Verify that a shift on the schedule shows its start and end time (Draft 106).
+
+### Assertion expectation:
+A shift of the next day reads "09:00–11:00".
+
+## Test 90
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 101-105
+
+### Purpose:
+Verify that the schedule marks the shifts that have ended (Draft 107).
+
+### Assertion expectation:
+One shift of the week has the class `ended`: the one of the day before.
+
+## Test 91
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 107-110
+
+### Purpose:
+Verify that the schedule marks the unassigned shifts for the supervisor (Draft 108).
+
+### Assertion expectation:
+Four shifts of the week carry the mark "Avoin".
+
+## Test 92
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 112-116
+
+### Purpose:
+Verify that no shift is marked unassigned on the schedule of a cleaner (Draft 109).
+
+### Assertion expectation:
+The week of Bertil holds one shift and no mark, though that shift lacks a cleaner.
+
+## Test 93
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 118-122
+
+### Purpose:
+Verify that the schedule shows a legend that names its marks (Draft 111).
+
+### Assertion expectation:
+The legend of the week lists `open`, `ongoing` and `ended`.
+
+## Test 94
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 124-127
+
+### Purpose:
+Verify that the tooltip of a shift states whether it has begun (Draft 112).
+
+### Assertion expectation:
+The first shift of the next day has the title "Ei alkanut".
+
+## Test 95
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 129-133
+
+### Purpose:
+Verify that the present day is marked and headed by weekday and date (Draft 113, 115).
+
+### Assertion expectation:
+The one marked heading of the week reads "tiistai 01.12.2026".
+
+## Test 96
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 135-139
+
+### Purpose:
+Verify that the row of the present hour is marked (Draft 114).
+
+### Assertion expectation:
+The one row of the class `now` is 08:00.
+
+## Test 97
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 141-147
+
+### Purpose:
+Verify that a shift without a city stands in a last column of its own (Draft 118).
+
+### Assertion expectation:
+A shift at "Koeranta 9" puts the column "Muu" last.
+
+## Test 98
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 149-152
+
+### Purpose:
+Verify that a day without shifts says that it has none (Draft 119).
+
+### Assertion expectation:
+The day 15.12.2026 reads "Ei työvuoroja tällä ajanjaksolla."
+
+## Test 99
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 154-157
+
+### Purpose:
+Verify that a shift on the schedule does not show its cleaners (Draft 120).
+
+### Assertion expectation:
+The next day does not hold the name of Aino, who is assigned on it.
+
+## Test 100
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 159-164
+
+### Purpose:
+Verify that the address of a shift leads the supervisor to the customer page (Draft 121).
+
+### Assertion expectation:
+The address "Koekatu 1, 00100" links to the page of its customer.
+
+## Test 101
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 166-169
+
+### Purpose:
+Verify that a cleaner sees a schedule on the landing page (Draft 122).
+
+### Assertion expectation:
+The heading of `/` reads "Aikataulu" for a cleaner.
+
+## Test 102
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 171-175
+
+### Purpose:
+Verify that the schedule of a cleaner holds only their own shifts (Draft 123).
+
+### Assertion expectation:
+The week of Aino holds one upcoming shift, of the four there are.
+
+## Test 103
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 177-181
+
+### Purpose:
+Verify that the days of an absence are marked on the week of the absent cleaner (Draft 124).
+
+### Assertion expectation:
+Three headings of the week of Cecilia have the class `off`.
+
+## Test 104
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 183-187
+
+### Purpose:
+Verify that the number of a day in a month leads to that day (Draft 141).
+
+### Assertion expectation:
+In the month, "01" links to `/day/2026/12/01`.
+
+## Test 105
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 189-193
+
+### Purpose:
+Verify that a crowded day of a month shows the number of its shifts (Draft 142).
+
+### Assertion expectation:
+A day with five shifts reads "5 työvuoroa" and is the only one with a sum.
+
+## Test 106
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 195-199
+
+### Purpose:
+Verify that a crowded day of a month shows the number of its unassigned shifts (Draft 143).
+
+### Assertion expectation:
+That day reads "4 avointa".
+
+## Test 107
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 201-204
+
+### Purpose:
+Verify that the days outside the month are left empty (Draft 144).
+
+### Assertion expectation:
+December 2026 has four empty cells of the class `outside`.
+
+## Test 108
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 206-209
+
+### Purpose:
+Verify that the schedule of a year has a part for each month (Draft 145, 146).
+
+### Assertion expectation:
+The year holds twelve tables of days.
+
+## Test 109
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 211-214
+
+### Purpose:
+Verify that the schedule of a year shows every day of the year (Draft 147, 148).
+
+### Assertion expectation:
+The year 2026 holds 365 links to days.
+
+## Test 110
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 216-221
+
+### Purpose:
+Verify that the name of a month in a year leads to that month (Draft 149).
+
+### Assertion expectation:
+"joulukuu" links to `/month/2026/12/01`.
+
+## Test 111
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 223-228
+
+### Purpose:
+Verify that a month in a year shows the number of its shifts (Draft 150).
+
+### Assertion expectation:
+The sums of the months are "1 työvuoro" and "4 työvuoroa".
+
+## Test 112
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 230-235
+
+### Purpose:
+Verify that a month in a year shows the number of its unassigned shifts (Draft 151).
+
+### Assertion expectation:
+The open sums of the months are "1 avointa" and "3 avointa".
+
+## Test 113
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 237-241
+
+### Purpose:
+Verify that a day with a shift is marked in a year (Draft 152).
+
+### Assertion expectation:
+Four days of the year have the class `busy`.
+
+## Test 114
+
+### File residence:
+`tests/pages/calendar.test.ts`, lines 243-247
+
+### Purpose:
+Verify that the columns of a month in a year are headed by short weekdays (Draft 155).
+
+### Assertion expectation:
+The first seven headings read "ma", "ti", "ke", "to", "pe", "la", "su".
+
+## Test 115
+
+### File residence:
+`tests/pages/lists.test.ts`, lines 31-33
+
+### Purpose:
+Verify that the supervisor searches the overview of customers (Req. 52; Draft 234).
+
+### Assertion expectation:
+A search for "Eino" leaves only Eino Koekoti.
+
+## Test 116
+
+### File residence:
+`tests/pages/lists.test.ts`, lines 35-37
+
+### Purpose:
+Verify that the supervisor searches the list of cleaners (Req. 53).
+
+### Assertion expectation:
+A search for "Bertil" leaves only Bertil Provstädare.
+
+## Test 117
+
+### File residence:
+`tests/pages/lists.test.ts`, lines 39-42
+
+### Purpose:
+Verify that the supervisor sorts the overview by a column heading (Req. 55).
+
+### Assertion expectation:
+The heading "Nimi" orders the customers Eino, Fanny, Greta.
+
+## Test 118
+
+### File residence:
+`tests/pages/lists.test.ts`, lines 44-46
+
+### Purpose:
+Verify that the supervisor sorts the cleaners by a column heading (Req. 56).
+
+### Assertion expectation:
+The heading "Paikkakunnat" orders the cleaners Bertil, Aino, Cecilia.
+
+## Test 119
+
+### File residence:
+`tests/pages/lists.test.ts`, lines 48-50
+
+### Purpose:
+Verify that the supervisor narrows the overview to one city (Req. 57).
+
+### Assertion expectation:
+The city "Espoo" leaves only Fanny Provhem.
+
+## Test 120
+
+### File residence:
+`tests/pages/lists.test.ts`, lines 52-54
+
+### Purpose:
+Verify that the supervisor narrows the cleaners to one city (Req. 58).
+
+### Assertion expectation:
+The city "Espoo" leaves Aino and Bertil.
+
+## Test 121
+
+### File residence:
+`tests/pages/person.test.ts`, lines 13-16
+
+### Purpose:
+Verify that the heading of a cleaner page says cleaner (Req. 73; Draft 220).
+
+### Assertion expectation:
+The heading reads "Siivooja: Aino Koesiivooja".
+
+## Test 122
+
+### File residence:
+`tests/pages/person.test.ts`, lines 18-24
+
+### Purpose:
+Verify that a cleaner page shows the shifts of the cleaner in a week (Req. 74).
+
+### Assertion expectation:
+The page of Aino holds one upcoming shift.
+
+## Test 123
+
+### File residence:
+`tests/pages/person.test.ts`, lines 26-31
+
+### Purpose:
+Verify that the supervisor saves a note about a cleaner (Req. 75; Draft 298).
+
+### Assertion expectation:
+The saved note "Avain on naapurilla." stands on the page.
+
+## Test 124
+
+### File residence:
+`tests/pages/person.test.ts`, lines 33-39
+
+### Purpose:
+Verify that the supervisor sets the cities a cleaner works in (Req. 76).
+
+### Assertion expectation:
+After the change the cities of the cleaner read "Kerava".
+
+## Test 125
+
+### File residence:
+`tests/pages/person.test.ts`, lines 41-47
+
+### Purpose:
+Verify that a cleaner is not assigned in a city they do not work in (Req. 77).
+
+### Assertion expectation:
+Bertil, who works in Espoo, is not assigned to the shift in Vantaa.
+
+## Test 126
+
+### File residence:
+`tests/pages/person.test.ts`, lines 49-57
+
+### Purpose:
+Verify that clicking a day of a month adds an absence of that day (Req. 78).
+
+### Assertion expectation:
+Pressing the day 07.12.2026 adds an absence from and to that day.
+
+## Test 127
+
+### File residence:
+`tests/pages/person.test.ts`, lines 59-64
+
+### Purpose:
+Verify that the address of a shift on a cleaner page leads to the customer page (Draft 197).
+
+### Assertion expectation:
+The link of a shift on the cleaner page of Aino whose text starts the address of Eino leads to Eino.
+
+## Test 128
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 38-41
+
+### Purpose:
+Verify that the heading of a customer page says customer (Req. 59).
+
+### Assertion expectation:
+The heading reads "Asiakas: Eino Koekoti".
+
+## Test 129
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 43-46
+
+### Purpose:
+Verify that a customer page shows the days of a week (Req. 60).
+
+### Assertion expectation:
+The grid of the page has seven headings that link to days.
+
+## Test 130
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 48-51
+
+### Purpose:
+Verify that clicking a slot adds a shift of that hour (Req. 62).
+
+### Assertion expectation:
+Pressing the slot of 13:00 adds a shift "13:00–14:00".
+
+## Test 131
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 53-56
+
+### Purpose:
+Verify that a shift added by a slot needs one cleaner (Req. 64).
+
+### Assertion expectation:
+After pressing a slot the shifts of Fanny need "1" and "2" cleaners.
+
+## Test 132
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 58-62
+
+### Purpose:
+Verify that only assignable cleaners are offered for a shift (Req. 66).
+
+### Assertion expectation:
+The shift in Vantaa offers Aino only: Bertil works elsewhere, Cecilia is absent.
+
+## Test 133
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 64-68
+
+### Purpose:
+Verify that a customer page has a row for each recurring shift (Req. 67).
+
+### Assertion expectation:
+One weekly recurring shift gives one row.
+
+## Test 134
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 70-76
+
+### Purpose:
+Verify that the row of a recurring shift shows weekday time and end date (Req. 68; Draft 181).
+
+### Assertion expectation:
+The row begins "tiistaisin 13:00–15:00 29.12.2026".
+
+## Test 135
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 78-83
+
+### Purpose:
+Verify that the supervisor changes a recurring shift (Req. 69).
+
+### Assertion expectation:
+After the change the row reads "10:00–12:00".
+
+## Test 136
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 85-90
+
+### Purpose:
+Verify that the supervisor removes a recurring shift (Req. 70).
+
+### Assertion expectation:
+After the removal no row is left.
+
+## Test 137
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 92-97
+
+### Purpose:
+Verify that the supervisor saves a note about a customer (Req. 71; Draft 298).
+
+### Assertion expectation:
+The saved note "Avain on naapurilla." stands on the page.
+
+## Test 138
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 99-104
+
+### Purpose:
+Verify that the customer since of a new customer is the day it is added (Req. 72).
+
+### Assertion expectation:
+The row of the new customer holds "01.12.2026", not the date sent.
+
+## Test 139
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 106-110
+
+### Purpose:
+Verify that the error of a form stands below its fields and button (Req. 33).
+
+### Assertion expectation:
+In the refused form of a customer the alert comes after the end of the last form.
+
+## Test 140
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 112-115
+
+### Purpose:
+Verify that every popup has a button that closes it (Req. 81).
+
+### Assertion expectation:
+A customer page has as many `shut` buttons as it has popups.
+
+## Test 141
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 117-123
+
+### Purpose:
+Verify that a weekly recurring shift has its shifts made up to the horizon (Draft 185).
+
+### Assertion expectation:
+A recurrence from today has one shift in the week 7 weeks on and none in the week 9 weeks on.
+
+## Test 142
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 125-128
+
+### Purpose:
+Verify that the button that removes a customer stands on the page that changes the customer (Draft 189).
+
+### Assertion expectation:
+The only form of `/customers/1/edit` whose address ends in `remove` is `/customers/1/remove`.
+
+## Test 143
+
+### File residence:
+`tests/pages/planner.test.ts`, lines 130-133
+
+### Purpose:
+Verify that a note is added and changed in a popup (Draft 299).
+
+### Assertion expectation:
+The `dialog` with the id `notes` on the customer page of Eino holds the one form sent to `/notes`.
+
+## Test 144
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 66-69
+
+### Purpose:
+Verify that a cleaner page shows cities phone email and username (Draft 193).
+
+### Assertion expectation:
+The `dd` cells of Bertil read "Espoo", "000 000 0002", "bertil@example.com" and "bertil".
+
+## Test 145
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 71-77
+
+### Purpose:
+Verify that a cleaner page lists only the absences that have not ended (Draft 194).
+
+### Assertion expectation:
+A week later the page of Cecilia lists no absence: hers ended on 05.12.2026.
+
+## Test 146
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 79-82
+
+### Purpose:
+Verify that the week of a cleaner page is browsed to another week (Draft 195).
+
+### Assertion expectation:
+On the page of Aino "Seuraava →" leads to "Viikko 50".
+
+## Test 147
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 84-87
+
+### Purpose:
+Verify that the days of an absence are marked in the week of a cleaner page (Draft 196).
+
+### Assertion expectation:
+Three headings of the week on the page of Cecilia have the class `off`.
+
+## Test 148
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 89-92
+
+### Purpose:
+Verify that no shift is marked unassigned on a cleaner page (Draft 198).
+
+### Assertion expectation:
+The page of Bertil holds one upcoming shift and no mark, though that shift lacks a cleaner.
+
+## Test 149
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 94-97
+
+### Purpose:
+Verify that the calendar is browsed to another month (Draft 199).
+
+### Assertion expectation:
+On the calendar of Aino "Seuraava →" leads to "tammikuu 2027".
+
+## Test 150
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 99-102
+
+### Purpose:
+Verify that the days of an absence are marked on the calendar (Draft 200).
+
+### Assertion expectation:
+Three cells of the calendar of Cecilia have the class `off`.
+
+## Test 151
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 104-108
+
+### Purpose:
+Verify that the day of an absence is not offered for a new absence (Draft 201).
+
+### Assertion expectation:
+The calendar of Cecilia has no form for 03.12.2026, the first day of her absence.
+
+## Test 152
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 110-113
+
+### Purpose:
+Verify that the calendar shows the month of an absence after it is added (Draft 202).
+
+### Assertion expectation:
+Adding an absence of 15.12.2026 leads to an address that ends `/month/2026/12/15`.
+
+## Test 153
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 115-119
+
+### Purpose:
+Verify that adding an absence frees the shifts of the cleaner on its days (Draft 205).
+
+### Assertion expectation:
+After an absence of Aino on 02.12.2026 neither upcoming shift of Eino has a cleaner.
+
+## Test 154
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 121-123
+
+### Purpose:
+Verify that an absence is not saved with a last day before its first (Draft 292).
+
+### Assertion expectation:
+An absence from 03.12.2026 to 02.12.2026 answers with the status 422.
+
+## Test 155
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 125-129
+
+### Purpose:
+Verify that the cities offered for a cleaner are the cities of the customers (Draft 206).
+
+### Assertion expectation:
+The tick boxes of the form of a new cleaner are "Espoo", "Helsinki" and "Vantaa".
+
+## Test 156
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 131-134
+
+### Purpose:
+Verify that a cleaner is not saved with a username that is taken (Draft 207).
+
+### Assertion expectation:
+A new cleaner with the username "aino" answers "Käyttäjätunnus on jo käytössä."
+
+## Test 157
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 136-141
+
+### Purpose:
+Verify that a cleaner added by the supervisor signs in (Draft 208).
+
+### Assertion expectation:
+The sign-in of the added cleaner "daniel" leads to `/`.
+
+## Test 158
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 143-150
+
+### Purpose:
+Verify that an empty password keeps the password of a cleaner (Draft 209).
+
+### Assertion expectation:
+After a change of Aino with an empty password, the new username and the old password lead to `/`.
+
+## Test 159
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 152-156
+
+### Purpose:
+Verify that removing a cleaner frees the shifts of the cleaner (Draft 214).
+
+### Assertion expectation:
+After removing Aino neither upcoming shift of Eino has a cleaner.
+
+## Test 160
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 158-164
+
+### Purpose:
+Verify that removing a cleaner removes the account of the cleaner (Draft 215).
+
+### Assertion expectation:
+After removing Aino her sign-in answers with the status 422.
+
+## Test 161
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 166-168
+
+### Purpose:
+Verify that the cleaners page is shown after removing a cleaner (Draft 216).
+
+### Assertion expectation:
+Removing Aino leads to `/cleaners`.
+
+## Test 162
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 170-172
+
+### Purpose:
+Verify that the page of a new cleaner is shown after adding the cleaner (Draft 217).
+
+### Assertion expectation:
+Adding a cleaner leads to `/cleaners/` and a number.
+
+## Test 163
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 174-179
+
+### Purpose:
+Verify that the row of a cleaner shows cities phone email and username (Draft 219, 218).
+
+### Assertion expectation:
+A row of `/cleaners` reads "Bertil Provstädare Espoo 000 000 0002 bertil@example.com bertil".
+
+## Test 164
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 181-185
+
+### Purpose:
+Verify that the cleaners are listed by name until a heading is chosen (Draft 221).
+
+### Assertion expectation:
+`/cleaners` lists Aino, Bertil, Cecilia, in that order.
+
+## Test 165
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 187-190
+
+### Purpose:
+Verify that the overview row shows the address of the customer (Draft 222).
+
+### Assertion expectation:
+The row of Eino Koekoti holds "Koekatu 1, 00100 Helsinki".
+
+## Test 166
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 192-195
+
+### Purpose:
+Verify that the overview row shows the day of the next shift with its weekday (Draft 223).
+
+### Assertion expectation:
+The row of Eino Koekoti holds "keskiviikko 02.12.2026".
+
+## Test 167
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 197-200
+
+### Purpose:
+Verify that a customer without an upcoming shift says so in the overview (Draft 224).
+
+### Assertion expectation:
+The row of the new customer Uusi Koeasiakas holds "Ei tulevia työvuoroja".
+
+## Test 168
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 202-205
+
+### Purpose:
+Verify that a customer without an upcoming shift has the status unassigned (Draft 225).
+
+### Assertion expectation:
+The row of the new customer Uusi Koeasiakas ends with "Avoin".
+
+## Test 169
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 207-210
+
+### Purpose:
+Verify that the overview is ordered by the next shift within one status (Draft 226).
+
+### Assertion expectation:
+The overview lists Fanny, Greta, Eino: the two unassigned by time, then the assigned.
+
+## Test 170
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 212-216
+
+### Purpose:
+Verify that choosing the sorted heading turns the order (Draft 228).
+
+### Assertion expectation:
+Sorted by name ascending, the heading "Nimi" links to `order=descending`.
+
+## Test 171
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 218-222
+
+### Purpose:
+Verify that the sorted heading shows the direction of the sort (Draft 229).
+
+### Assertion expectation:
+Sorted by name ascending, one heading has `aria-sort="ascending"`.
+
+## Test 172
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 224-227
+
+### Purpose:
+Verify that a list keeps its search when it is sorted (Draft 230).
+
+### Assertion expectation:
+After a search for "Eino Koekoti" the heading "Nimi" links to that same search.
+
+## Test 173
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 229-232
+
+### Purpose:
+Verify that a list keeps its sort when it is searched (Draft 231).
+
+### Assertion expectation:
+Sorted by name, the search form holds the field `sort` with the value `name`.
+
+## Test 174
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 234-238
+
+### Purpose:
+Verify that a search of several words keeps the rows that hold every word (Draft 232).
+
+### Assertion expectation:
+A search for "Espoo Fanny" leaves only Fanny Provhem.
+
+## Test 175
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 240-243
+
+### Purpose:
+Verify that a search does not tell capital letters from small (Draft 233).
+
+### Assertion expectation:
+A search for "EINO KOEKOTI" leaves only Eino Koekoti.
+
+## Test 176
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 245-249
+
+### Purpose:
+Verify that the search of the cleaners looks in the phone (Draft 235).
+
+### Assertion expectation:
+A search for "000 000 0002" leaves only Bertil Provstädare.
+
+## Test 177
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 251-253
+
+### Purpose:
+Verify that a list with no row left says that nothing was found (Draft 236).
+
+### Assertion expectation:
+A search for "xyzzy" answers "Ei hakutuloksia."
+
+## Test 178
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 255-258
+
+### Purpose:
+Verify that the choice of location offers all and every city of its list (Draft 237, 238).
+
+### Assertion expectation:
+The choice of the overview offers "", "Espoo", "Helsinki" and "Vantaa", in that order.
+
+## Test 179
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 260-266
+
+### Purpose:
+Verify that a row without a value comes last in both directions (Draft 242).
+
+### Assertion expectation:
+Sorted by next shift, ascending and descending, the last row is the new customer "Uusi".
+
+## Test 180
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 268-273
+
+### Purpose:
+Verify that the list of own shifts holds only upcoming shifts (Draft 244).
+
+### Assertion expectation:
+A week later the list of Aino holds no row: her shift of 02.12.2026 has ended.
+
+## Test 181
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 275-279
+
+### Purpose:
+Verify that the row of own shifts shows day time customer and address (Draft 245, 320).
+
+### Assertion expectation:
+The one row of Aino reads "keskiviikko 02.12.2026 09:00–11:00 Eino Koekoti Koekatu 1, 00100 Helsinki".
+
+## Test 182
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 281-289
+
+### Purpose:
+Verify that the list of own shifts is ordered by time (Draft 246).
+
+### Assertion expectation:
+With the shift of Greta assigned to Aino too, her rows are of Eino, then of Greta.
+
+## Test 183
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 291-296
+
+### Purpose:
+Verify that the calendar has a link back to the cleaner page (Draft 203).
+
+### Assertion expectation:
+The link "Takaisin siivoojan sivulle" of the calendar of Aino leads to the cleaner page of Aino.
+
+## Test 184
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 298-301
+
+### Purpose:
+Verify that the calendar says how an absence is added (Draft 204).
+
+### Assertion expectation:
+The calendar of Aino holds the text `absence.hint`.
+
+## Test 185
+
+### File residence:
+`tests/pages/staff.test.ts`, lines 303-306
+
+### Purpose:
+Verify that the button that removes a cleaner stands on the page that changes the cleaner (Draft 213).
+
+### Assertion expectation:
+The only form of the page that changes Aino whose address ends in `remove` removes Aino.
+
+## Test 186
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 48-52
+
+### Purpose:
+Verify that a customer page shows address contact and customer since (Draft 156).
+
+### Assertion expectation:
+The `dd` cells of Eino read "Koekatu 1, 00100 Helsinki", "eino@example.com" and "01.03.2021".
+
+## Test 187
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 54-57
+
+### Purpose:
+Verify that the week of a customer page is browsed to another week (Draft 157).
+
+### Assertion expectation:
+On the page of Eino "Seuraava →" leads to "Viikko 50".
+
+## Test 188
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 59-62
+
+### Purpose:
+Verify that a customer page shows the week of a shift after it is added (Draft 158).
+
+### Assertion expectation:
+Adding a shift of 15.12.2026 to Greta leads to an address that ends `/week/2026/12/15`.
+
+## Test 189
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 64-67
+
+### Purpose:
+Verify that a customer page marks the unassigned shifts (Draft 159).
+
+### Assertion expectation:
+The page of Greta holds one mark, "Avoin".
+
+## Test 190
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 69-72
+
+### Purpose:
+Verify that an ended shift on a customer page has no button that opens a popup (Draft 161).
+
+### Assertion expectation:
+The one `ended` shift on the page of Eino holds no `commandfor`.
+
+## Test 191
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 74-78
+
+### Purpose:
+Verify that a customer page shows a legend that names each kind (Draft 162).
+
+### Assertion expectation:
+The first two items of the legend have the classes `recurring` and `oneoff`.
+
+## Test 192
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 80-83
+
+### Purpose:
+Verify that an unassigned upcoming shift has a button that assigns (Draft 163).
+
+### Assertion expectation:
+The page of Greta, with one unassigned shift, holds one button of the class `assign`.
+
+## Test 193
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 85-88
+
+### Purpose:
+Verify that a customer page says how a shift is added (Draft 168).
+
+### Assertion expectation:
+The page holds "Lisää työvuoro napsauttamalla aikataulun ruutua tai vetämällä ruutujen yli."
+
+## Test 194
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 90-93
+
+### Purpose:
+Verify that a customer page says when there are no regular cleaners (Draft 172).
+
+### Assertion expectation:
+The page of Eino holds "Ei vakiosiivoojia."
+
+## Test 195
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 95-100
+
+### Purpose:
+Verify that the supervisor adds a regular cleaner to a customer (Draft 173, 171).
+
+### Assertion expectation:
+After adding Aino to Greta the list `regulars` holds "Aino Koesiivooja" only.
+
+## Test 196
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 102-107
+
+### Purpose:
+Verify that the supervisor removes a regular cleaner from a customer (Draft 174).
+
+### Assertion expectation:
+After removing Aino from Greta the page holds "Ei vakiosiivoojia."
+
+## Test 197
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 109-113
+
+### Purpose:
+Verify that only cleaners of the city are offered as regular cleaners (Draft 175).
+
+### Assertion expectation:
+Greta in Vantaa is offered Aino and Cecilia, not Bertil, who works in Espoo only.
+
+## Test 198
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 115-120
+
+### Purpose:
+Verify that a new one-off shift is assigned the regular cleaners (Draft 177).
+
+### Assertion expectation:
+With Aino a regular cleaner of Greta, a shift added for 06.12.2026 is assigned to Aino.
+
+## Test 199
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 122-127
+
+### Purpose:
+Verify that a shift made by a recurring shift is assigned the regular cleaners (Draft 178).
+
+### Assertion expectation:
+With Cecilia a regular cleaner of Eino, the one shift of week 50 is assigned to Cecilia only.
+
+## Test 200
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 129-135
+
+### Purpose:
+Verify that a new shift is assigned no more regular cleaners than it needs (Draft 179).
+
+### Assertion expectation:
+With Aino and Cecilia regular cleaners of Greta, a shift that needs one is assigned to Aino only.
+
+## Test 201
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 137-140
+
+### Purpose:
+Verify that a customer page says when there are no recurring shifts (Draft 182).
+
+### Assertion expectation:
+The page of Eino holds "Ei toistuvia työvuoroja."
+
+## Test 202
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 142-145
+
+### Purpose:
+Verify that the popup of a one-off shift has a tick box for weekly (Draft 183).
+
+### Assertion expectation:
+The page of Greta, with one shift, holds one field of the name `repeat`.
+
+## Test 203
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 147-151
+
+### Purpose:
+Verify that changing a recurring shift changes its shifts that have not begun (Draft 186).
+
+### Assertion expectation:
+After the change the first upcoming shift of week 50 reads "10:00–12:00".
+
+## Test 204
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 153-157
+
+### Purpose:
+Verify that an earlier last day removes the later shifts of a recurring shift (Draft 187).
+
+### Assertion expectation:
+With the last day 08.12.2026 the week of 15.12.2026 holds no recurring shift.
+
+## Test 205
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 159-163
+
+### Purpose:
+Verify that removing a recurring shift removes the shifts it made (Draft 188).
+
+### Assertion expectation:
+After the removal week 50 holds no recurring shift.
+
+## Test 206
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 165-170
+
+### Purpose:
+Verify that removing a customer removes the shifts of the customer (Draft 190).
+
+### Assertion expectation:
+After removing Eino `/week` holds two shifts, of the five there were.
+
+## Test 207
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 172-174
+
+### Purpose:
+Verify that the customers page is shown after removing a customer (Draft 191).
+
+### Assertion expectation:
+Removing Eino leads to `/customers`.
+
+## Test 208
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 176-180
+
+### Purpose:
+Verify that the page of a new customer is shown after adding it (Draft 192).
+
+### Assertion expectation:
+Adding a customer leads to `/customers/` and a number.
+
+## Test 209
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 182-185
+
+### Purpose:
+Verify that the popup of a shift shows each assigned cleaner in a seat (Draft 275).
+
+### Assertion expectation:
+The page of Eino holds one `holder`, "Aino Koesiivooja".
+
+## Test 210
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 187-190
+
+### Purpose:
+Verify that the popup of a shift shows a vacant seat for each cleaner it lacks (Draft 276).
+
+### Assertion expectation:
+The page of Greta, whose shift needs one cleaner and has none, holds one `vacant` form.
+
+## Test 211
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 192-195
+
+### Purpose:
+Verify that the popup of a shift says when no cleaner is free (Draft 277).
+
+### Assertion expectation:
+The page of Fanny holds "Ei vapaita siivoojia."
+
+## Test 212
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 197-200
+
+### Purpose:
+Verify that the button that removes a shift stands in its popup (Draft 287).
+
+### Assertion expectation:
+The one shift popup of Greta holds a form whose address ends `/remove`.
+
+## Test 213
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 202-205
+
+### Purpose:
+Verify that a shift is not saved with an end before its start (Draft 289).
+
+### Assertion expectation:
+Changing the shift of Greta to 12:00–11:00 answers with the status 422.
+
+## Test 214
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 207-211
+
+### Purpose:
+Verify that a recurring shift is not saved with an end before its start (Draft 290).
+
+### Assertion expectation:
+Changing a recurring shift to 12:00–11:00 answers with the status 422.
+
+## Test 215
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 213-216
+
+### Purpose:
+Verify that a shift is not saved as needing no cleaner (Draft 291).
+
+### Assertion expectation:
+Changing the shift of Greta to need 0 cleaners answers with the status 422.
+
+## Test 216
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 218-222
+
+### Purpose:
+Verify that a customer is not saved without its details (Draft 293).
+
+### Assertion expectation:
+An empty form of a new customer answers with the status 422.
+
+## Test 217
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 224-228
+
+### Purpose:
+Verify that a refused form keeps what was typed (Draft 294).
+
+### Assertion expectation:
+A form of a new customer sent with a name only holds `value="Uusi Koeasiakas"`.
+
+## Test 218
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 230-235
+
+### Purpose:
+Verify that a refused assignment says why (Draft 295).
+
+### Assertion expectation:
+Assigning Aino to the shift of Fanny answers "Siivoojalla on jo päällekkäinen työvuoro."
+
+## Test 219
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 237-243
+
+### Purpose:
+Verify that a refused assignment offers a link back to the customer page (Draft 296).
+
+### Assertion expectation:
+The refusal links "Takaisin asiakkaaseen" to the page of Fanny.
+
+## Test 220
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 245-251
+
+### Purpose:
+Verify that changing the time of a shift frees the cleaners it blocks (Draft 297).
+
+### Assertion expectation:
+Moved to 02.12.2026 09:00–10:00, where Aino has a shift, the shift of Greta has no cleaner.
+
+## Test 221
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 253-258
+
+### Purpose:
+Verify that a regular cleaner on a customer page leads to the cleaner page (Draft 176).
+
+### Assertion expectation:
+The link "Aino Siivooja" in the list `regulars` of Greta leads to the cleaner page of Aino.
+
+## Test 222
+
+### File residence:
+`tests/pages/tending.test.ts`, lines 260-264
+
+### Purpose:
+Verify that the question before removing is answered with a yes and a no button (Draft 303).
+
+### Assertion expectation:
+The first two buttons of the `dialog` of the class `sure` read "Kyllä" and "Ei".
+
+## Test 223
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 56-60
+
+### Purpose:
+Verify that a search narrows its list while the supervisor types (Req. 54).
+
+### Assertion expectation:
+Typing "Eino" in the search of `/customers` leaves one row in the overview.
+
+## Test 224
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 62-66
+
+### Purpose:
+Verify that the choice of location narrows its list without a new page (Draft 239).
+
+### Assertion expectation:
+Choosing "Helsinki" on `/customers` leaves one row in the overview.
+
+## Test 225
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 68-72
+
+### Purpose:
+Verify that the address of the page follows a search (Draft 240).
+
+### Assertion expectation:
+After typing "Eino" the address of the page has `search=Eino`.
+
+## Test 226
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 74-80
+
+### Purpose:
+Verify that one-off and recurring shifts have different colours (Req. 61).
+
+### Assertion expectation:
+The background colours of a `recurring` and a `oneoff` shift on the page of Eino differ.
+
+## Test 227
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 82-88
+
+### Purpose:
+Verify that dragging over slots adds a shift from the first to the last (Req. 63).
+
+### Assertion expectation:
+A drag from the slot of 12:00 to that of 14:00 on 05.12.2026 adds a shift "12:00–15:00".
+
+## Test 228
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 90-94
+
+### Purpose:
+Verify that the button of a shift opens a popup for changing it (Req. 65).
+
+### Assertion expectation:
+A click on the pencil of the shift of Greta shows one form of the shift in an open popup.
+
+## Test 229
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 96-102
+
+### Purpose:
+Verify that dragging over days adds an absence from the first to the last (Req. 79).
+
+### Assertion expectation:
+A drag from 07.12.2026 to 08.12.2026 adds an absence of Aino that begins "07.12.2026 08.12.2026".
+
+## Test 230
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 104-108
+
+### Purpose:
+Verify that nothing is removed before the supervisor confirms it (Req. 80).
+
+### Assertion expectation:
+A click on "Poista" of the absence of Cecilia opens one question, `dialog.sure`.
+
+## Test 231
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 110-113
+
+### Purpose:
+Verify that the button that closes a popup stands at its top right (Req. 81).
+
+### Assertion expectation:
+The `shut` button of the open notes popup lies within 16 px of its top and of its right edge.
+
+## Test 232
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 115-118
+
+### Purpose:
+Verify that a page behind an open popup does not react (Req. 82).
+
+### Assertion expectation:
+With the notes popup open, the element at a link of the side panel is the `dialog`.
+
+## Test 233
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 120-124
+
+### Purpose:
+Verify that a popup closes when the user presses Escape (Draft 301).
+
+### Assertion expectation:
+After Escape no popup is open.
+
+## Test 234
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 126-130
+
+### Purpose:
+Verify that a popup closes when the user clicks beside it (Draft 302).
+
+### Assertion expectation:
+After a click at a link of the side panel no popup is open.
+
+## Test 235
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 132-136
+
+### Purpose:
+Verify that the cancel button closes a popup (Draft 300).
+
+### Assertion expectation:
+After a click on "Peruuta" of the notes popup no popup is open.
+
+## Test 236
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 138-141
+
+### Purpose:
+Verify that a grid whose shifts do not fit the window is folded (Draft 125).
+
+### Assertion expectation:
+In a window of 1000 × 500 the grid of `/week` has the class `folded`.
+
+## Test 237
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 143-146
+
+### Purpose:
+Verify that the row of the present hour is unfolded when the page opens (Draft 130).
+
+### Assertion expectation:
+In a window of 1000 × 500 the one unfolded row of `/week` is 08:00.
+
+## Test 238
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 148-152
+
+### Purpose:
+Verify that clicking a row of a folded grid unfolds only that row (Draft 127, 129).
+
+### Assertion expectation:
+A click on the third row, 09:00, leaves 09:00 the only unfolded row.
+
+## Test 239
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 154-158
+
+### Purpose:
+Verify that clicking the unfolded row folds it again (Draft 128).
+
+### Assertion expectation:
+A click on the unfolded row of 08:00 leaves no row unfolded.
+
+## Test 240
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 160-164
+
+### Purpose:
+Verify that a grid shows every shift while expand all is ticked (Draft 135).
+
+### Assertion expectation:
+With "Laajenna kaikki" ticked the grid of `/week` shows all five shifts.
+
+## Test 241
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 166-170
+
+### Purpose:
+Verify that a lone shift is drawn as a block over its hours (Draft 137).
+
+### Assertion expectation:
+In a window of 1440 × 900 the first `alone` shift of `/week` is higher than a row of the grid.
+
+## Test 242
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 172-176
+
+### Purpose:
+Verify that the button that assigns opens the list of free cleaners (Draft 164).
+
+### Assertion expectation:
+A click on the button that assigns shows one list of a vacant seat in the open popup.
+
+## Test 243
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 178-182
+
+### Purpose:
+Verify that the list of a chooser is narrowed while the supervisor types (Draft 279).
+
+### Assertion expectation:
+Typing "Cecilia" in the chooser of regular cleaners leaves the one option "Cecilia Testcleaner".
+
+## Test 244
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 184-190
+
+### Purpose:
+Verify that picking a cleaner in a vacant seat assigns the cleaner at once (Draft 283).
+
+### Assertion expectation:
+A click on Aino in the list of the vacant seat leaves the shift of Greta assigned to Aino.
+
+## Test 245
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 192-195
+
+### Purpose:
+Verify that swapping a cleaner asks first and names both cleaners (Draft 285, 286).
+
+### Assertion expectation:
+The open question of the swap names "Aino Koesiivooja" and "Cecilia Testcleaner".
+
+## Test 246
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 197-203
+
+### Purpose:
+Verify that the button fills in a generated password with a letter of every kind (Draft 210, 211).
+
+### Assertion expectation:
+With every random number 0, the value filled in holds a letter of each of the four sets.
+
+## Test 247
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 205-209
+
+### Purpose:
+Verify that a generated password is shown as readable text (Draft 212).
+
+### Assertion expectation:
+After a click on "Luo" the field of the password has the type `text`.
+
+## Test 248
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 211-216
+
+### Purpose:
+Verify that a stepper raises the number of cleaners a shift needs (Draft 288).
+
+### Assertion expectation:
+A click on the plus of the stepper turns the 1 of the shift of Greta into 2.
+
+## Test 249
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 218-224
+
+### Purpose:
+Verify that the last day of a new recurring shift shows only while weekly is ticked (Draft 184).
+
+### Assertion expectation:
+The field of the last day is `hidden` before the tick box is ticked and `visible` after.
+
+## Test 250
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 226-230
+
+### Purpose:
+Verify that clicking the block of an assigned shift opens its popup (Draft 166).
+
+### Assertion expectation:
+A click on the time of the assigned shift of Eino shows one open popup of a shift.
+
+## Test 251
+
+### File residence:
+`tests/browser/pointer.test.ts`, lines 232-238
+
+### Purpose:
+Verify that answering no leaves the popup of the shift open (Draft 304).
+
+### Assertion expectation:
+After "Ei" one popup of a shift is open and no question is.
+
+## Test 252
+
+### File residence:
+`tests/browser/window.test.ts`, lines 49-55
+
+### Purpose:
+Verify that the menu of the top bar closes on a click outside it (Req. 39).
+
+### Assertion expectation:
+One menu is open after a click on it, and none after a click on the heading.
+
+## Test 253
+
+### File residence:
+`tests/browser/window.test.ts`, lines 57-60
+
+### Purpose:
+Verify that the top bar stays in view when the content is scrolled (Req. 40).
+
+### Assertion expectation:
+In a window of 1000 × 500, with every scrolling part at its bottom, the top of `header` is 0.
+
+## Test 254
+
+### File residence:
+`tests/browser/window.test.ts`, lines 62-65
+
+### Purpose:
+Verify that the sign-in form is centred across the window (Req. 83).
+
+### Assertion expectation:
+The middle of the sign-in form lies within 1 px of the middle of the window, across.
+
+## Test 255
+
+### File residence:
+`tests/browser/window.test.ts`, lines 67-70
+
+### Purpose:
+Verify that the name of the program stands in the middle of the top bar (Req. 85).
+
+### Assertion expectation:
+On `/customers` the middle of the name lies within 1 px of the middle of the top bar.
+
+## Test 256
+
+### File residence:
+`tests/browser/window.test.ts`, lines 72-75
+
+### Purpose:
+Verify that the period shown is named in the middle (Req. 86).
+
+### Assertion expectation:
+On `/week` the middle of the period lies within 1 px of the middle of the line `browse`.
+
+## Test 257
+
+### File residence:
+`tests/browser/window.test.ts`, lines 77-80
+
+### Purpose:
+Verify that every text is set in Nunito Sans Bold (Req. 87).
+
+### Assertion expectation:
+No shown element with text on the page of Eino lacks the font "Nunito Sans" at the weight 700.
+
+## Test 258
+
+### File residence:
+`tests/browser/window.test.ts`, lines 82-85
+
+### Purpose:
+Verify that the font of the texts is loaded (Req. 87).
+
+### Assertion expectation:
+On the sign-in page the font `700 16px "Nunito Sans"` is loaded.
+
+## Test 259
+
+### File residence:
+`tests/browser/window.test.ts`, lines 87-89
+
+### Purpose:
+Verify that the dark theme is white on dark blue (Req. 88).
+
+### Assertion expectation:
+With the dark theme the `body` is `rgb(255, 255, 255)` on `rgb(26, 29, 56)`.
+
+## Test 260
+
+### File residence:
+`tests/browser/window.test.ts`, lines 91-93
+
+### Purpose:
+Verify that the light theme is dark blue on white (Draft 264).
+
+### Assertion expectation:
+With the light theme the `body` is `rgb(26, 29, 56)` on `rgb(255, 255, 255)`.
+
+## Test 261
+
+### File residence:
+`tests/browser/window.test.ts`, lines 95-100
+
+### Purpose:
+Verify that the automatic theme follows the setting of the system (Draft 263).
+
+### Assertion expectation:
+With a system that prefers dark the `body` is `rgb(255, 255, 255)` on `rgb(26, 29, 56)`.
+
+## Test 262
+
+### File residence:
+`tests/browser/window.test.ts`, lines 102-105
+
+### Purpose:
+Verify that a scrollbar is shown wherever a part scrolls (Req. 89).
+
+### Assertion expectation:
+In a window of 1000 × 500 every scrolling part of the page of Eino has a scrollbar 2 px or wider.
+
+## Test 263
+
+### File residence:
+`tests/browser/window.test.ts`, lines 107-111
+
+### Purpose:
+Verify that the save button is blue beside a cancel button (Req. 90).
+
+### Assertion expectation:
+In the notes popup the strongest channel of the background of "Tallenna" is blue.
+
+## Test 264
+
+### File residence:
+`tests/browser/window.test.ts`, lines 113-116
+
+### Purpose:
+Verify that the recurring shifts stand at the left of the week in a wide window (Req. 91).
+
+### Assertion expectation:
+In a window of 1920 × 1000 the recurring shifts end where the week begins, or before.
+
+## Test 265
+
+### File residence:
+`tests/browser/window.test.ts`, lines 118-121
+
+### Purpose:
+Verify that the regular cleaners stand at the right of the week in a wide window (Draft 180).
+
+### Assertion expectation:
+In a window of 1920 × 1000 the week ends where the regular cleaners begin, or before.
+
+## Test 266
+
+### File residence:
+`tests/browser/window.test.ts`, lines 123-126
+
+### Purpose:
+Verify that the absences stand at the right of the week in a wide window (Req. 92).
+
+### Assertion expectation:
+In a window of 1920 × 1000 the week of Aino ends where the absences begin, or before.
+
+## Test 267
+
+### File residence:
+`tests/browser/window.test.ts`, lines 128-131
+
+### Purpose:
+Verify that the navigation stands in a side panel at the left (Draft 247).
+
+### Assertion expectation:
+On `/customers` the side panel ends where `main` begins, or before.
+
+## Test 268
+
+### File residence:
+`tests/browser/window.test.ts`, lines 133-136
+
+### Purpose:
+Verify that the side panel is a row under the top bar in a narrow window (Draft 248).
+
+### Assertion expectation:
+In a window of 800 × 700 the side panel begins where the top bar ends, or below.
+
+## Test 269
+
+### File residence:
+`tests/browser/window.test.ts`, lines 138-142
+
+### Purpose:
+Verify that the side panel stays in view when the content is scrolled (Draft 271).
+
+### Assertion expectation:
+With every scrolling part at its bottom, the top of the side panel is where it was.
+
+## Test 270
+
+### File residence:
+`tests/browser/window.test.ts`, lines 144-148
+
+### Purpose:
+Verify that the open menu of the top bar lies over the content (Draft 270).
+
+### Assertion expectation:
+On `/week` the open menu is the top element at its lower edge, below the top of the grid head.
+
+## Test 271
+
+### File residence:
+`tests/browser/window.test.ts`, lines 150-155
+
+### Purpose:
+Verify that opening one menu of the top bar closes the other (Draft 269).
+
+### Assertion expectation:
+After a click on each of the two menus one menu is open.
+
+## Test 272
+
+### File residence:
+`tests/browser/window.test.ts`, lines 157-160
+
+### Purpose:
+Verify that the clock goes on without the page being loaded anew (Draft 258).
+
+### Assertion expectation:
+The seconds of the clock change within 10 seconds on the sign-in page.
+
+## Test 273
+
+### File residence:
+`tests/browser/window.test.ts`, lines 162-165
+
+### Purpose:
+Verify that the clock stands to the right of the name of the program (Draft 257).
+
+### Assertion expectation:
+The name of the program ends where the clock begins, or before.
+
+## Test 274
+
+### File residence:
+`tests/browser/window.test.ts`, lines 167-170
+
+### Purpose:
+Verify that the sign-in form stands above the middle of the height (Draft 311).
+
+### Assertion expectation:
+The middle of the sign-in form lies above the middle of the height of the window.
+
+## Test 275
+
+### File residence:
+`tests/browser/window.test.ts`, lines 172-175
+
+### Purpose:
+Verify that the tabs stand in the middle of the line of the heading (Draft 274).
+
+### Assertion expectation:
+On `/week` the middle of the tabs lies within 1 px of the middle of the line `head`.
+
+## Test 276
+
+### File residence:
+`tests/browser/window.test.ts`, lines 177-180
+
+### Purpose:
+Verify that a day in a year shows the number of its shifts in a wide window (Draft 154).
+
+### Assertion expectation:
+In a window of 1440 × 900 four days of `/year` show a sum, one for each day with a shift.
+
+## Test 277
+
+### File residence:
+`tests/browser/window.test.ts`, lines 182-185
+
+### Purpose:
+Verify that the hourglass turns when a page is left (Draft 315).
+
+### Assertion expectation:
+After `beforeunload` the `wait` is shown as `grid` and the hourglass has the animation `turn`.
+
+## Test 278
+
+### File residence:
+`tests/browser/window.test.ts`, lines 187-190
+
+### Purpose:
+Verify that no hourglass shows on a page that has loaded (Draft 315).
+
+### Assertion expectation:
+The loaded sign-in page shows no `wait`.
+
+## Test 279
+
+### File residence:
+`tests/browser/window.test.ts`, lines 192-195
+
+### Purpose:
+Verify that the hourglass does not keep the user from clicking (Draft 318).
+
+### Assertion expectation:
+The `wait` has `pointer-events: none`.
+
+## Test 280
+
+### File residence:
+`tests/browser/window.test.ts`, lines 197-201
+
+### Purpose:
+Verify that the headings of a list stay in view when the list is scrolled (Draft 243).
+
+### Assertion expectation:
+With every part scrolled to its end in a low window, a heading of `overview` is topmost at its middle.
+
+## Test 281
+
+### File residence:
+`tests/browser/window.test.ts`, lines 203-207
+
+### Purpose:
+Verify that the status in the overview has one colour for assigned and another for unassigned (Draft 227).
+
+### Assertion expectation:
+The cells `staffed` and `open` of the overview differ in background or colour of text.
+
+## Test 282
+
+### File residence:
+`tests/browser/window.test.ts`, lines 209-212
+
+### Purpose:
+Verify that the item of the navigation of the page shown has a frame (Draft 253).
+
+### Assertion expectation:
+On `/customers` the item of the side panel marked `aria-current` has a solid outline.
+
+## Test 283
+
+### File residence:
+`tests/browser/window.test.ts`, lines 214-217
+
+### Purpose:
+Verify that the unfolded row has a frame (Draft 131).
+
+### Assertion expectation:
+In a folded grid the first cell of the unfolded row has a `box-shadow`.
+
+## Test 284
+
+### File residence:
+`tests/browser/window.test.ts`, lines 219-223
+
+### Purpose:
+Verify that a popup is laid over a darkened page (Draft 306).
+
+### Assertion expectation:
+The open popup of the notes is modal, and its `::backdrop` has a colour that is not clear.
+
+## Test 285
+
+### File residence:
+`tests/rules.test.ts`, lines 57-62
 
 ### Purpose:
 Enforce that the code has no comments (Rule 10).
@@ -516,10 +3467,10 @@ Enforce that the code has no comments (Rule 10).
 ### Assertion expectation:
 No `.ts` file in `src/` or `tests/` has a comment, and no `.sql`, `.html` or `.css` file a comment mark.
 
-## Test 41
+## Test 286
 
 ### File residence:
-`tests/rules.test.ts`, lines 58-61
+`tests/rules.test.ts`, lines 64-67
 
 ### Purpose:
 Enforce that no function exceeds 60 lines of code (Rule 11).
@@ -527,13 +3478,134 @@ Enforce that no function exceeds 60 lines of code (Rule 11).
 ### Assertion expectation:
 No function in a `.ts` file of `src/` or `tests/` spans more than 60 lines; the failure names the file.
 
-## Test 42
+## Test 287
 
 ### File residence:
-`tests/rules.test.ts`, lines 63-65
+`tests/rules.test.ts`, lines 69-71
 
 ### Purpose:
 Enforce that no text, SQL or HTML stands in the code (Rule 31).
 
 ### Assertion expectation:
 No string in a `.ts` file of `src/` or `tests/` holds two words or a letter outside ASCII.
+
+## Test 288
+
+### File residence:
+`tests/rules.test.ts`, lines 149-151
+
+### Purpose:
+Enforce that every table has a primary key (Rule 33).
+
+### Assertion expectation:
+The catalog of a database made by the migrations lists no table without a primary key.
+
+## Test 289
+
+### File residence:
+`tests/rules.test.ts`, lines 153-155
+
+### Purpose:
+Enforce that every foreign key column is the first column of an index (Rule 35).
+
+### Assertion expectation:
+The catalog lists no foreign key whose column is not the first column of an index.
+
+## Test 290
+
+### File residence:
+`tests/rules.test.ts`, lines 157-159
+
+### Purpose:
+Enforce that a column has the type made for its value (Rule 37).
+
+### Assertion expectation:
+No column has a type outside the list; no key is other than `bigint`, no date or time is text.
+
+## Test 291
+
+### File residence:
+`tests/rules.test.ts`, lines 161-165
+
+### Purpose:
+Enforce that a migration is applied once, in order (Rule 38).
+
+### Assertion expectation:
+After the program is started a second time, the table `migration` lists each file of `sql/migrations/` once.
+
+## Test 292
+
+### File residence:
+`tests/rules.test.ts`, lines 167-169
+
+### Purpose:
+Enforce that no query uses a form that Rule 40 forbids (Rule 40).
+
+### Assertion expectation:
+No file of `sql/queries/` holds `SELECT *`, `.*`, `NOT IN`, `= NULL` or `OFFSET`; the failure names the file.
+
+## Test 293
+
+### File residence:
+`tests/rules.test.ts`, lines 171-173
+
+### Purpose:
+Enforce that every wait on the database has a limit (Rule 44).
+
+### Assertion expectation:
+In a connection of the program none of the three timeouts of PostgreSQL is 0.
+
+## Test 294
+
+### File residence:
+`tests/rules.test.ts`, lines 175-178
+
+### Purpose:
+Enforce that every dependency is pinned to one exact version (Rule 48).
+
+### Assertion expectation:
+Every version in `package.json` is three numbers and nothing else.
+
+## Test 295
+
+### File residence:
+`tests/rules.test.ts`, lines 180-182
+
+### Purpose:
+Enforce that the code does not silence the compiler (Rule 50).
+
+### Assertion expectation:
+No `.ts` file of `src/` or `tests/` holds `any`, a `!` assertion or an `as` other than `as const`.
+
+## Test 296
+
+### File residence:
+`tests/rules.test.ts`, lines 184-186
+
+### Purpose:
+Enforce that every promise is awaited, returned or handled (Rule 52).
+
+### Assertion expectation:
+No statement leaves a promise unawaited and unhandled, and no async function is given where nothing waits.
+
+## Test 297
+
+### File residence:
+`tests/rules.test.ts`, lines 188-190
+
+### Purpose:
+Enforce that only an `Error` is thrown (Rule 53).
+
+### Assertion expectation:
+Every `throw` in a `.ts` file of `src/` or `tests/` throws a `new` object; the failure names the file.
+
+## Test 298
+
+### File residence:
+`tests/rules.test.ts`, lines 192-194
+
+### Purpose:
+Enforce that no `catch` is empty (Rule 53).
+
+### Assertion expectation:
+No `catch` in a `.ts` file of `src/` or `tests/` has an empty block; the failure names the file.

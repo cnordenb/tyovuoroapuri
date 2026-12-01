@@ -19,9 +19,25 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
 - **No test for a tool's score.** What no requirement covers is not tested to please crapper or mutator (Rule 25).
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
+- **Rules 33 to 56 come from the practices of PostgreSQL and TypeScript** that a demo on one machine can
+  keep. Backups, a standby, alerts, roles with fewer rights and TLS were left out.
+  [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **Rule 41 is about statements that read.** `generate` and the seed write once for each shift they make.
+  [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **Rule 43 is about one action of a user.** The upkeep of recurrences before a handler is a transaction of
+  its own. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **Rule 54 is about an error that no code handles.** A failed request is answered with status 500 and
+  logged, and the program goes on. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **Rule 49 holds for `src/`.** The tests are checked with `strict`, without `noUncheckedIndexedAccess`, by
+  `config/tests.tsconfig.json`. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **A column may be empty only where that means something** (Rule 34): the cleaner of an account, the last
+  day of a recurrence, the recurrence of a shift. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
 
 ## Requirements, and how they are read
 
+- **What the program does beyond the requirements is drafted** in `REQUIREMENTS-DRAFT.md`, numbered on from
+  the last requirement. A draft binds nothing until it is moved into `REQUIREMENTS.md`; a test cites it as
+  "Draft 125". [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
 - **Two roles sign in.** The supervisor and the cleaners sign in with a username and a password; a cleaner sees only
   their own shifts. [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
 - **The word is "cleaner",** as in `REQUIREMENTS.md` and `TERMINOLOGY.md`, not "worker".
@@ -72,17 +88,35 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
   [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
 - **The lockfile is written by hand** for four packages: the driver, and three that only check types;
-  `npm ci` installs them and `npm install` is never used. The server installs the driver alone, with
-  `npm ci --omit=dev`. Replaced: three packages, and a server that installs nothing.
+  `npm ci --ignore-scripts` installs them, at exact versions and without running a script of a package
+  (Rule 48), and `npm install` is never used. The server installs the driver alone, with
+  `npm ci --omit=dev --ignore-scripts`. Replaced: three packages, and a server that installs nothing.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
   [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
-- **The database is PostgreSQL.** `sql/schema.sql` and the statements are written for PostgreSQL 17 alone.
+  [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **The database is PostgreSQL.** The migrations and the statements are written for PostgreSQL 17 alone.
   `src/store.ts` is the only file that knows the driver. Every call of the store answers later and is waited
-  for, and `transaction` hands the work a store of its own for the statements that belong together. Dates
-  and times stay text, and no statement reckons with them. Replaced: SQLite; statements kept in a form that
-  two databases run; a move that waited for answers.
+  for, and `transaction` hands the work a store of its own for the statements that belong together.
+  Replaced: SQLite; statements kept in a form that two databases run; a move that waited for answers.
   [2026-12-01 13:20:29](DEVLOG/DEVLOG2.md#132029-a-shift-stands-in-the-hour-it-begins-in-a-customer-has-regular-cleaners-and-the-sql-suits-two-databases)
   [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
+- **The tables change by migrations** (Rule 38): numbered files in `sql/migrations/`, each applied once, in
+  order and in a transaction of its own, and listed in the table `migration`. A committed migration is
+  never edited. Replaced: `sql/schema.sql`, which made what was missing at every start.
+  [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
+  [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **A key is `bigint`, a date `date`, a time of day `time`, a moment `timestamptz`** (Rule 37). The code
+  still gets a date as `2026-12-01` and a time as `08:00`, from `types` in `src/store.ts`. Replaced: dates
+  and times kept as text. [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
+  [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **A trigger that checks a cleaner locks the row of the cleaner first** (Rule 42), so two writers at once
+  cannot both pass. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **Every wait on the database has its limit in `config/app.json`** (Rule 44): connections, connecting, a
+  statement, a lock, an idle transaction. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **The program stops gently.** On `SIGTERM` or `SIGINT` it finishes its open requests and closes the
+  database; a start that fails closes its connection. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **A page reads the cleaners of all its shifts at once** (Rule 41), with `shift.seated` and
+  `shift.candidates`. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
 - **PostgreSQL is to run on the Raspberry Pi that runs the program,** not on a server of its own. The Pi is
   a 3B+, with 1 GB of memory: PostgreSQL keeps its small default settings there. Its Raspbian 13 offers
   PostgreSQL 17, the version the schema for PostgreSQL may count on.
@@ -532,8 +566,17 @@ an earlier one, the earlier one is named after it, with its own link.
   afterwards. Replaced: a database in memory.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
   [2026-12-01 14:45:01](DEVLOG/DEVLOG2.md#144501-the-program-runs-on-postgresql)
-- **A test's number is in its name,** and follows the order in which the test files run, which is that of their names.
+- **A test's number is in its name,** with three digits, and follows the order of the test files in the `test`
+  command of `package.json`. Replaced: the order of the names of the files.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
+  [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **What only a drawn page shows is tested in a headless Chrome,** over its DevTools protocol, with the
+  `WebSocket` of Node.js and no new package. A browser test asks the page through a probe of
+  `tests/support/probes.js`. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **mutator runs one mutant at a time,** with `--max-workers 1`: more at once fill the connections of
+  PostgreSQL, and mutants are then reported as caught that are not. [2026-12-02 00:15:51](DEVLOG/DEVLOG3.md#001551-mutator-runs-one-mutant-at-a-time)
+- **A test names what it proves:** a requirement as "Req. 54", a draft as "Draft 125", a rule as "Rule 33".
+  [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
 
 ## Documents
 

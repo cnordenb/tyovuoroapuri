@@ -1,12 +1,16 @@
 import type { Config } from '../config.ts'
 import { isDate, isTime } from './dates.ts'
 
-export type Form = URLSearchParams
+type Form = URLSearchParams
 
 type Parsed<Fields> = { [Key in keyof Fields]: Exclude<Fields[Key], undefined> }
 
+function isComplete<Fields extends Record<string, unknown>>(fields: Fields): fields is Fields & Parsed<Fields> {
+  return !Object.values(fields).includes(undefined)
+}
+
 function complete<Fields extends Record<string, unknown>>(fields: Fields): Parsed<Fields> | undefined {
-  return Object.values(fields).includes(undefined) ? undefined : (fields as Parsed<Fields>)
+  return isComplete(fields) ? fields : undefined
 }
 
 export function field(form: Form, name: string): string {

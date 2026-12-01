@@ -26,10 +26,48 @@
       ".svg": "<!--",
       ".html": "<!--",
       ".css": "/*"
-    }
+    },
+    "queryFolders": ["sql/queries"],
+    "project": "config/tests.tsconfig.json",
+    "outside": "node_modules",
+    "registrar": "test",
+    "unkeyed": "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = current_schema() AND c.relkind = 'r' AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid = c.oid AND k.contype = 'p') ORDER BY 1",
+    "unindexed": "SELECT k.conname FROM pg_constraint k JOIN pg_namespace n ON n.oid = k.connamespace WHERE n.nspname = current_schema() AND k.contype = 'f' AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = k.conrelid AND i.indkey[0] = k.conkey[1]) ORDER BY 1",
+    "mistyped": "SELECT table_name || '.' || column_name FROM information_schema.columns WHERE table_schema = current_schema() AND (data_type NOT IN ('bigint', 'integer', 'boolean', 'date', 'time without time zone', 'timestamp with time zone', 'text') OR ((column_name = 'id' OR column_name LIKE '%\\_id') AND data_type <> 'bigint') OR (column_name LIKE '%date' AND data_type <> 'date') OR (column_name LIKE '%\\_time' AND data_type <> 'time without time zone')) ORDER BY 1",
+    "unbounded": "SELECT name FROM pg_settings WHERE name IN ('statement_timeout', 'lock_timeout', 'idle_in_transaction_session_timeout') AND setting = '0' ORDER BY 1",
+    "applied": "SELECT name FROM migration ORDER BY name"
   },
   "shown": {
-    "hours": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]
+    "hours": [
+      "08:00",
+      "09:00",
+      "10:00",
+      "11:00",
+      "12:00",
+      "13:00",
+      "14:00",
+      "15:00",
+      "16:00",
+      "17:00"
+    ],
+    "date": "01.12.2026",
+    "closing": "18:00",
+    "dragged": "15:00",
+    "clock": "08:00:00",
+    "weeks": ["49", "50", "51", "52", "53"],
+    "dash": "–",
+    "period": "Viikko 49",
+    "earlier": ["maanantai 30.11.2026", "Viikko 48", "marraskuu 2026"],
+    "later": ["keskiviikko 02.12.2026", "Viikko 50", "tammikuu 2027"],
+    "isoWeek": {
+      "route": "/week/2027/01/01",
+      "name": "Viikko 53"
+    },
+    "years": ["2025", "2027"],
+    "outside": 4,
+    "daysOfYear": 365,
+    "months": 12,
+    "nowhere": "/nowhere"
   },
   "inputs": {
     "customer": {
@@ -61,6 +99,196 @@
     "absence": {
       "from_in_days": 6,
       "to_in_days": 7
-    }
+    },
+    "ongoing": {
+      "in_days": 0,
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "cleaners_needed": "1"
+    },
+    "slot": {
+      "in_days": 4,
+      "start_time": "13:00",
+      "end_time": "14:00"
+    },
+    "rule": {
+      "start_time": "10:00",
+      "end_time": "12:00",
+      "cleaners_needed": "1",
+      "until_date": ""
+    },
+    "untilWeeks": 4,
+    "note": "Avain on naapurilla.",
+    "clash": {
+      "in_days": 1,
+      "start_time": "09:00",
+      "end_time": "10:00",
+      "cleaners_needed": "1"
+    },
+    "backwards": {
+      "in_days": 2,
+      "start_time": "12:00",
+      "end_time": "11:00",
+      "cleaners_needed": "1"
+    },
+    "nobody": {
+      "in_days": 2,
+      "start_time": "11:00",
+      "end_time": "12:00",
+      "cleaners_needed": "0"
+    },
+    "far": {
+      "in_days": 14,
+      "start_time": "11:00",
+      "end_time": "12:00",
+      "cleaners_needed": "1"
+    },
+    "crowd": ["12:00", "13:00", "14:00"],
+    "homeless": {
+      "name": "Hilma Koepaikaton",
+      "address": "Koeranta 9",
+      "contact": "hilma@example.com"
+    },
+    "unknown": "xyzzy"
+  },
+  "browser": {
+    "variable": "BROWSER",
+    "paths": [
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      "/usr/bin/google-chrome",
+      "/usr/bin/chromium",
+      "/usr/bin/chromium-browser",
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    ],
+    "missing": "No browser was found: set BROWSER to the path of Chrome or Chromium.",
+    "flags": [
+      "--headless=new",
+      "--no-sandbox",
+      "--disable-gpu",
+      "--no-first-run",
+      "--remote-debugging-port=0"
+    ],
+    "profile": "--user-data-dir=%s",
+    "prefix": "tyovuoroapuri-",
+    "listening": "DevTools listening on (ws://\\S+)",
+    "blank": "about:blank",
+    "probes": "tests/support/probes.js",
+    "probesName": "probes",
+    "size": {
+      "width": 1440,
+      "height": 900
+    },
+    "small": {
+      "width": 1000,
+      "height": 500
+    },
+    "low": {
+      "width": 1000,
+      "height": 260
+    },
+    "clear": "rgba(0, 0, 0, 0)",
+    "patience": 10000,
+    "tries": 60,
+    "step": 50,
+    "retries": 10,
+    "marks": {
+      "menu": "details.menu summary",
+      "secondMenu": ".choice:last-child details.menu summary",
+      "openMenu": "details.menu[open]",
+      "menuForm": "details.menu[open] form",
+      "gridHead": ".hours thead th",
+      "heading": "h1",
+      "bar": "header",
+      "window": "html",
+      "signin": ".signin",
+      "brand": ".brand",
+      "clock": ".clock",
+      "seconds": ".clock [data-part=\"second\"]",
+      "body": "body",
+      "side": "nav.side",
+      "sideLink": "nav.side a",
+      "content": "main",
+      "tabs": ".tabs",
+      "head": ".head",
+      "period": ".period",
+      "browse": ".browse",
+      "daySums": ".days .sum",
+      "week": ".planner > div",
+      "rules": ".planner > aside:not(.right)",
+      "regulars": ".planner > aside.right",
+      "absences": ".planner > aside",
+      "notesButton": "[commandfor=\"notes\"]",
+      "notes": "#notes",
+      "notesSave": "#notes .primary",
+      "notesShut": "#notes .shut",
+      "notesCancel": "#notes .actions [command=\"close\"]",
+      "openPopup": "dialog[open]",
+      "wait": ".wait",
+      "glass": ".hourglass",
+      "search": ".finder [name=\"search\"]",
+      "city": ".finder [name=\"city\"]",
+      "overviewRows": "#overview tbody tr",
+      "recurringChip": ".chip.recurring",
+      "oneoffChip": ".chip.oneoff",
+      "times": ".chip .time",
+      "pencil": ".tend",
+      "shiftForm": "dialog.pop[open] form[action$=\"/edit\"]",
+      "removeAbsence": "#absences .danger",
+      "openSure": "dialog.sure[open]",
+      "openShift": "dialog.pop[open]",
+      "folded": ".hours.folded",
+      "unfoldedHour": ".unfolded .hour",
+      "unfolded": ".unfolded",
+      "thirdRow": ".hours tbody tr:nth-child(3) th",
+      "nowRow": ".hours tbody .now th",
+      "expand": ".all input",
+      "chips": ".hours .chip",
+      "assign": ".tend.assign",
+      "vacantList": "dialog[open] .vacant select",
+      "vacantOption": "dialog[open] .vacant option",
+      "regularSeek": "aside.right .seek",
+      "regularOptions": "aside.right option",
+      "swap": "dialog[open] .swap",
+      "swapOption": "dialog[open] .taken option",
+      "swapNames": "dialog.sure[open] strong",
+      "generate": ".generated button",
+      "password": ".generated input",
+      "more": "dialog[open] [data-step=\"1\"]",
+      "needed": "dialog[open] [name=\"cleaners_needed\"]",
+      "repeat": "dialog[open] [name=\"repeat\"]",
+      "until": "dialog[open] .until",
+      "assignedBlock": ".chip:not(.open) .time",
+      "removeShift": "dialog.pop[open] .danger",
+      "no": "dialog.sure[open] [autofocus]",
+      "aloneChip": ".chip.alone",
+      "hourRow": ".hours tbody tr",
+      "listHead": "#overview thead th",
+      "staffedStatus": "#overview td.staffed",
+      "openStatus": "#overview td.open",
+      "sideCurrent": "nav.side [aria-current]",
+      "unfoldedCell": ".folded .unfolded > :first-child"
+    },
+    "wide": {
+      "width": 1920,
+      "height": 1000
+    },
+    "narrow": {
+      "width": 800,
+      "height": 700
+    },
+    "keys": {
+      "Escape": 27
+    },
+    "near": 16,
+    "font": {
+      "family": "Nunito Sans",
+      "weight": "700",
+      "face": "700 16px \"Nunito Sans\""
+    },
+    "dark": ["rgb(255, 255, 255)", "rgb(26, 29, 56)"],
+    "light": ["rgb(26, 29, 56)", "rgb(255, 255, 255)"],
+    "paints": ["color", "backgroundColor"],
+    "waiting": ["grid", "turn"]
   }
 }

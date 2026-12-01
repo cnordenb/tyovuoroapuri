@@ -74,3 +74,8 @@ icon - a small one-coloured picture in public/icons/ that stands for a theme or 
 hourglass - an icon that turns in the middle of the window while a page is loading
 seed - a file of fabricated data that fills an empty database, seed/demo.json
 fixture - the small seed that the tests use, tests/support/fixture.json
+draft requirement - a line of REQUIREMENTS-DRAFT.md saying what the program does that no requirement asks for yet
+migration - a numbered file in sql/migrations/ that changes the tables of the database once
+ledger - the table `migration` of the database, which lists the migrations that the database has had
+browser test - a test that opens a page in a browser without a window and clicks, drags or measures in it
+probe - a function of tests/support/probes.js that a browser test runs in the page to learn something about it

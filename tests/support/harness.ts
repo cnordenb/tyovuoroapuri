@@ -1,12 +1,11 @@
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import type { AddressInfo } from 'node:net'
 import type { TestContext } from 'node:test'
 import { format } from 'node:util'
 import postgres from 'postgres'
-import { openApp, respond } from '../../src/app.ts'
+import { closeApp, openApp, respond } from '../../src/app.ts'
 import { isRecord, readJson, toConfig } from '../../src/config.ts'
-import { addDays, momentOf } from '../../src/domain/dates.ts'
+import { addDays, addWeeks, momentOf, pathOf } from '../../src/domain/dates.ts'
 import { serve } from '../../src/web.ts'
 import fixture from './fixture.json' with { type: 'json' }
 import setup from './setup.json' with { type: 'json' }
@@ -20,6 +19,10 @@ export type Client = {
   post: (route: string, fields?: Record<string, string>) => Promise<Page>
   forget: () => void
   later: () => void
+  address: (route: string) => string
+  cookies: () => [string, string][]
+  ask: (statement: string) => Promise<string[]>
+  restart: () => Promise<void>
 }
 
 type Fields = Record<string, string | number>
@@ -45,6 +48,12 @@ const escapedAmpersand = '&amp;'
 const ampersand = '&'
 const upcomingChip = /<div class="chip (?:coming|ongoing)[^>]*>(.*?)<\/div>/gs
 const recurringChip = /<div class="chip [^"]*recurring"/g
+const postForm = /<form method="post" action="([^"]*)">(.*?)<\/form>/gs
+const hiddenField = /<input type="hidden" name="(\w+)" value="([^"]*)"/g
+const changingShift = 'shifts/\\d+/edit'
+const weekly = 'weekly'
+const changing = /edit$/
+const assigning = 'assign'
 
 const { namespace } = setup
 const keeper = postgres(config.database, { max: 1, unref_sockets: true, onnotice: false })
@@ -58,11 +67,12 @@ export async function start(test: TestContext): Promise<Client> {
   const server = serve(config, (request) => respond(app, request)).listen(config.port, config.host)
   await once(server, 'listening')
   test.after(async () => {
-    server.close()
-    await app.store.close()
+    await closeApp(app, server)
     await keeper.unsafe(format(namespace.drop, name))
   })
-  const origin = ['http://', config.host, ':', (server.address() as AddressInfo).port].join('')
+  const listening = server.address()
+  const port = typeof listening === 'object' && listening ? listening.port : config.port
+  const origin = ['http://', config.host, ':', port].join('')
   const cookies = new Map<string, string>()
   let csrf = ''
   async function send(route: string, init: RequestInit): Promise<Page> {
@@ -82,6 +92,13 @@ export async function start(test: TestContext): Promise<Client> {
     forget: () => cookies.clear(),
     later: () => {
       now = setup.later
+    },
+    address: (route) => origin + base + route,
+    cookies: () => [...cookies],
+    ask: async (statement) => (await app.store.link.unsafe(statement).values()).flat().map(String),
+    restart: async () => {
+      const again = await openApp({ ...config, database }, () => new Date(now))
+      await again.store.close()
     },
   }
 }
@@ -109,6 +126,26 @@ export function rows(body: string, table: string): string[] {
 export function cells(body: string, kind: string): string[] {
   const cell = new RegExp('<(\\w+)\\sclass="' + kind + '">(.*?)</\\1>', 'gs')
   return [...body.matchAll(cell)].map(([, , inner]) => text(inner))
+}
+
+export function parts(body: string, tag: string, attribute: string): string[] {
+  const element = new RegExp('<' + tag + '\\b[^>]*' + attribute + '[^>]*>(.*?)</' + tag + '>', 'gs')
+  return [...body.matchAll(element)].map(([, inner]) => inner)
+}
+
+export function forms(body: string): { route: string; fields: Record<string, string> }[] {
+  return [...body.matchAll(postForm)].map(([, action, inner]) => {
+    const fields = [...inner.matchAll(hiddenField)].map(([, name, value]) => [name, value])
+    return { route: action.slice(base.length), fields: Object.fromEntries(fields) }
+  })
+}
+
+export function press(client: Client, body: string, wanted: Record<string, string>): Promise<Page> {
+  const held = (fields: Record<string, string>): boolean => {
+    return Object.entries(wanted).every(([name, value]) => fields[name] === value)
+  }
+  const found = forms(body).find(({ fields }) => held(fields))
+  return client.post(found?.route ?? '', found?.fields)
 }
 
 export function upcoming(body: string): string[] {
@@ -139,6 +176,27 @@ export async function follow(client: Client, ...labels: string[]): Promise<{ rou
   return { route, page }
 }
 
+export async function recurring(client: Client, extra: Record<string, string> = {}): Promise<void> {
+  const { in_days, ...slot } = setup.inputs.shift
+  const { page } = await follow(client, fixture.customers[0].name)
+  await client.post(actions(page.body, changingShift)[0], { ...slot, date: today, repeat: weekly, ...extra })
+}
+
+export async function everyPage(test: TestContext): Promise<Page[]> {
+  const client = await start(test)
+  const pages = await crawl(client, '/signin')
+  for (const who of [fixture.cleaners[0], supervisor]) {
+    await signIn(client, who)
+    pages.push(...(await crawl(client, '/')))
+    await client.post('/signout')
+  }
+  return pages
+}
+
+export function named(list: string[], people: { name: string }[]): string[] {
+  return list.map((row) => people.find((person) => row.startsWith(person.name))?.name ?? '')
+}
+
 export function optionOf(body: string, label: string): string {
   return new RegExp('<option\\svalue="(\\d+)">' + label + '</option>').exec(body)?.[1] ?? ''
 }
@@ -160,7 +218,7 @@ export function languageOf(body: string): string {
   return spoken.exec(body)?.[1] ?? ''
 }
 
-export async function crawl(client: Client, from: string): Promise<Page[]> {
+async function crawl(client: Client, from: string): Promise<Page[]> {
   const seen = new Map<string, Page>()
   const queue = [from]
   for (let route = queue.shift(); route !== undefined; route = queue.shift()) {
@@ -181,4 +239,33 @@ export function dated(input: Fields & { in_days: number }): Record<string, strin
 
 export function idOf(route: string): string {
   return route.split('/').at(-1) ?? ''
+}
+
+export function span(times: { start_time: string; end_time: string }): string {
+  return [times.start_time, times.end_time].join(setup.shown.dash)
+}
+
+export function marked(body: string, tag: string, name: string): string[] {
+  return parts(body, tag, 'class="[^"]*\\b' + name + '\\b[^"]*"')
+}
+
+export async function signedIn(test: TestContext, who: { username: string; password: string }): Promise<Client> {
+  const client = await start(test)
+  await signIn(client, who)
+  return client
+}
+
+export async function befriend(client: Client, customer: string, cleaner: string): Promise<string> {
+  const { route, page } = await follow(client, customer)
+  await client.post(route + '/regulars', { cleaner: optionOf(page.body, cleaner) })
+  return route
+}
+
+export async function weekAfter(client: Client, customer: string, weeks: number): Promise<string> {
+  const { route } = await follow(client, customer)
+  return (await client.get([route, 'week', pathOf(addWeeks(today, weeks))].join('/'))).body
+}
+
+export function seatRoute(body: string): string {
+  return actions(body, changingShift)[0].replace(changing, assigning)
 }

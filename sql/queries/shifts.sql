@@ -17,12 +17,13 @@ UPDATE shift SET recurrence_id = :recurrence_id WHERE id = :id
 [shift.remove]
 DELETE FROM shift WHERE id = :id
 
-[shift.assigned]
-SELECT cleaner.id, cleaner.name
+[shift.seated]
+SELECT assignment.shift_id, cleaner.id, cleaner.name
 FROM assignment
+JOIN shift ON shift.id = assignment.shift_id
 JOIN cleaner ON cleaner.id = assignment.cleaner_id
-WHERE assignment.shift_id = :shift_id
-ORDER BY cleaner.name
+WHERE shift.customer_id = :customer_id AND shift.date >= :from AND shift.date <= :to
+ORDER BY cleaner.name, cleaner.id
 
 [shift.address]
 SELECT customer.address
@@ -30,19 +31,19 @@ FROM shift
 JOIN customer ON customer.id = shift.customer_id
 WHERE shift.id = :shift_id
 
-[shift.free]
-SELECT cleaner.id, cleaner.name
-FROM cleaner
-WHERE EXISTS (
-  SELECT 1 FROM cleaner_city WHERE cleaner_city.cleaner_id = cleaner.id AND cleaner_city.city = :city
+[shift.candidates]
+SELECT shift.id AS shift_id, cleaner.id, cleaner.name
+FROM shift
+JOIN cleaner_city ON cleaner_city.city = :city
+JOIN cleaner ON cleaner.id = cleaner_city.cleaner_id
+WHERE shift.customer_id = :customer_id AND shift.date >= :from AND shift.date <= :to
+AND NOT EXISTS (
+  SELECT 1 FROM blocked WHERE blocked.shift_id = shift.id AND blocked.cleaner_id = cleaner.id
 )
 AND NOT EXISTS (
-  SELECT 1 FROM blocked WHERE blocked.shift_id = :shift_id AND blocked.cleaner_id = cleaner.id
+  SELECT 1 FROM assignment WHERE assignment.shift_id = shift.id AND assignment.cleaner_id = cleaner.id
 )
-AND NOT EXISTS (
-  SELECT 1 FROM assignment WHERE assignment.shift_id = :shift_id AND assignment.cleaner_id = cleaner.id
-)
-ORDER BY cleaner.name
+ORDER BY cleaner.name, cleaner.id
 
 [shift.lastOfRecurrence]
 SELECT date FROM shift WHERE recurrence_id = :recurrence_id ORDER BY date DESC LIMIT 1
@@ -65,7 +66,7 @@ SELECT
   CASE WHEN staffing.recurrence_id IS NULL THEN 'oneoff' ELSE 'recurring' END AS kind,
   staffing.recurrence_id IS NULL AS oneoff,
   (staffing.date, staffing.end_time) > (:date, :time) AS upcoming,
-  (CAST(:cleaner_id AS INTEGER) IS NULL AND NOT staffing.staffed) AS unassigned,
+  (CAST(:cleaner_id AS BIGINT) IS NULL AND NOT staffing.staffed) AS unassigned,
   customer.id AS customer_id,
   customer.name,
   customer.address,
@@ -82,10 +83,10 @@ SELECT
   ) AS cleaners
 FROM staffing
 JOIN customer ON customer.id = staffing.customer_id
-WHERE staffing.date BETWEEN :from AND :to
-AND (CAST(:customer_id AS INTEGER) IS NULL OR staffing.customer_id = :customer_id)
+WHERE staffing.date >= :from AND staffing.date <= :to
+AND (CAST(:customer_id AS BIGINT) IS NULL OR staffing.customer_id = :customer_id)
 AND (
-  CAST(:cleaner_id AS INTEGER) IS NULL
+  CAST(:cleaner_id AS BIGINT) IS NULL
   OR EXISTS (
     SELECT 1 FROM assignment WHERE assignment.shift_id = staffing.id AND assignment.cleaner_id = :cleaner_id
   )
@@ -122,18 +123,21 @@ RETURNING id
 
 [recurrence.due]
 SELECT
-  id,
-  customer_id,
-  weekday,
-  start_time,
-  end_time,
-  cleaners_needed,
-  CASE WHEN next_date > :today THEN next_date ELSE :today END AS first_date,
-  CASE WHEN until_date < :horizon THEN until_date ELSE :horizon END AS last_date
+  recurrence.id,
+  recurrence.customer_id,
+  recurrence.weekday,
+  recurrence.start_time,
+  recurrence.end_time,
+  recurrence.cleaners_needed,
+  greatest(recurrence.next_date, :today) AS first_date,
+  least(recurrence.until_date, :horizon) AS last_date,
+  customer.address
 FROM recurrence
-WHERE next_date <= :horizon AND (until_date IS NULL OR next_date <= until_date)
-ORDER BY id
-FOR UPDATE
+JOIN customer ON customer.id = recurrence.customer_id
+WHERE recurrence.next_date <= :horizon
+AND (recurrence.until_date IS NULL OR recurrence.next_date <= recurrence.until_date)
+ORDER BY recurrence.id
+FOR UPDATE OF recurrence
 
 [recurrence.advance]
 UPDATE recurrence SET next_date = :next_date WHERE id = :id

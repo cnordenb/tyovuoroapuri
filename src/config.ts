@@ -7,7 +7,13 @@ const shape = {
   aliasPaths: 'list',
   database: 'text',
   databaseVariable: 'text',
-  schema: 'text',
+  migrations: 'text',
+  ledger: 'text',
+  poolSize: 'number',
+  connectSeconds: 'number',
+  statementMilliseconds: 'number',
+  lockMilliseconds: 'number',
+  idleTransactionMilliseconds: 'number',
   queries: 'text',
   views: 'text',
   locales: 'text',
@@ -89,9 +95,17 @@ export function readJson(path: string): unknown {
   return JSON.parse(readText(path))
 }
 
+function wrongIn(source: Record<string, unknown>): string[] {
+  const wrong = Object.entries(shape).filter(([key, kind]) => !checks[kind](source[key]))
+  return wrong.map(([key]) => key)
+}
+
+function conforms(source: Record<string, unknown>): source is Config {
+  return wrongIn(source).length === 0
+}
+
 export function toConfig(raw: unknown): Config {
   const source = isRecord(raw) ? raw : {}
-  const wrong = Object.entries(shape).filter(([key, kind]) => !checks[kind](source[key]))
-  if (wrong.length > 0) throw new Error(wrong.map(([key]) => key).join())
-  return source as Config
+  if (!conforms(source)) throw new Error(wrongIn(source).join())
+  return source
 }

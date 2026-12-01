@@ -5,13 +5,16 @@ customers, and each cleaner sees their own shifts. A demo prototype that holds f
 
 - Stack: TypeScript, run as it is by Node.js 22.18 or newer, with one runtime dependency, `postgres`, the driver of
   the PostgreSQL 17 database: `node:http` for the web server, `node:test` for the tests. `typescript` 5.9 only checks
-  the types (`npm run check`). Never `npm install`; `npm ci` installs the four packages of the hand-written
-  `package-lock.json`.
+  the types (`npm run check`). Never `npm install`; `npm ci --ignore-scripts` installs the four packages of the
+  hand-written `package-lock.json`.
   Seven scripts run in the browser, `clock.js`, `menus.js`, `finder.js`, `slots.js`, `fold.js`, `chooser.js` and
-  `fields.js` in `public/scripts/`, in plain JavaScript; no test runs them.
+  `fields.js` in `public/scripts/`, in plain JavaScript; the tests of `tests/browser/` run them in a headless Chrome.
 - No data in the code (Rule 31): texts are in `locales/`, pages in `views/`, SQL in `sql/`, settings in
-  `config/app.json`, demo data in `seed/`. Test 42 fails on a string of two words or more in a `.ts` file.
-- Run the tests: `npm test`, with the PostgreSQL of development running (`../postgresql/start.cmd`)
+  `config/app.json`, demo data in `seed/`. Test 287 fails on a string of two words or more in a `.ts` file.
+- The tables change only by a new file in `sql/migrations/` (Rule 38); a committed migration is never edited.
+- `documentation/REQUIREMENTS-DRAFT.md` holds drafts of requirements; tests cite them as "Draft N".
+- Run the tests: `npm test`, with the PostgreSQL of development running (`../postgresql/start.cmd`) and Chrome,
+  Chromium or Edge installed (or its path in `BROWSER`)
 - Check the rules a script can check: `bash .github/scripts/check-rules.sh` (Git Bash on Windows)
 
 ## Read before changing anything
@@ -77,6 +80,10 @@ The tools are not part of the project, and are never copied into it. Run them fr
 folder, from that folder, in Git Bash on Windows: `../crapper/crapper`, `../dryer/dryer`, `../mutator/mutator`. For C,
 give crapper and mutator the `--coverage-command` in crapper's README, under "C coverage". Where a tool is missing or
 does not work for the language, skip it, say so, and name it under "Not done".
+
+Run mutator with `--max-workers 1`. With a mutant for each core the tests fill the connections of PostgreSQL and
+fail for that reason, so mutants are reported as caught that are not. Afterwards drop the schemas named `test_` and
+a number that it leaves in the database `tyovuoroapuri_test`.
 
 All three tools were tried on small projects on 2026-11-10 under Windows 11, and worked for Python, TypeScript,
 JavaScript, Go and C. Java, Rust and Clojure were not tried: Maven, Cargo and the Clojure CLI were not installed.

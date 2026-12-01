@@ -1,8 +1,8 @@
-import type { App, Context, Handler } from '../app.ts'
+import type { Context, Handler } from '../app.ts'
 import { parseRepeat, parseRule, parseShift, whole } from '../domain/parse.ts'
 import { assign, changeRecurrence, makeShift, repeatShift } from '../domain/roster.ts'
 import type { Rule } from '../domain/roster.ts'
-import { get, run } from '../store.ts'
+import { get, run, transaction } from '../store.ts'
 import { status } from '../web.ts'
 import { customerView } from './customers.ts'
 import { removing, toCustomer } from './outcomes.ts'
@@ -17,16 +17,13 @@ type Change<Old, Fields> = {
   apply: (context: Context, old: Old, fields: Fields) => Promise<string | undefined>
 }
 
-async function customerExists(app: App, id: number): Promise<boolean> {
-  return (await get(app.store, 'customer.get', { id })) !== undefined
-}
-
 export const addShift: Handler = async (context) => {
   const { app, params, form } = context
-  if (!(await customerExists(app, params.id))) return undefined
+  const customer = await get<{ address: string }>(app.store, 'customer.get', { id: params.id })
+  if (!customer) return undefined
   const shift = parseShift(app.config, form)
   if (!shift) return customerView(context, params.id, 'invalid')
-  await makeShift(app, { ...shift, customer_id: params.id, recurrence_id: null })
+  await makeShift(app, { ...shift, customer_id: params.id, recurrence_id: null }, customer.address)
   return toCustomer(params.id, shift.date)
 }
 
@@ -49,13 +46,15 @@ function parseChange({ app, form }: Context) {
 export const changeShift = changing<Dated, NonNullable<ReturnType<typeof parseChange>>>({
   find: 'shift.get',
   parse: parseChange,
-  apply: async ({ app, today }, old, { shift, repeat }) => {
+  apply: ({ app, today }, old, { shift, repeat }) => {
     const { id, customer_id } = old
-    const held = { ...shift, id, customer_id }
-    await run(app.store, 'shift.change', { ...shift, id })
     const starts = repeat.weekly && old.recurrence_id === null
-    if (starts) await repeatShift(app, held, repeat.until_date, today.date)
-    return shift.date
+    return transaction(app.store, async (store) => {
+      await run(store, 'shift.change', { ...shift, id })
+      const held = { ...shift, id, customer_id }
+      if (starts) await repeatShift({ config: app.config, store }, held, repeat.until_date, today.date)
+      return shift.date
+    })
   },
 })
 

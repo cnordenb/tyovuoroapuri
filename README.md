@@ -13,7 +13,7 @@ each cleaner sees their own shifts. A demo prototype that holds fabricated data 
 
 ## Usage
 
-Työvuoroapuri needs [Node.js](https://nodejs.org) 22.18 or newer, its one package (`npm ci`), a
+Työvuoroapuri needs [Node.js](https://nodejs.org) 22.18 or newer, its one package (`npm ci --ignore-scripts`), a
 [PostgreSQL](https://www.postgresql.org) 17 database at the address `database` of `config/app.json`, and a seed
 file: `seed/demo.json`, the fabricated demo data that fills an empty database. That file holds the usernames and
 passwords of the demo accounts, so it is not in this repository, and the program does not start without it.

@@ -70,8 +70,6 @@
     "coming": "Not started"
   },
   "overview": {
-    "shift": "Next shift",
-    "status": "Status",
     "none": "No upcoming shifts"
   },
   "status": {

@@ -6,7 +6,7 @@ export type Model = Record<string, unknown>
 
 type Show = (value: string) => string
 
-export type Speech = { translate: Show; date: Show; day: Show }
+type Speech = { translate: Show; date: Show; day: Show }
 
 type Parts = { path: string; body: Node[]; otherwise: Node[] }
 
@@ -39,8 +39,8 @@ const unsafe = /[&<>"']/g
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const extension = '.html'
 
-export function escape(text: string): string {
-  return text.replace(unsafe, (character) => entities[character])
+function escape(text: string): string {
+  return text.replace(unsafe, (character) => entities[character] ?? character)
 }
 
 function leaf(word: string, first: string, second: string): Node {
@@ -55,32 +55,30 @@ function open(word: string, path: string): Block {
   return { kind: word, path, body: [], otherwise: [] }
 }
 
-export function compile(source: string): Node[] {
+function compile(source: string): Node[] {
   const root: Node[] = []
-  const blocks: Block[] = []
-  const targets: Node[][] = [root]
+  const outer: { block: Block; target: Node[] }[] = []
+  let target = root
   let last = 0
   for (const match of source.matchAll(tag)) {
-    const [whole, sigil, word, first, second] = match
-    targets[0].push({ kind: 'text', text: source.slice(last, match.index) })
+    const [whole, sigil, word = '', first = '', second = ''] = match
+    target.push({ kind: 'text', text: source.slice(last, match.index) })
     last = match.index + whole.length
     if (sigil === '#') {
       const block = open(word, first)
-      targets[0].push(block)
-      blocks.unshift(block)
-      targets.unshift(block.body)
-    } else if (sigil === '/') {
-      blocks.shift()
-      targets.shift()
-    } else if (word === 'else') targets[0] = blocks[0].otherwise
-    else targets[0].push(leaf(word, first, second))
+      target.push(block)
+      outer.push({ block, target })
+      target = block.body
+    } else if (sigil === '/') target = outer.pop()?.target ?? root
+    else if (word === 'else') target = outer.at(-1)?.block.otherwise ?? target
+    else target.push(leaf(word, first, second))
   }
   root.push({ kind: 'text', text: source.slice(last) })
   return root
 }
 
 function lookup(scopes: unknown[], path: string): unknown {
-  const [head, ...rest] = path.split('.')
+  const [head = '', ...rest] = path.split('.')
   const scope = scopes.find((candidate) => isRecord(candidate) && head in candidate)
   const start = isRecord(scope) ? scope[head] : undefined
   return rest.reduce((value, key) => (isRecord(value) ? value[key] : undefined), start)

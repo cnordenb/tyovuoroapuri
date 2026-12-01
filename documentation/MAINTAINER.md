@@ -17,6 +17,7 @@
    - [Themes, icons and the font](#themes-icons-and-the-font)
    - [SQL](#sql)
    - [PostgreSQL](#postgresql)
+   - [Changing the tables](#changing-the-tables)
    - [What the database itself enforces](#what-the-database-itself-enforces)
    - [Recurrences](#recurrences)
    - [Accounts and security](#accounts-and-security)
@@ -32,16 +33,16 @@ You need: SSH access to the server, and the change already committed and pushed 
 2. **Go to the project's folder.** `cd ~/tyovuoroapuri`, or wherever it was cloned in
    [Set the server up the first time](#set-the-server-up-the-first-time).
 3. **Fetch the new version.** `git pull`. It lists the files that changed. Nothing is built: the server runs the
-   code as it is. Only if `package-lock.json` is among the files, run `npm ci --omit=dev`.
+   code as it is. Only if `package-lock.json` is among the files, run `npm ci --omit=dev --ignore-scripts`.
 4. **Restart the service.** `sudo systemctl restart tyovuoroapuri`
 5. **See that it runs.** `systemctl status tyovuoroapuri` says `active (running)`. If it says `failed`, read the
    reason with `journalctl -u tyovuoroapuri -n 30`: the last lines name the file, the setting or the SQL statement
    that is wrong.
 6. **Open the page.** <https://nordenbrink.fi/työvuoroapuri> shows the sign-in page.
 
-The database is kept. A change of `sql/schema.sql` only adds what is missing; a table that already exists
-is not changed. While the project is a demo with fabricated data, the simple way to a new table layout is to
-[start the demo data afresh](#change-a-text-a-setting-or-the-demo-data).
+The database is kept. At its start the program applies the files of `sql/migrations/` that the database has not
+had yet, each once, and changes the tables with the data in them; see [Changing the tables](#changing-the-tables).
+The restart stops the old program gently: it finishes the requests it has, then closes the database.
 
 ## Set the server up the first time
 
@@ -50,8 +51,8 @@ nginx already serving the site, and Git. These steps have not been tried on the 
 PostgreSQL.
 
 1. **Clone the project.** In your home folder on the server: `git clone https://github.com/cnordenb/tyovuoroapuri`
-2. **Install the driver.** `cd tyovuoroapuri`, then `npm ci --omit=dev`. It installs the one package the program
-   uses, `postgres`.
+2. **Install the driver.** `cd tyovuoroapuri`, then `npm ci --omit=dev --ignore-scripts`. It installs the one
+   package the program uses, `postgres`, and runs no script of a package.
 3. **Install PostgreSQL.** `sudo apt update`, then `sudo apt install postgresql`. `pg_lsclusters` lists one
    cluster, `17 main`, as `online`.
 4. **Make a role and a database,** with your own user name, the one the service will run as:
@@ -174,22 +175,23 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | File or folder | What it holds |
 | --- | --- |
 | `src/` | The program, in TypeScript. See the [diagram](#diagram). |
-| `src/main.ts` | Where the program starts: reads the settings file named on the command line and starts listening. |
+| `src/main.ts` | Where the program starts: reads the settings file named on the command line and starts listening. When it is told to stop (`SIGTERM`, `SIGINT`), `closeApp` finishes the open requests and closes the database. |
 | `src/app.ts` | Opens everything (`openApp`) and answers one request (`respond`). |
 | `src/routes.ts` | The list of addresses: which function answers which address, and who may open it. |
 | `src/handlers/` | One function per address: `session.ts` (sign in, sign out, language, theme), `schedule.ts` (the schedule), `customers.ts`, `shifts.ts`, `cleaners.ts`, and `outcomes.ts` with what they share. |
 | `src/domain/` | What the program knows about its subject: `roster.ts` (assigning, recurrences, cleaners' accounts), `dates.ts`, `grid.ts` (lays shifts out as the schedule's grid), `listing.ts` (searches and sorts a list), `parse.ts` (checks what a form sent), `password.ts`, `seed.ts` (fills an empty database). |
 | `src/store.ts`, `src/template.ts`, `src/web.ts`, `src/config.ts` | The database, the pages, HTTP, and the settings. |
-| `sql/schema.sql` | The tables, views and triggers of the database. |
+| `sql/migrations/` | The tables, views and triggers of the database, as numbered files that each change the database once; see [Changing the tables](#changing-the-tables). |
+| `sql/ledger.sql` | The statements that keep the table `migration`, the list of the migrations a database has had. |
 | `sql/queries/` | Every SQL statement the program runs, each under a name. |
 | `views/` | The HTML of the pages: `layout.html` around every page, `pages/`, `forms/`, and `schedule/` with the schedule and its parts. |
 | `locales/` | Every text of the pages, one file per language. |
 | `public/` | The assets: `style.css` and `bar.css`, the style sheets of every page and of its top bar; `grid.css`, the style sheet of the pages with a grid; `planner.css`, that of the customer page and the cleaner page; in `scripts/` the seven scripts; in `flags/` one flag per language; in `icons/` the icons of the two menus and of the two buttons of a shift; in `fonts/` the font and its licence, `OFL.txt`. |
-| `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types. |
+| `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types of the program, `config/tests.tsconfig.json` those of the tests. |
 | `seed/demo.json` | Fabricated customers (15,100 homes in and around Helsinki), cleaners, shifts of the year 2026 and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
-| `tests/` | The tests, and in `tests/support/` what they share: `harness.ts`, `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
+| `tests/` | The tests: in `tests/pages/` those of the pages, in `tests/browser/` those that need a browser, and in `tests/support/` what they share: `harness.ts`, `browser.ts` and `probes.js` (see [Tests](#tests)), `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
 | `package.json`, `package-lock.json` | The commands (`npm start`, `npm test`, `npm run check`), the one package the program uses and the three used while developing. |
-| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
+| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `REQUIREMENTS-DRAFT.md` (what the program does that no requirement covers yet, for the chief developer to accept or drop), `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
 | `README.md` | Introduces the project. |
 | `LICENSE` | The terms under which anyone may use the project. |
 | `AGENTS.md` | What an AI agent must know before it changes anything here: what to read first, what it must never do, and when a change is done. |
@@ -226,12 +228,12 @@ Rule 31 keeps data out of the code, so each kind of data has one home, and the `
 | --- | --- |
 | Texts the user reads | `locales/*.json` |
 | HTML | `views/**/*.html` |
-| SQL | `sql/schema.sql`, `sql/queries/*.sql` |
+| SQL | `sql/migrations/*.sql`, `sql/ledger.sql`, `sql/queries/*.sql` |
 | Settings, limits, headers, the address | `config/app.json` |
 | Demo data, and the tests' data | `seed/demo.json`, `tests/support/*.json` |
 
 What stays in the code are the names the code itself is made of: addresses in `routes.ts`, names of form fields, names
-of SQL statements and pages, HTTP status numbers. Test 42 fails when a string in a `.ts` file holds two words or a
+of SQL statements and pages, HTTP status numbers. Test 287 fails when a string in a `.ts` file holds two words or a
 letter outside ASCII, which is how a sentence, a query or a piece of HTML would show.
 
 ### How a request is answered
@@ -496,8 +498,7 @@ Example: to give the cleaners page a new column, add it to the statement `cleane
   the field as plain text, to be copied before the form is saved. The program keeps only the hash.
 - **Where notes and cities are kept.** In tables of their own: `customer_note`, `cleaner_note`, and
   `cleaner_city`, one row for each city of a cleaner; the view `cleaner_cities` puts them together for the
-  pages. `sql/schema.sql` makes what is missing at every start, so a database made before them needs nothing
-  done to it.
+  pages.
 - **Adding an absence.** "Lisää poissaolo" on the cleaner page leads to the calendar,
   `views/forms/absenceform.html`, at `/cleaners/7/absences/new`: the grid of a month, each free day a small form
   with a button, each absent day marked. A click on a day sends that day as the first and the last; a drag
@@ -610,7 +611,10 @@ A statement that adds a row whose `id` is needed ends in `RETURNING id` and is r
 `add(store, 'customer.add', values)`, which gives the `id`. `all` gives every row, `get` the first, and
 `transaction` runs several statements as one. They are all in `src/store.ts`, the only file that knows the
 driver. Each of them answers later, so every call is waited for: `await run(store, 'customer.remove', { id })`. A
-call that is not waited for may run after the page is sent; `npm run check` does not notice it.
+call that is not waited for may run after the page is sent; Test 296 fails on one (Rule 52).
+
+A value that a statement names and the code does not give stops the request with the name of the value. The
+writes of one action of a user go into one `transaction` (Rule 43): if one fails, none is kept.
 
 `transaction(store, async (inside) => { ... })` gives its work a store of its own, `inside`. The statements that
 belong together are run with `inside`, not with `store`; one run with `store` is not part of the transaction.
@@ -621,7 +625,14 @@ that fails ends its transaction, and nothing of it is kept.
 
 The program keeps its data in PostgreSQL 17, through the package `postgres`. The setting `database` of
 `config/app.json` is the address of the database while developing; on the server the environment variable
-`DATABASE_URL` replaces it. `sql/schema.sql` makes the tables at every start, where they are missing.
+`DATABASE_URL` replaces it. The files of `sql/migrations/` make and change the tables; see
+[Changing the tables](#changing-the-tables).
+
+No wait on the database is endless (Rule 44). `config/app.json` sets `poolSize`, the most connections the program
+opens (10); `connectSeconds`, the longest wait for a connection (10); `statementMilliseconds`, the longest a
+statement may run (10000); `lockMilliseconds`, the longest wait for a lock (5000); and
+`idleTransactionMilliseconds`, the longest a transaction may stand idle (10000). A statement that passes its
+limit fails, its request is answered with an error, and the program goes on.
 
 **While developing,** a PostgreSQL 17 lies in the folder `postgresql` beside the project's folder. It is not part
 of the project. `..\postgresql\start.cmd` starts it and `..\postgresql\stop.cmd` stops it. It listens on port
@@ -636,24 +647,50 @@ for `npm test`; without it both stop with `ECONNREFUSED`. It holds two databases
 
 What a statement must mind:
 
-- A value is written `:name`; `src/store.ts` turns it into the `$1` of PostgreSQL. A value that is compared with
-  `NULL` needs its type: `CAST(:cleaner_id AS INTEGER) IS NULL`.
-- `count(*)` comes back as text unless it is cast: `CAST(count(*) AS INTEGER)`.
-- A truth value comes back as `true` or `false`.
-- Dates and times are kept as text, `2026-12-01` and `08:00`, and are compared as text. `src/domain/dates.ts`
-  reckons with them; no statement does.
+- A value is written `:name`; `src/store.ts` turns it into the `$1` of PostgreSQL, so a value is never part of
+  the text of a statement (Rule 39). A value that is compared with `NULL` needs its type:
+  `CAST(:cleaner_id AS BIGINT) IS NULL`.
+- A truth value comes back as `true` or `false`, and a `bigint`, such as an `id` or a `count(*)`, as a number.
+- A date is kept as `date`, a time of day as `time` and a moment as `timestamptz` (Rule 37). `types` in
+  `src/store.ts` gives the code a date as the text `2026-12-01` and a time as `08:00`, which
+  `src/domain/dates.ts` reckons with, and takes them back in that form. A moment is a `Date` in the code.
+- No `SELECT *`, `NOT IN`, `= NULL` or `OFFSET` (Rule 40); Test 292 looks for them. Name the columns, and write
+  `NOT EXISTS` and `IS NULL`.
+- A page reads its rows with a few statements, never with one statement for each row of another (Rule 41):
+  `shift.seated` and `shift.candidates` read the cleaners of every shift of a week at once.
 - `recurrence.due` ends in `FOR UPDATE`: it locks the recurrences it gives, so that two requests at the same
   moment do not both make their shifts. See [Recurrences](#recurrences).
 
+### Changing the tables
+
+The tables are changed only by adding a file to `sql/migrations/` (Rule 38). You need: the PostgreSQL of
+development running.
+
+1. **Add a file.** Name it with the next number and what it does, such as `0003-customer-phone.sql`. Write in it
+   the statements that change the database from what the files before it left: `ALTER TABLE`, `CREATE INDEX`,
+   `CREATE OR REPLACE VIEW`. A view that reads a column whose type changes is dropped first and made again after.
+2. **Never change a file that has been committed.** A database that has had it would not get the change. A
+   correction is a new file.
+3. **Run the tests.** `npm test` starts every test from an empty schema and applies all the files in order.
+   Tests 288 to 290 fail when a table lacks a primary key, when a foreign key column is not the first column of
+   an index, or when a column has a type that Rule 37 does not allow.
+4. **Start the program.** `npm start` applies the new file to your own database and adds its name to the table
+   `migration`. A file that fails changes nothing: each runs in a transaction of its own, and the program stops
+   with the message of PostgreSQL.
+
+`migrate` in `src/store.ts` does this at every start, with the statements of `sql/ledger.sql`. Two programs that
+start at once wait for each other. A database made before there were migrations gets the first file again, which
+only makes what is missing, and then the later ones.
+
 ### What the database itself enforces
 
-`sql/schema.sql` holds the rules that must never be broken, so that no code can forget them:
+The migrations hold the rules that must never be broken, so that no code can forget them (Rule 36):
 
 - **The view `blocked`** lists every pair of shift and cleaner that may not be assigned, with the reason: `overlap`
   (the cleaner has another shift at that time) or `absent` (the cleaner has an absence that day). The select box of
   the customer page leaves these cleaners out, and a trigger refuses to insert such an assignment.
 - **The city is checked beside it,** since the city of a customer is read from the address by the program and
-  not by the database. `shift.free` and `assignment.blocked` in `sql/queries/shifts.sql` take the city as
+  not by the database. `shift.candidates` and `assignment.blocked` in `sql/queries/shifts.sql` take the city as
   `:city`; `customerView` and `assign` in `roster.ts` give it with `cityOf`. A cleaner who does not work in the
   city is left out of the select box, and assigning one is refused with the reason `city`, the text
   `refused.city`. An assignment that was made before stays.
@@ -662,8 +699,11 @@ What a statement must mind:
 - **Two triggers free shifts.** When an absence is added, the cleaner's assignments on those days are removed. When a
   shift is moved in time, the assignments that the new time blocks are removed. Those shifts then show as unassigned,
   at the top of the overview.
+- **The triggers lock the cleaner first** (Rule 42). Two requests that assign one cleaner at the same moment, or
+  one that assigns while another adds an absence, wait for each other, so the second sees what the first did.
 - Removing a customer removes its shifts and recurrences; removing a cleaner removes their account, absences and
   assignments.
+- Every table has a primary key, and every column that points at another table starts an index (Rules 33, 35).
 
 ### Recurrences
 
@@ -682,8 +722,11 @@ like any other, and so gets the regular cleaners of the customer who are free th
 
 ### Accounts and security
 
-- A password is stored as a salted scrypt hash, never as itself. A session is a random value in a cookie; the
-  database stores only its SHA-256.
+- A password is stored as a salted scrypt hash, never as itself (Rule 47). The hash is reckoned beside the other
+  work, so a sign-in does not hold up other requests. A session is a random value in a cookie; the database
+  stores only its SHA-256.
+- Nothing secret is in the repository (Rule 46): `seed/demo.json` is left out by Git, and the address of the
+  database of the server is given in `DATABASE_URL`. The program writes to its log only the errors of requests.
 - The supervisor's account comes from the seed file; cleaners' accounts are made with the cleaner, on the
   supervisor's pages.
 - After `signInMaxFailures` wrong passwords for one username within `signInWindowSeconds`, that username is refused
@@ -694,22 +737,27 @@ like any other, and so gets the regular cleaners of the customer who are free th
 ### Packages
 
 The program uses one package, `postgres`, the driver of the database. Developing uses three more, to check the
-types: `typescript`, `@types/node` and `undici-types`. `package-lock.json` was written by hand, and `npm ci`
-installs exactly what it lists.
+types: `typescript`, `@types/node` and `undici-types`. `package-lock.json` was written by hand, and
+`npm ci --ignore-scripts` installs exactly what it lists, at the exact versions of `package.json` (Rule 48), and
+runs no script that a package brings.
 `npm install` is not used in this project. To change a version:
 
 1. **Ask the registry.** `npm view <name>@<version> dist.tarball dist.integrity dependencies`
 2. **Write the answer** into `package-lock.json` (`version`, `resolved`, `integrity`) and the version into
    `package.json`. A dependency it names needs an entry of its own.
-3. **Check.** `npm ci` fails if a hash or a version does not match.
+3. **Check.** `npm ci --ignore-scripts` fails if a hash or a version does not match.
 
 Keep `@types/node` at version 22, the Node.js of the server, so that the type check refuses what the server lacks.
 
 ### Tests
 
-Run the tests with `npm test`, and the type check with `npm run check`. GitHub runs them on every push and pull
-request, with a PostgreSQL 17 of its own that `.github/workflows/checks.yml` starts; a green tick in the
-repository's **Actions** tab means they all passed.
+Run the tests with `npm test`, and the type check with `npm run check`. You need the PostgreSQL of development
+running, and Chrome, Chromium or Edge installed: the tests of `tests/browser/` open the pages in one, without a
+window. They look for it in the usual places (`browser.paths` in `tests/support/setup.json`); if yours is
+elsewhere, give its path in the environment variable `BROWSER`. Without a browser those tests fail and say so.
+All the tests take about a minute. GitHub runs them on every push and pull request, with a PostgreSQL 17 of its
+own that `.github/workflows/checks.yml` starts and the Chrome its machines have; a green tick in the
+repository's **Actions** tab means they all passed. That the browser tests pass there has not been seen yet.
 
 | File | What its tests check |
 | --- | --- |
@@ -718,16 +766,36 @@ repository's **Actions** tab means they all passed.
 | `tests/customer.test.ts` | The customer page: shifts, assigning, and the pages for customers. |
 | `tests/locales.test.ts` | That the three languages are complete and the views hold no text. |
 | `tests/overview.test.ts` | The overview of customers. |
-| `tests/periods.test.ts` | The hours of the schedule. |
-| `tests/rules.test.ts` | Rules 10, 11 and 31 in the code. |
+| `tests/periods.test.ts` | The schedule by day, week and month. |
+| `tests/pages/bar.test.ts` | The top bar, the navigation, signing in and out, and the pages that refuse. |
+| `tests/pages/calendar.test.ts` | The grids of the schedule, the month and the year. |
+| `tests/pages/lists.test.ts` | Search, sort and choice of location in the two lists. |
+| `tests/pages/person.test.ts` | The cleaner page. |
+| `tests/pages/planner.test.ts` | The customer page: slots, recurring shifts, notes. |
+| `tests/pages/staff.test.ts` | Cleaners, absences, the lists and a cleaner's own shifts. |
+| `tests/pages/tending.test.ts` | Regular cleaners, the popup of a shift, and what a form refuses. |
+| `tests/browser/pointer.test.ts` | What a click, a drag or a key does: slots, popups, folding, choosers. |
+| `tests/browser/window.test.ts` | What only a drawn page shows: places, colours, the font, scrolling. |
+| `tests/rules.test.ts` | Rules 10, 11, 31, 33, 35, 37, 38, 40, 44, 48, 50, 52 and 53. |
 
 The tests need the PostgreSQL of development to be running; see [PostgreSQL](#postgresql). Each test starts the
 program in a schema of its own in the database `tyovuoroapuri_test`, which `start` in `tests/support/harness.ts`
 makes and removes again (`namespace` in `tests/support/setup.json`), filled from `tests/support/fixture.json`, with the
 clock stopped at the `now` of `tests/support/setup.json`, and then uses it as a browser would: it requests pages,
 follows links by their text and sends forms. A test's number is in its name, and `TESTS.md` lists them. The files run
-in the order of their names, which is why the numbers follow that order. A run that is cut short leaves its
-schemas, named `test_` and a number, in that database; they do no harm, and making the database anew removes them.
+in the order of the `test` command of `package.json`, which is why the numbers follow that order; a new test file
+is added to that command and to `coverage`. A run that is cut short leaves its schemas, named `test_` and a
+number, in that database; they do no harm, and making the database anew removes them.
+
+A browser test starts the program the same way and opens its pages in a tab of the browser: `browsing` in
+`tests/support/browser.ts` gives the tab, which goes to an address, clicks, drags, types and presses a key, all
+by a selector of `browser.marks` in `tests/support/setup.json`. What the test wants to know about the page it
+asks a probe, a small function of `tests/support/probes.js` that runs in the page: `tab.ask('count', selector)`.
+A new question is a new probe there. The browser is started once for a test file and closed after it.
+
+A test says which requirement it proves, as "Req. 54", or which line of `REQUIREMENTS-DRAFT.md`, as "Draft 125".
+The drafts describe what the program does that `REQUIREMENTS.md` does not ask for; when the chief developer moves
+one into `REQUIREMENTS.md` it keeps its number, and its tests then cite it as a requirement.
 
 GitHub also runs `.github/scripts/check-rules.sh`, which checks what a script can check without knowing the language of
 the code: that no folder holds too many files, that no two files share a name, that no line or file of code is too long,
@@ -776,11 +844,12 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 - Four style sheets, to stay within 400 lines each: `public/style.css` for every page, `public/bar.css` for the
   top bar, `public/grid.css`, which only the pages with a grid load, and `public/planner.css` for the customer
   page and the cleaner page.
-- The scripts of `public/scripts/` are plain JavaScript, because a browser cannot run TypeScript. No test runs
-  them and nothing checks their types: keep them short, and try them in a browser after changing them. A new
-  script needs a line under `assets` and its pages under `scripts` in `config/app.json`.
+- The scripts of `public/scripts/` are plain JavaScript, because a browser cannot run TypeScript. Nothing checks
+  their types, and the tests of `tests/browser/` run them only in Chrome: keep them short, and try them in a
+  browser after changing them. A new script needs a line under `assets` and its pages under `scripts` in
+  `config/app.json`.
 - After changing a style sheet or a view, look at the page in Firefox and in Chrome: they lay a table out
-  differently, and no test sees it.
+  differently, and the tests see only Chrome.
 - Rule 32: whatever opens must lie above the page, as a popup, a menu or a list does, and move or resize
   nothing. A part that shows only sometimes keeps its place while hidden, with `visibility`, not `display`.
 - No data in the code; see [No data in the code](#no-data-in-the-code).
@@ -788,6 +857,11 @@ The first run of each sets itself up. What they write in the project, `.metrics/
   transaction; see [SQL](#sql).
 - TypeScript only of the kind Node.js can run by removing the types: no `enum`, no `namespace`, and imports end
   in `.ts`.
+- The compiler is not silenced (Rules 49, 50): no `any`, no `!` after a value, no `as` but `as const`. Where a
+  value may be missing, give a default (`const [first = ''] = list`) or check it. What comes from outside is
+  checked where it enters (Rule 51): `toConfig` checks the settings, `toSeed` the seed, `parse.ts` every form.
+- Only `new Error(...)` is thrown, and a `catch` does something (Rule 53).
+- The tables change only by a new file in `sql/migrations/`; see [Changing the tables](#changing-the-tables).
 - `REQUIREMENTS.md` defines what the project does, and only the chief developer may change it.
 - Record what you change, and why, in the last part of `documentation/DEVLOG/`, under the day's date, and list any
   decision in `DECISIONS.md`.

@@ -9,8 +9,8 @@ import { status } from '../web.ts'
 
 type Asked = { search: string; city: string; sort: string; order: string }
 
-export function seconds(app: App): number {
-  return Math.floor(app.now().getTime() / 1000)
+export function after(app: App, seconds: number): Date {
+  return new Date(app.now().getTime() + seconds * 1000)
 }
 
 export function notice(code: 'missing' | 'forbidden'): Outcome {
@@ -55,20 +55,20 @@ export function notesOf(app: App, home: string, person: Model): Model {
 }
 
 function asked({ app, query }: Context, page: string, cities: string[]): Asked {
-  const [rising, falling] = app.config.sortOrders
+  const [rising = '', falling = ''] = app.config.sortOrders
   const sort = query.get('sort') ?? ''
   const city = query.get('city') ?? ''
   return {
     search: (query.get('search') ?? '').trim().slice(0, app.config.maxFieldLength),
     city: cities.includes(city) ? city : '',
-    sort: app.config.sorts[page].includes(sort) ? sort : '',
+    sort: (app.config.sorts[page] ?? []).includes(sort) ? sort : '',
     order: query.get('order') === falling ? falling : rising,
   }
 }
 
 function columnsOf({ app, route }: Context, page: string, { search, city, sort, order }: Asked): Model[] {
-  const [rising, falling] = app.config.sortOrders
-  return app.config.sorts[page].map((key) => {
+  const [rising = '', falling = ''] = app.config.sortOrders
+  return (app.config.sorts[page] ?? []).map((key) => {
     const current = key === sort ? order : ''
     const next = current === rising ? falling : rising
     const query = new URLSearchParams({ search, city, sort: key, order: next })
@@ -81,7 +81,7 @@ export function listPage(context: Context, page: string, all: Row[]): Outcome {
   const cities = citiesOf(all, context.language)
   const wanted = asked(context, page, cities)
   const [, falling] = config.sortOrders
-  const kept = found(within(all, wanted.city), config.searches[page], wanted.search, context.language)
+  const kept = found(within(all, wanted.city), config.searches[page] ?? [], wanted.search, context.language)
   const rows = wanted.sort ? sorted(kept, wanted.sort, wanted.order === falling, context.language) : kept
   const places = cities.map((name) => ({ name, chosen: name === wanted.city }))
   const columns = columnsOf(context, page, wanted)

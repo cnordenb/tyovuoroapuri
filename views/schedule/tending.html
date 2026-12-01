@@ -34,6 +34,8 @@ aria-label="{{#if holder}}{{t assign.swap}}{{else}}{{t assign.cleaner}}{{/if}}">
 <button class="primary">{{t assign.confirm}}</button>
 <button type="button" commandfor="swap-{{id}}-{{holder_id}}" command="close">{{t form.cancel}}</button>
 </p>
+<button type="button" class="shut" commandfor="swap-{{id}}-{{holder_id}}" command="close"
+aria-label="{{t form.close}}">×</button>
 </dialog>
 {{/if}}
 </form>

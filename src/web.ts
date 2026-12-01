@@ -5,7 +5,7 @@ import type { Config } from './config.ts'
 
 export type Request = { method: string; url: string; cookies: Record<string, string>; form: URLSearchParams }
 
-export type Body = string | Buffer
+type Body = string | Buffer
 
 export type Reply = { status: number; headers: [string, string][]; body: Body }
 
@@ -21,7 +21,7 @@ export const status = {
   failed: 500,
 } as const
 
-export function parseCookies(header = ''): Record<string, string> {
+function parseCookies(header = ''): Record<string, string> {
   const pairs = header.split(';').map((pair) => pair.trim().split('='))
   return Object.fromEntries(pairs.filter((pair) => pair.length === 2))
 }
@@ -45,7 +45,7 @@ function requestOf(incoming: IncomingMessage, body: string): Request {
   }
 }
 
-export type Respond = (request: Request) => Promise<Reply>
+type Respond = (request: Request) => Promise<Reply>
 
 async function answer(config: Config, respond: Respond, request: Request, size: number): Promise<Reply> {
   if (size > config.maxBodyBytes) return reply(config, status.tooLarge)
@@ -65,11 +65,13 @@ export function serve(config: Config, respond: Respond): Server {
       size += chunk.length
       if (size <= config.maxBodyBytes) chunks.push(chunk)
     })
-    incoming.on('end', async () => {
+    incoming.on('end', () => {
       const request = requestOf(incoming, Buffer.concat(chunks).toString())
-      const result = await answer(config, respond, request, size)
-      outgoing.writeHead(result.status, result.headers.flat())
-      outgoing.end(result.body)
+      const sent = answer(config, respond, request, size).then((result) => {
+        outgoing.writeHead(result.status, result.headers.flat())
+        outgoing.end(result.body)
+      })
+      sent.catch((error: Error) => outgoing.destroy(error))
     })
   })
 }

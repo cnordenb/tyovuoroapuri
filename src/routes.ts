@@ -9,12 +9,16 @@ export type Access = 'public' | 'any' | 'supervisor'
 
 type Route = { method: string; pattern: RegExp; names: string[]; access: Access; handler: Handler }
 
-type Found = { access: Access; handler: Handler; params: Record<string, number> }
+export type Asked = { id: number; year: number; month: number; day: number }
+
+export const unasked: Asked = { id: 0, year: 0, month: 0, day: 0 }
+
+type Found = { access: Access; handler: Handler; params: Asked }
 
 const parameter = /:(\w+)/g
 
 function route(method: string, path: string, access: Access, handler: Handler): Route {
-  const names = [...path.matchAll(parameter)].map(([, name]) => name)
+  const names = [...path.matchAll(parameter)].map(([, name = '']) => name)
   const pattern = new RegExp('^' + path.replace(parameter, '(\\d+)') + '$')
   return { method, pattern, names, access, handler }
 }
@@ -71,8 +75,8 @@ export function match(method: string, path: string): Found | undefined {
   for (const { pattern, names, access, handler, ...candidate } of routes) {
     const values = candidate.method === method ? pattern.exec(path) : null
     if (values) {
-      const params = Object.fromEntries(names.map((name, index) => [name, Number(values[index + 1])]))
-      return { access, handler, params }
+      const named = Object.fromEntries(names.map((name, index) => [name, Number(values[index + 1])]))
+      return { access, handler, params: { ...unasked, ...named } }
     }
   }
   return undefined

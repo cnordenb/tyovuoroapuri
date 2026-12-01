@@ -8,7 +8,7 @@ import { hashPassword } from './password.ts'
 
 export type Slot = { start_time: string; end_time: string; cleaners_needed: number }
 
-export type NewRecurrence = Slot & {
+type NewRecurrence = Slot & {
   customer_id: number
   weekday: number
   next_date: string
@@ -17,17 +17,24 @@ export type NewRecurrence = Slot & {
 
 export type Rule = Slot & { until_date: string | null }
 
-export type Held = Slot & { id: number; customer_id: number; date: string }
+type Held = Slot & { id: number; customer_id: number; date: string }
 
-export type NewShift = Slot & { customer_id: number; recurrence_id: number | null; date: string }
+type NewShift = Slot & { customer_id: number; recurrence_id: number | null; date: string }
 
 export type Person = { name: string; phone: string; email: string; cities: string[]; username: string }
 
-export type Pair = { shift_id: number; cleaner_id: number }
+type Pair = { shift_id: number; cleaner_id: number }
 
 export type Named = { id: number; name: string }
 
-type Due = Slot & { id: number; customer_id: number; weekday: number; first_date: string; last_date: string }
+type Due = Slot & {
+  id: number
+  customer_id: number
+  weekday: number
+  first_date: string
+  last_date: string
+  address: string
+}
 
 export type Ground = { config: Config; store: Store }
 
@@ -40,18 +47,19 @@ async function cityOfShift({ config, store }: Ground, shift_id: number): Promise
   return cityOf(place?.address ?? '', new RegExp(config.cityPattern))
 }
 
-export function makeShift(ground: Ground, shift: NewShift): Promise<number> {
+export function makeShift(ground: Ground, shift: NewShift, address: string): Promise<number> {
+  const city = cityOf(address, new RegExp(ground.config.cityPattern))
   return atomic(ground, async (inside) => {
     const shift_id = await add(inside.store, 'shift.add', shift)
-    await run(inside.store, 'regular.assign', { shift_id, city: await cityOfShift(inside, shift_id) })
+    await run(inside.store, 'regular.assign', { shift_id, city })
     return shift_id
   })
 }
 
 async function generate(ground: Ground, due: Due, horizon: string): Promise<void> {
-  const { id, customer_id, weekday, first_date, last_date, ...slot } = due
+  const { id, customer_id, weekday, first_date, last_date, address, ...slot } = due
   for (const date of weeklyDates(weekday, first_date, last_date)) {
-    await makeShift(ground, { customer_id, recurrence_id: id, date, ...slot })
+    await makeShift(ground, { customer_id, recurrence_id: id, date, ...slot }, address)
   }
   await run(ground.store, 'recurrence.advance', { id, next_date: addDays(horizon, 1) })
 }
@@ -120,11 +128,11 @@ export async function usernameTaken(store: Store, username: string, cleanerId?: 
   return holder !== undefined && holder.cleaner_id !== cleanerId
 }
 
-export type Login = { username: string; password: string; cleaner_id: number | null }
+type Login = { username: string; password: string; cleaner_id: number | null }
 
 export async function addAccount({ config, store }: Ground, login: Login): Promise<void> {
   const { password, ...account } = login
-  const password_hash = hashPassword(config, password)
+  const password_hash = await hashPassword(config, password)
   await run(store, 'account.add', { ...account, password_hash, language: config.defaultLanguage })
 }
 
@@ -145,11 +153,11 @@ export function addCleaner(ground: Ground, person: Person, password: string): Pr
 
 export function changeCleaner(ground: Ground, id: number, person: Person, password: string | null): Promise<void> {
   const { username, cities, ...cleaner } = person
-  return atomic(ground, async ({ store }) => {
+  return atomic(ground, async ({ config, store }) => {
     await run(store, 'cleaner.change', { ...cleaner, id })
     await serve(store, id, cities)
     await run(store, 'account.rename', { username, cleaner_id: id })
     if (password === null) return
-    await run(store, 'account.setPassword', { password_hash: hashPassword(ground.config, password), cleaner_id: id })
+    await run(store, 'account.setPassword', { password_hash: await hashPassword(config, password), cleaner_id: id })
   })
 }

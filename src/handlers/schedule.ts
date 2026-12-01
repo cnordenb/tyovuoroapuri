@@ -13,14 +13,7 @@ type Shown = {
   home: string
 }
 
-type Dress = (shift: Slot) => Promise<Slot>
-
-async function dressed(shifts: Slot[], dress?: Dress): Promise<Slot[]> {
-  if (!dress) return shifts
-  const done: Slot[] = []
-  for (const shift of shifts) done.push(await dress(shift))
-  return done
-}
+type Dress = (shifts: Slot[], range: Range) => Promise<Slot[]>
 
 function routeTo(root: string, period: Period, date: string): string {
   return [root, period, pathOf(date)].join('/')
@@ -29,7 +22,7 @@ function routeTo(root: string, period: Period, date: string): string {
 export async function scheduleOf(context: Context, shown: Shown, dress?: Dress) {
   const { app, today, clock, params } = context
   const { period, cleaner_id, customer_id, root, home } = shown
-  const chosen = Object.hasOwn(params, 'year')
+  const chosen = params.year > 0
   const date = chosen ? dateOf(params.year, params.month, params.day) : today.date
   if (date === undefined) return undefined
   const range = rangeOf(period, date)
@@ -39,7 +32,7 @@ export async function scheduleOf(context: Context, shown: Shown, dress?: Dress) 
   const frame = { fits, off, city: new RegExp(cityPattern), hours: [scheduleFirstHour, scheduleLastHour] }
   const setting = { ...range, ...frame, date: today.date, hour: away ? '' : clock.hour }
   const during = await all<Slot>(app.store, 'shift.during', { ...range, ...today, cleaner_id, customer_id })
-  const shifts = await dressed(during, dress)
+  const shifts = dress ? await dress(during, range) : during
   const [year] = range.from.split('-')
   const heading = { name: period, period: { [period]: true }, shown: date, chosen, away, year }
   const links = {

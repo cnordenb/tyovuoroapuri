@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import fi from '../locales/fi.json' with { type: 'json' }
 import { addWeeks, pathOf } from '../src/domain/dates.ts'
 import { actions, cells, config, dated, fixture, follow, idOf, optionOf } from './support/harness.ts'
-import { recurringOn, rows, seatOf } from './support/harness.ts'
+import { recurring, recurringOn, rows, seatOf, seatRoute } from './support/harness.ts'
 import { setup, signIn, supervising, supervisor, today, upcoming } from './support/harness.ts'
 import type { Client } from './support/harness.ts'
 
@@ -13,16 +13,9 @@ const { inputs } = setup
 const assigning = '/assign'
 const addingShift = '/shifts'
 const changingShift = 'shifts/\\d+/edit'
-const weekly = 'weekly'
 const removingShift = 'shifts/\\d+/remove'
 const removingCustomer = 'customers/\\d+/remove'
 const everyWeek = [...Array.from({ length: config.horizonWeeks + 1 }, () => 1), 0]
-
-async function recurring(client: Client): Promise<void> {
-  const { in_days, ...slot } = inputs.shift
-  const { page } = await follow(client, first.name)
-  await client.post(actions(page.body, changingShift)[0], { ...slot, date: today, repeat: weekly })
-}
 
 async function recurringWeeks(client: Client, from: string): Promise<number[]> {
   const { route } = await follow(client, first.name)
@@ -34,24 +27,24 @@ async function recurringWeeks(client: Client, from: string): Promise<number[]> {
   return counts
 }
 
-test(async function test_13_customer_page_shows_the_upcoming_shifts(context) {
+test(async function test_013_customer_page_shows_the_upcoming_shifts(context) {
   const { page } = await follow(await supervising(context), first.name)
   assert.equal(upcoming(page.body).length, first.shifts.filter((shift) => shift.in_days >= 0).length)
 })
 
-test(async function test_14_shift_states_how_many_cleaners_it_needs(context) {
+test(async function test_014_shift_states_how_many_cleaners_it_needs(context) {
   const { page } = await follow(await supervising(context), second.name)
   assert.deepEqual(cells(page.body, 'needed'), second.shifts.map((shift) => String(shift.cleaners_needed)))
 })
 
-test(async function test_15_supervisor_assigns_a_cleaner_on_the_customer_page(context) {
+test(async function test_015_supervisor_assigns_a_cleaner_on_the_customer_page(context) {
   const client = await supervising(context)
   const { route, page } = await follow(client, third.name)
   await client.post(actions(page.body, assigning)[0], { cleaner: optionOf(page.body, aino.name) })
   assert.deepEqual(cells((await client.get(route)).body, 'assigned'), [aino.name])
 })
 
-test(async function test_16_supervisor_reassigns_a_shift_to_another_cleaner(context) {
+test(async function test_016_supervisor_reassigns_a_shift_to_another_cleaner(context) {
   const client = await supervising(context)
   const { route, page } = await follow(client, first.name)
   const fields = { cleaner: optionOf(page.body, cecilia.name), replaces: seatOf(page.body, aino.name) }
@@ -59,15 +52,15 @@ test(async function test_16_supervisor_reassigns_a_shift_to_another_cleaner(cont
   assert.equal(cells((await client.get(route)).body, 'assigned')[0], cecilia.name)
 })
 
-test(async function test_17_cleaner_with_an_overlapping_shift_is_not_assigned(context) {
+test(async function test_017_cleaner_with_an_overlapping_shift_is_not_assigned(context) {
   const client = await supervising(context)
   const cleaner = idOf((await follow(client, fi.nav.cleaners, aino.name)).route)
   const { route, page } = await follow(client, second.name)
-  await client.post(actions(page.body, assigning)[0], { cleaner })
+  await client.post(seatRoute(page.body), { cleaner })
   assert.deepEqual(cells((await client.get(route)).body, 'assigned'), [bertil.name])
 })
 
-test(async function test_18_absent_cleaner_is_not_assigned(context) {
+test(async function test_018_absent_cleaner_is_not_assigned(context) {
   const client = await supervising(context)
   const cleaner = idOf((await follow(client, fi.nav.cleaners, cecilia.name)).route)
   const { route, page } = await follow(client, third.name)
@@ -75,20 +68,20 @@ test(async function test_18_absent_cleaner_is_not_assigned(context) {
   assert.deepEqual(cells((await client.get(route)).body, 'assigned'), [''])
 })
 
-test(async function test_19_supervisor_adds_a_one_off_shift(context) {
+test(async function test_019_supervisor_adds_a_one_off_shift(context) {
   const client = await supervising(context)
   const { route, page } = await follow(client, third.name)
   await client.post(actions(page.body, addingShift)[0], dated(inputs.shift))
   assert.equal(upcoming((await client.get(route)).body).length, third.shifts.length + 1)
 })
 
-test(async function test_20_supervisor_adds_a_weekly_recurring_shift(context) {
+test(async function test_020_supervisor_adds_a_weekly_recurring_shift(context) {
   const client = await supervising(context)
   await recurring(client)
   assert.deepEqual(await recurringWeeks(client, today), everyWeek)
 })
 
-test(async function test_21_recurring_shift_goes_on_weekly_as_time_passes(context) {
+test(async function test_021_recurring_shift_goes_on_weekly_as_time_passes(context) {
   const client = await supervising(context)
   await recurring(client)
   client.later()
@@ -96,35 +89,35 @@ test(async function test_21_recurring_shift_goes_on_weekly_as_time_passes(contex
   assert.deepEqual(await recurringWeeks(client, addWeeks(today, 1)), everyWeek)
 })
 
-test(async function test_22_supervisor_changes_a_shift(context) {
+test(async function test_022_supervisor_changes_a_shift(context) {
   const client = await supervising(context)
   const { route, page } = await follow(client, third.name)
   await client.post(actions(page.body, changingShift)[0], dated(inputs.change))
   assert.ok(upcoming((await client.get(route)).body)[0].includes(inputs.change.start_time))
 })
 
-test(async function test_23_supervisor_removes_a_shift(context) {
+test(async function test_023_supervisor_removes_a_shift(context) {
   const client = await supervising(context)
   const { route, page } = await follow(client, third.name)
   await client.post(actions(page.body, removingShift)[0])
   assert.equal(upcoming((await client.get(route)).body).length, third.shifts.length - 1)
 })
 
-test(async function test_24_supervisor_adds_a_customer(context) {
+test(async function test_024_supervisor_adds_a_customer(context) {
   const client = await supervising(context)
   await client.post((await follow(client, fi.customer.add)).route, inputs.customer)
   const { page } = await follow(client)
   assert.equal(rows(page.body, 'overview').length, fixture.customers.length + 1)
 })
 
-test(async function test_25_supervisor_changes_a_customer(context) {
+test(async function test_025_supervisor_changes_a_customer(context) {
   const client = await supervising(context)
   const { route } = await follow(client, first.name)
   await client.post((await follow(client, first.name, fi.customer.change)).route, inputs.customer)
   assert.ok((await client.get(route)).body.includes(inputs.customer.address))
 })
 
-test(async function test_26_supervisor_removes_a_customer(context) {
+test(async function test_026_supervisor_removes_a_customer(context) {
   const client = await supervising(context)
   const { page } = await follow(client, first.name, fi.customer.change)
   await client.post(actions(page.body, removingCustomer)[0])

@@ -11,7 +11,7 @@ export type Slot = {
   unassigned: boolean
 }
 
-export type Setting = Range & {
+type Setting = Range & {
   date: string
   hour: string
   fits: number
@@ -29,16 +29,16 @@ const monthsPerYear = 12
 const noRoom = 0
 
 function firstHour(slot: Slot): number {
-  const [hour] = slot.start_time.split(':').map(Number)
+  const [hour = 0] = slot.start_time.split(':').map(Number)
   return hour
 }
 
 function endHour(slot: Slot): number {
-  const [hour, minute] = slot.end_time.split(':').map(Number)
+  const [hour = 0, minute = 0] = slot.end_time.split(':').map(Number)
   return minute > 0 ? hour + 1 : hour
 }
 
-function hoursOf(slots: Slot[], [opens, closes]: number[]): number[] {
+function hoursOf(slots: Slot[], [opens = 0, closes = 0]: number[]): number[] {
   const first = Math.min(opens, ...slots.map(firstHour))
   const end = Math.max(closes, ...slots.map(endHour))
   return Array.from({ length: end - first }, (_, index) => first + index)

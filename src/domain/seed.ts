@@ -1,9 +1,12 @@
+import { isRecord } from '../config.ts'
 import type { Config } from '../config.ts'
 import { add, get, run, transaction } from '../store.ts'
 import type { Store } from '../store.ts'
 import { addDays, weeklyDates } from './dates.ts'
 import { addAccount, addCleaner, addRecurrence, assign, makeShift } from './roster.ts'
 import type { Ground, Person, Slot } from './roster.ts'
+
+const seedName = 'seed'
 
 type Dated = { date: string } | { in_days: number }
 
@@ -23,10 +26,63 @@ type SeedCustomer = {
   regulars?: string[]
 }
 
-export type Seed = {
+type Seed = {
   supervisors: { username: string; password: string }[]
   cleaners: SeedCleaner[]
   customers: SeedCustomer[]
+}
+
+type Check = (value: unknown) => boolean
+
+const text: Check = (value) => typeof value === 'string'
+
+const number: Check = (value) => typeof value === 'number'
+
+const optional = (check: Check): Check => (value) => value === undefined || check(value)
+
+const list = (check: Check): Check => (value) => Array.isArray(value) && value.every(check)
+
+const both = (first: Check, second: Check): Check => (value) => first(value) && second(value)
+
+function shaped(checks: Record<string, Check>): Check {
+  return (value) => isRecord(value) && Object.entries(checks).every(([key, check]) => check(value[key]))
+}
+
+const dated: Check = (value) => isRecord(value) && (text(value.date) || number(value.in_days))
+
+const slot = { start_time: text, end_time: text, cleaners_needed: number }
+
+const login = { username: text, password: text }
+
+const person = { name: text, phone: text, email: text, cities: list(text) }
+
+const away = shaped({ from_in_days: number, to_in_days: number })
+
+const seedShift = both(dated, shaped({ ...slot, cleaners: optional(list(text)) }))
+
+const planned = shaped({ ...slot, weekday: number, since: optional(text) })
+
+const seedCustomer = shaped({
+  name: text,
+  address: text,
+  contact: text,
+  customer_since: text,
+  shifts: list(seedShift),
+  recurrences: list(planned),
+  regulars: optional(list(text)),
+})
+
+const seedCleaner = shaped({ ...login, ...person, absences: list(away) })
+
+const seed = shaped({ supervisors: list(shaped(login)), cleaners: list(seedCleaner), customers: list(seedCustomer) })
+
+function isSeed(value: unknown): value is Seed {
+  return seed(value)
+}
+
+export function toSeed(raw: unknown): Seed {
+  if (!isSeed(raw)) throw new Error(seedName)
+  return raw
 }
 
 type Bed = Ground & { today: string; ids: Map<string, number> }
@@ -55,18 +111,20 @@ function dateOf(today: string, dated: Dated): string {
   return 'date' in dated ? dated.date : addDays(today, dated.in_days)
 }
 
-async function plantShift(bed: Bed, customer_id: number, planned: SeedShift): Promise<void> {
+type Home = { customer_id: number; address: string }
+
+async function plantShift(bed: Bed, { customer_id, address }: Home, planned: SeedShift): Promise<void> {
   const { cleaners = [], ...slot } = planned
   const shift = { customer_id, recurrence_id: null, ...slot, date: dateOf(bed.today, planned) }
-  await staff(bed, await makeShift(bed, shift), cleaners)
+  await staff(bed, await makeShift(bed, shift, address), cleaners)
 }
 
-async function plantRecurrence(bed: Bed, customer_id: number, planned: Planned): Promise<void> {
+async function plantRecurrence(bed: Bed, { customer_id, address }: Home, planned: Planned): Promise<void> {
   const { since = bed.today, weekday, ...slot } = planned
   const rule = { customer_id, weekday, next_date: bed.today, until_date: null, ...slot }
   const recurrence_id = await addRecurrence(bed, rule, bed.today)
   for (const date of weeklyDates(weekday, since, addDays(bed.today, -1))) {
-    await makeShift(bed, { customer_id, recurrence_id, date, ...slot })
+    await makeShift(bed, { customer_id, recurrence_id, date, ...slot }, address)
   }
 }
 
@@ -76,8 +134,9 @@ async function plantCustomer(bed: Bed, customer: SeedCustomer): Promise<void> {
   for (const username of regulars) {
     await run(bed.store, 'regular.add', { customer_id, cleaner_id: idOf(bed, username) })
   }
-  for (const planned of shifts) await plantShift(bed, customer_id, planned)
-  for (const planned of recurrences) await plantRecurrence(bed, customer_id, planned)
+  const home = { customer_id, address: details.address }
+  for (const planned of shifts) await plantShift(bed, home, planned)
+  for (const planned of recurrences) await plantRecurrence(bed, home, planned)
 }
 
 async function settle(store: Store, cleaners: SeedCleaner[]): Promise<void> {

@@ -13,7 +13,7 @@ const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/
 const token = /\{(\w+)\}/g
 
 function isoDay(milliseconds: number): string {
-  const [day] = new Date(milliseconds).toISOString().split('T')
+  const [day = ''] = new Date(milliseconds).toISOString().split('T')
   return day
 }
 
@@ -35,12 +35,12 @@ export function weekFrom(monday: string): string[] {
 
 export function weekOf(date: string): number {
   const middle = addDays(date, thursday - weekdayOf(date))
-  const [year] = middle.split('-').map(Number)
+  const [year = 0] = middle.split('-').map(Number)
   return Math.floor((Date.parse(middle) - Date.UTC(year, 0, 1)) / dayMilliseconds / daysPerWeek) + 1
 }
 
 export function monthOf(date: string): number {
-  const [, month] = date.split('-').map(Number)
+  const [, month = 0] = date.split('-').map(Number)
   return month
 }
 
@@ -52,16 +52,22 @@ export function weeklyDates(weekday: number, from: string, to: string): string[]
 }
 
 function monthFrom(date: string, months: number): string {
-  const [year, month] = date.split('-').map(Number)
+  const [year = 0, month = 0] = date.split('-').map(Number)
   return isoDay(Date.UTC(year, month - 1 + months, 1))
 }
 
 function yearFrom(date: string, years: number): string {
-  const [year] = date.split('-').map(Number)
+  const [year = 0] = date.split('-').map(Number)
   return isoDay(Date.UTC(year + years, 0, 1))
 }
 
-const periods = {
+export const periodNames = ['day', 'week', 'month', 'year'] as const
+
+export type Period = (typeof periodNames)[number]
+
+type Stepping = { range: (date: string) => Range; step: (date: string, steps: number) => string }
+
+const periods: Record<Period, Stepping> = {
   day: {
     range: (date: string): Range => ({ from: date, to: date }),
     step: addDays,
@@ -83,10 +89,6 @@ const periods = {
   },
 }
 
-export type Period = keyof typeof periods
-
-export const periodNames = Object.keys(periods) as Period[]
-
 export function rangeOf(period: Period, date: string): Range {
   return periods[period].range(date)
 }
@@ -104,7 +106,7 @@ export function isDate(text: string): boolean {
 }
 
 export function dateOf(...numbers: number[]): string | undefined {
-  const date = numbers.map((number, index) => String(number).padStart(dateDigits[index], '0')).join('-')
+  const date = numbers.map((number, index) => String(number).padStart(dateDigits[index] ?? 0, '0')).join('-')
   return isDate(date) ? date : undefined
 }
 
@@ -127,17 +129,17 @@ function partsOf(now: Date, timeZone: string, locale: string): Record<string, st
 }
 
 export function momentOf(now: Date, timeZone: string, locale: string): Moment {
-  const { year, month, day, hour, minute } = partsOf(now, timeZone, locale)
+  const { year = '', month = '', day = '', hour = '', minute = '' } = partsOf(now, timeZone, locale)
   return { date: [year, month, day].join('-'), time: [hour, minute].join(':') }
 }
 
 export function clockOf(now: Date, timeZone: string, locale: string): Clock {
-  const { hour, minute, second } = partsOf(now, timeZone, locale)
+  const { hour = '', minute = '', second = '' } = partsOf(now, timeZone, locale)
   return { hour, minute, second, stamp: now.getTime() }
 }
 
 export function showDate(date: string, pattern: string, weekday = ''): string {
-  const [year, month, day] = date.split('-')
+  const [year = '', month = '', day = ''] = date.split('-')
   const parts: Record<string, string> = { year, month, day, weekday }
   return pattern.replace(token, (whole, name: string) => parts[name] ?? whole)
 }

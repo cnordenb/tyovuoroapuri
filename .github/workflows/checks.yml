@@ -35,7 +35,7 @@ jobs:
         if: always()
         run: |
           node --version
-          npm ci
+          npm ci --ignore-scripts
       - name: Check the types
         if: always()
         run: npm run check

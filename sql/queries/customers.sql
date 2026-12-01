@@ -5,7 +5,7 @@ SELECT
   customer.address,
   customer.customer_since,
   next.date,
-  next.date || ' ' || next.start_time AS next_shift,
+  to_char(next.date + next.start_time, 'YYYY-MM-DD HH24:MI') AS next_shift,
   next.start_time,
   next.end_time,
   coalesce(next.staffed, FALSE) AS staffed

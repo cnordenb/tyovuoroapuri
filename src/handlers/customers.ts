@@ -1,4 +1,5 @@
 import type { Context, Handler, Outcome } from '../app.ts'
+import type { Range } from '../domain/dates.ts'
 import type { Slot } from '../domain/grid.ts'
 import { cityOf } from '../domain/listing.ts'
 import type { Row } from '../domain/listing.ts'
@@ -22,15 +23,25 @@ export const overview: Handler = async (context) => {
 
 type View = Promise<Outcome | undefined>
 
+type Seated = Named & { shift_id: number }
+
+function seatedAt(rows: Seated[], shift_id: number): Named[] {
+  return rows.filter((row) => row.shift_id === shift_id).map(({ id, name }) => ({ id, name }))
+}
+
 export async function customerView(context: Context, customer_id: number, error?: string): View {
   const { app } = context
   const customer = await get<Model>(app.store, 'customer.get', { id: customer_id })
   const home = customerRoute(customer_id)
   const city = cityOf(String(customer?.address), new RegExp(app.config.cityPattern))
-  const tended = async (shift: Slot) => {
-    const assigned = await all<Named>(app.store, 'shift.assigned', { shift_id: shift.id })
-    const free = await all(app.store, 'shift.free', { shift_id: shift.id, city })
-    return { ...shift, assigned, free, seats: seatsOf(assigned, shift.cleaners_needed) }
+  const tended = async (shifts: Slot[], range: Range) => {
+    const seated = await all<Seated>(app.store, 'shift.seated', { ...range, customer_id })
+    const candidates = await all<Seated>(app.store, 'shift.candidates', { ...range, customer_id, city })
+    return shifts.map((shift) => {
+      const assigned = seatedAt(seated, shift.id)
+      const free = seatedAt(candidates, shift.id)
+      return { ...shift, assigned, free, seats: seatsOf(assigned, shift.cleaners_needed) }
+    })
   }
   const week = await scheduleOf(context, { period: 'week', cleaner_id: null, customer_id, root: home, home }, tended)
   if (!customer || !week) return undefined
