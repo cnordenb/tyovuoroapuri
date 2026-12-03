@@ -546,3 +546,102 @@ made in the log are listed in [DECISIONS.md](../DECISIONS.md).
 #### Questions
 
 1. **The direction of the move.** Was the move from part 2 into part 3 what was meant?
+
+### 01:30:43: accessibility is tested, and what fails is listed in a change guide
+
+#### What changed
+
+- **Why.** The interface had never been checked against `.github/ACCESSIBILITY.md` (WCAG 2.2, levels A and AA),
+  and `TESTS.md` had no accessibility test. An audit was asked for that changes no source code.
+- **The program.** Unchanged: no file of `src/`, `views/`, `public/`, `locales/`, `sql/` or `config/` was edited.
+- **`tests/accessibility/markup.test.ts`.** Tests 285 to 296 read the HTML of every page that links lead to,
+  signed out, as a cleaner and as the supervisor: title, language, one `main`, one `h1`, levels of heading,
+  `tabindex`, `id`, `scope` of `th`, `lang` of the buttons of the languages, `autocomplete` of signing in, no lock
+  of orientation in a style sheet, and the length of a session.
+- **`tests/accessibility/drawn.test.ts`.** Tests 297 to 314 open 17 pages in a headless Chrome: names of images,
+  links, buttons, fields and popups in the accessibility tree, contrast of text in both themes, edges of fields,
+  size of targets, focus shown and not hidden, nothing clickable without a control, label in name,
+  `aria-expanded` of the buttons that unfold a row, no sideways scroll at 320 px, no cut text at twice the size,
+  and no cut text with wider spacing.
+- **`tests/support/audit.js`.** New: the probes of those tests, `faint`, `pale`, `cramped`, `unmarked`, `covered`,
+  `mouseOnly`, `mislabelled`, `spilling`, `sideways`, `cut`, `spaced` and `room`.
+- **`tests/support/browser.ts`.** A tab loads `audit.js` beside `probes.js`, and `tab.parts()` gives the role and
+  the name of each part of Chrome's accessibility tree.
+- **`tests/support/setup.json`.** `audit`: the pages, roles, sizes and words of the accessibility tests; the key
+  `Tab`.
+- **`package.json`.** The two files are in `test` and `coverage`, before `tests/rules.test.ts`.
+- **Todo tests.** Five tests fail on the program as it is and start with `context.todo()`, so the run reports
+  them under `todo` and does not fail: 296 (a session lasts 12 hours, under the 20 that 2.2.1 exempts), 302 (a
+  popup has no name), 303 (links on an unassigned shift, 4.15:1 in the light theme), 306 (the days of the year
+  grid, 16 by 18 px, and the pencil, 26 by 22 px) and 314 (a low block cuts its text with wider spacing).
+- **`.github/a11y_change_guide.md`.** New: 15 changes, each with what was found, where and what to change; four
+  changes that wait for a decision; one fault found on the way; what a person reviews; and a table of all 55
+  items of the checklist with their tests and their state.
+- **A fault found on the way.** On the customer page at 1440 by 900 px the tick box "Laajenna kaikki" lies under
+  the box of the next heading, and a click on it lands on the heading. It was not mended, and is in the guide.
+- **Tests.** 328, up from 298: Tests 285 to 314 are new, and the tests of the rules, 285 to 298 before, are now
+  315 to 328.
+- **Checked.** `npm run check` passes. `npm test`: 328 tests, 323 pass, 5 todo, none fails. Each of the 25 new
+  tests that pass was seen to fail with a view, a style sheet or a script broken on purpose, and every file was
+  restored; `git status` shows no file of the program. `check-rules.sh` passes. No schema was left in the
+  database of the tests.
+- **Documents.** `TESTS.md`: Tests 285 to 314, the category of accessibility, and the numbers of 315 to 328.
+  `MAINTAINER.md`: the two test files, `audit.js`, accessibility tests, todo tests, the change guide, and the
+  numbers of four tests of the rules. `AGENTS.md`: Test 317. `TERMINOLOGY.md`: probe, accessibility tree,
+  accessibility test, todo test, change guide. `DECISIONS.md`.
+
+#### How the request was read
+
+- **Source code.** Read as the program. The tests, what the tests share, the test commands of `package.json` and
+  the documents were changed.
+- **The checklist.** No box of `ACCESSIBILITY.md` was ticked: only one item can be checked by a test alone, and
+  the file says that a person checks the rest.
+- **Rule 25.** An accessibility test covers no requirement and catches no earlier bug. It was written all the
+  same: `TESTS.md` keeps a category for such tests, and they were asked for. Each names its success criterion.
+
+#### Obstacles met, and how they were solved
+
+- **Colours that the probe could not read.** `faint` first read only colours written as `rgb()`. Chrome gives a
+  fill made by `color-mix` as `color(srgb ...)`, so text on a block was measured against the page behind it, and
+  Test 303 passed wrongly. Both notations are read now, and the failure of Test 303 appeared.
+- **A test stricter than its criterion.** The test of 2.4.11 first failed when the middle of a focused control
+  lay under anything. That caught slots partly under a block, and the tick box under the transparent box of a
+  heading; neither is "entirely hidden". Test 308 now asks for the middle and the four corners under filled
+  content, and passes; both findings are in the guide, for review.
+- **A page that refuses added styles.** The wider spacing of Test 314 was first added as a `style` element, and
+  the test could not fail: a heading made too low on purpose was not cut. As a constructed style sheet the
+  spacing takes hold, and the test fails on the low block. Why the `style` element had no effect was not looked
+  into.
+- **A name from a title.** A slot without its `aria-label` still had a name in the accessibility tree, so Test 299
+  was seen to fail on the button of signing out instead.
+
+#### Not done
+
+- No person reviewed anything: no screen reader, no keyboard walk, no look at a page by eye, no phone, no
+  browser but Chrome. The guide lists these checks.
+- Only the popup of a shift is opened by a test; the four other popups were read in the views.
+- Sizes of targets in a window 320 or 640 px wide were measured once and are in the guide, without a test.
+- The fault of the tick box "Laajenna kaikki" has no test and was not mended.
+- crapper, dryer and mutator were not run: no code of the program changed.
+- The `coverage` command was not run.
+- `TESTS.md`, `MAINTAINER.md` and `AGENTS.md` still speak of a file of draft requirements and of "Draft N", though
+  no such file is in `documentation/` any more and the requirements now number 321. This was left as it is.
+
+#### Questions
+
+1. **The length of a session.** 12 hours now, without a warning. Is 20 hours acceptable, or should a warning with
+   a way to go on be built? Proposal: 20 hours, as the smaller change.
+2. **The clock.** Is a clock that changes every second essential, in the sense of 2.2.2? Proposal: show hours and
+   minutes only.
+3. **Low windows.** At 320 by 256 px the top bar and the side panel leave `main` 32 px. May they scroll away with
+   the page in a low window, against Requirements 40 and 271 as written? Proposal: yes, under a height to be set.
+4. **Ticking the checklist.** Should the items that cannot apply (no audio or video, no motion, no help) and
+   3.1.1 be ticked without a person's review? Proposal: yes, with the reason the guide gives.
+5. **Todo tests.** Is a test that fails on a known fault, marked todo, wanted in the run, or should such tests be
+   left out until the fault is mended? Proposal: keep them; they guard the mend.
+6. **Rule 25.** Should the rule name success criteria beside requirements and regressions, as a purpose of a test?
+7. **The tick box "Laajenna kaikki".** Should the overlap be mended and a regression test written?
+8. **Drafts.** Should the tests that cite "Draft N" cite "Req. N" now, and the mentions of the file of drafts be
+   taken out of `AGENTS.md` and `MAINTAINER.md`?
+9. **The place of the guide.** It was put in `.github/`, beside the checklist, as `documentation/` is full under
+   Rule 14. Is that the place meant?

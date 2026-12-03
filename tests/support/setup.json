@@ -151,6 +151,39 @@
     },
     "unknown": "xyzzy"
   },
+  "audit": {
+    "visitor": ["/signin"],
+    "supervisor": [
+      "/", "/day", "/month", "/year", "/customers", "/cleaners", "/customers/1", "/customers/1/edit",
+      "/customers/new", "/cleaners/1", "/cleaners/1/edit", "/cleaners/new", "/cleaners/1/absences/new", "/nowhere"
+    ],
+    "cleaner": ["/", "/myshifts"],
+    "popup": "/customers/1",
+    "folded": "/week",
+    "images": ["image"],
+    "links": ["link"],
+    "buttons": ["button", "DisclosureTriangle", "DisclosureTriangleGrouped"],
+    "fields": ["textbox", "searchbox", "combobox", "listbox", "checkbox", "spinbutton", "Date", "InputTime"],
+    "popups": ["dialog"],
+    "narrow": {
+      "width": 320,
+      "height": 256
+    },
+    "doubled": {
+      "width": 640,
+      "height": 512
+    },
+    "purposes": {
+      "username": "username",
+      "password": "current-password"
+    },
+    "longest": 72000,
+    "styles": "public",
+    "sheet": ".css",
+    "lock": "orientation",
+    "counts": ".count",
+    "telling": ".count[aria-expanded]"
+  },
   "browser": {
     "variable": "BROWSER",
     "paths": [
@@ -174,6 +207,7 @@
     "listening": "DevTools listening on (ws://\\S+)",
     "blank": "about:blank",
     "probes": "tests/support/probes.js",
+    "audit": "tests/support/audit.js",
     "probesName": "probes",
     "size": {
       "width": 1440,
@@ -278,7 +312,8 @@
       "height": 700
     },
     "keys": {
-      "Escape": 27
+      "Escape": 27,
+      "Tab": 9
     },
     "near": 16,
     "font": {

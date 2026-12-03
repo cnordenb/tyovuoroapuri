@@ -78,4 +78,8 @@ draft requirement - a line of REQUIREMENTS-DRAFT.md saying what the program does
 migration - a numbered file in sql/migrations/ that changes the tables of the database once
 ledger - the table `migration` of the database, which lists the migrations that the database has had
 browser test - a test that opens a page in a browser without a window and clicks, drags or measures in it
-probe - a function of tests/support/probes.js that a browser test runs in the page to learn something about it
+probe - a function of tests/support/probes.js or audit.js that a browser test runs in the page to learn about it
+accessibility tree - the role and the name of each part of a page, as a browser tells them to a screen reader
+accessibility test - a test of one success criterion on the pages, in tests/accessibility/
+todo test - a test marked as failing on a known fault not yet mended; a run reports it apart, and does not fail
+change guide - .github/a11y_change_guide.md: what to change and to review before the success criteria are met

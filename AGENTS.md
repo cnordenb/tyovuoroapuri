@@ -10,7 +10,7 @@ customers, and each cleaner sees their own shifts. A demo prototype that holds f
   Seven scripts run in the browser, `clock.js`, `menus.js`, `finder.js`, `slots.js`, `fold.js`, `chooser.js` and
   `fields.js` in `public/scripts/`, in plain JavaScript; the tests of `tests/browser/` run them in a headless Chrome.
 - No data in the code (Rule 31): texts are in `locales/`, pages in `views/`, SQL in `sql/`, settings in
-  `config/app.json`, demo data in `seed/`. Test 287 fails on a string of two words or more in a `.ts` file.
+  `config/app.json`, demo data in `seed/`. Test 317 fails on a string of two words or more in a `.ts` file.
 - The tables change only by a new file in `sql/migrations/` (Rule 38); a committed migration is never edited.
 - `documentation/REQUIREMENTS-DRAFT.md` holds drafts of requirements; tests cite them as "Draft N".
 - Run the tests: `npm test`, with the PostgreSQL of development running (`../postgresql/start.cmd`) and Chrome,

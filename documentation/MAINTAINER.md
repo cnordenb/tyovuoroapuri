@@ -189,7 +189,7 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | `public/` | The assets: `style.css` and `bar.css`, the style sheets of every page and of its top bar; `grid.css`, the style sheet of the pages with a grid; `planner.css`, that of the customer page and the cleaner page; in `scripts/` the seven scripts; in `flags/` one flag per language; in `icons/` the icons of the two menus and of the two buttons of a shift; in `fonts/` the font and its licence, `OFL.txt`. |
 | `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types of the program, `config/tests.tsconfig.json` those of the tests. |
 | `seed/demo.json` | Fabricated customers (15,100 homes in and around Helsinki), cleaners, shifts of the year 2026 and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
-| `tests/` | The tests: in `tests/pages/` those of the pages, in `tests/browser/` those that need a browser, and in `tests/support/` what they share: `harness.ts`, `browser.ts` and `probes.js` (see [Tests](#tests)), `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
+| `tests/` | The tests: in `tests/pages/` those of the pages, in `tests/browser/` those that need a browser, in `tests/accessibility/` those of the success criteria, and in `tests/support/` what they share: `harness.ts`, `browser.ts`, `probes.js` and `audit.js` (see [Tests](#tests)), `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
 | `package.json`, `package-lock.json` | The commands (`npm start`, `npm test`, `npm run check`), the one package the program uses and the three used while developing. |
 | `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `REQUIREMENTS-DRAFT.md` (what the program does that no requirement covers yet, for the chief developer to accept or drop), `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
 | `README.md` | Introduces the project. |
@@ -198,7 +198,7 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | `CLAUDE.md` | The same for Claude Code, which reads this file by itself. It loads `AGENTS.md` and `RULES.md`. |
 | `.claude/skills/` | Step-by-step procedures for AI agents, one folder each, such as how to write the development log. `ub-mode` is copied from another project and keeps its licence beside it. |
 | `.claude/settings.json` | Stops Claude Code from committing and from changing `REQUIREMENTS.md`. |
-| `.github/` | What GitHub shows contributors: how to contribute, report a bug or a security hole, the pull request form, and the accessibility checklist. |
+| `.github/` | What GitHub shows contributors: how to contribute, report a bug or a security hole, the pull request form, the accessibility checklist, and `a11y_change_guide.md`: what must change and be reviewed before the checklist holds. |
 | `.github/workflows/checks.yml` | Tells GitHub to run the checks and the tests on every push and pull request. |
 | `.github/scripts/check-rules.sh` | Checks the rules a script can check; see [Tests](#tests). |
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
@@ -233,7 +233,7 @@ Rule 31 keeps data out of the code, so each kind of data has one home, and the `
 | Demo data, and the tests' data | `seed/demo.json`, `tests/support/*.json` |
 
 What stays in the code are the names the code itself is made of: addresses in `routes.ts`, names of form fields, names
-of SQL statements and pages, HTTP status numbers. Test 287 fails when a string in a `.ts` file holds two words or a
+of SQL statements and pages, HTTP status numbers. Test 317 fails when a string in a `.ts` file holds two words or a
 letter outside ASCII, which is how a sentence, a query or a piece of HTML would show.
 
 ### How a request is answered
@@ -611,7 +611,7 @@ A statement that adds a row whose `id` is needed ends in `RETURNING id` and is r
 `add(store, 'customer.add', values)`, which gives the `id`. `all` gives every row, `get` the first, and
 `transaction` runs several statements as one. They are all in `src/store.ts`, the only file that knows the
 driver. Each of them answers later, so every call is waited for: `await run(store, 'customer.remove', { id })`. A
-call that is not waited for may run after the page is sent; Test 296 fails on one (Rule 52).
+call that is not waited for may run after the page is sent; Test 326 fails on one (Rule 52).
 
 A value that a statement names and the code does not give stops the request with the name of the value. The
 writes of one action of a user go into one `transaction` (Rule 43): if one fails, none is kept.
@@ -654,7 +654,7 @@ What a statement must mind:
 - A date is kept as `date`, a time of day as `time` and a moment as `timestamptz` (Rule 37). `types` in
   `src/store.ts` gives the code a date as the text `2026-12-01` and a time as `08:00`, which
   `src/domain/dates.ts` reckons with, and takes them back in that form. A moment is a `Date` in the code.
-- No `SELECT *`, `NOT IN`, `= NULL` or `OFFSET` (Rule 40); Test 292 looks for them. Name the columns, and write
+- No `SELECT *`, `NOT IN`, `= NULL` or `OFFSET` (Rule 40); Test 322 looks for them. Name the columns, and write
   `NOT EXISTS` and `IS NULL`.
 - A page reads its rows with a few statements, never with one statement for each row of another (Rule 41):
   `shift.seated` and `shift.candidates` read the cleaners of every shift of a week at once.
@@ -672,7 +672,7 @@ development running.
 2. **Never change a file that has been committed.** A database that has had it would not get the change. A
    correction is a new file.
 3. **Run the tests.** `npm test` starts every test from an empty schema and applies all the files in order.
-   Tests 288 to 290 fail when a table lacks a primary key, when a foreign key column is not the first column of
+   Tests 318 to 320 fail when a table lacks a primary key, when a foreign key column is not the first column of
    an index, or when a column has a type that Rule 37 does not allow.
 4. **Start the program.** `npm start` applies the new file to your own database and adds its name to the table
    `migration`. A file that fails changes nothing: each runs in a transaction of its own, and the program stops
@@ -776,6 +776,8 @@ repository's **Actions** tab means they all passed. That the browser tests pass 
 | `tests/pages/tending.test.ts` | Regular cleaners, the popup of a shift, and what a form refuses. |
 | `tests/browser/pointer.test.ts` | What a click, a drag or a key does: slots, popups, folding, choosers. |
 | `tests/browser/window.test.ts` | What only a drawn page shows: places, colours, the font, scrolling. |
+| `tests/accessibility/markup.test.ts` | Success criteria that the HTML of a page shows: titles, language, headings, tables. |
+| `tests/accessibility/drawn.test.ts` | Success criteria that need a drawn page: names, contrast, focus, size of targets, zoom. |
 | `tests/rules.test.ts` | Rules 10, 11, 31, 33, 35, 37, 38, 40, 44, 48, 50, 52 and 53. |
 
 The tests need the PostgreSQL of development to be running; see [PostgreSQL](#postgresql). Each test starts the
@@ -792,6 +794,17 @@ A browser test starts the program the same way and opens its pages in a tab of t
 by a selector of `browser.marks` in `tests/support/setup.json`. What the test wants to know about the page it
 asks a probe, a small function of `tests/support/probes.js` that runs in the page: `tab.ask('count', selector)`.
 A new question is a new probe there. The browser is started once for a test file and closed after it.
+
+An accessibility test checks one success criterion of `.github/ACCESSIBILITY.md` on the pages, and names it as
+"WCAG 2.4.2". Those of `drawn.test.ts` go through the pages listed under `audit` in `tests/support/setup.json` and
+ask the probes of `tests/support/audit.js`, which measure contrast, sizes and focus; `tab.parts()` gives the
+accessibility tree of the page, the role and the name of each part as Chrome tells them to a screen reader. A new
+page goes into the lists of `audit`.
+
+A test that starts with `context.todo()` is a todo test: it fails on a fault that is known and not yet mended, and
+the run reports it under `todo`, with its failure, without failing. `.github/a11y_change_guide.md` says what to
+change for each. When you have mended the fault, take the `context.todo()` line out, see the test pass, and take
+"Marked todo" out of its entry in `TESTS.md`.
 
 A test says which requirement it proves, as "Req. 54", or which line of `REQUIREMENTS-DRAFT.md`, as "Draft 125".
 The drafts describe what the program does that `REQUIREMENTS.md` does not ask for; when the chief developer moves
@@ -813,7 +826,8 @@ When you add, change or remove a test, update `TESTS.md`.
 
 Most of accessibility cannot be tested. `.github/ACCESSIBILITY.md` lists every success criterion of WCAG 2.2 AA; those
 marked **human verification required** you check yourself, by using the interface as the item says, whenever a change
-touches what the item is about. Mark each `[x]` when it holds.
+touches what the item is about. Mark each `[x]` when it holds. `.github/a11y_change_guide.md` lists, item by item,
+what the audit of 2026-12-02 found: what fails, what waits for a decision, and what to review by hand.
 
 AI agents write code by `ub-mode`, which runs three tools that are not part of the project: crapper, which scores
 each function by how complex it is and how much of it the tests run; dryer, which finds code written twice; and

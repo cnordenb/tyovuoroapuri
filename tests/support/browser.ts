@@ -43,7 +43,10 @@ export type Tab = {
   dress: (name: string, value: string) => Promise<void>
   press: (key: keyof typeof browser.keys) => Promise<void>
   prefer: (scheme: string) => Promise<void>
+  parts: () => Promise<Part[]>
 }
+
+export type Part = { role: string; name: string }
 
 function dig(value: unknown, ...keys: string[]): unknown {
   return keys.reduce((inner, key) => (isRecord(inner) ? inner[key] : undefined), value)
@@ -188,6 +191,13 @@ async function press(session: Session, key: keyof typeof browser.keys): Promise<
   await command(session, 'Input.dispatchKeyEvent', { type: 'keyUp', ...pressed })
 }
 
+async function parts(session: Session): Promise<Part[]> {
+  const nodes = dig(await command(session, 'Accessibility.getFullAXTree'), 'nodes')
+  const told = (Array.isArray(nodes) ? nodes : []).filter((node) => dig(node, 'ignored') !== true)
+  const said = (node: unknown, what: string): string => String(dig(node, what, 'value') ?? '')
+  return told.map((node) => ({ role: said(node, 'role'), name: said(node, 'name') }))
+}
+
 function tabOf(session: Session): Tab {
   return {
     client: session.client,
@@ -206,6 +216,7 @@ function tabOf(session: Session): Tab {
     prefer: async (value) => {
       await command(session, 'Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] })
     },
+    parts: () => parts(session),
   }
 }
 
@@ -217,6 +228,7 @@ export async function browsing(test: TestContext, who?: Parameters<typeof signIn
   const session = { wire, sessionId, client }
   await command(session, 'Page.enable')
   await command(session, 'Page.addScriptToEvaluateOnNewDocument', { source: readText(browser.probes) })
+  await command(session, 'Page.addScriptToEvaluateOnNewDocument', { source: readText(browser.audit) })
   const metrics = { ...(size ?? browser.size), deviceScaleFactor: 1, mobile: false }
   await command(session, 'Emulation.setDeviceMetricsOverride', metrics)
   for (const [name, value] of client.cookies()) await dress(session, name, value)

@@ -575,11 +575,23 @@ an earlier one, the earlier one is named after it, with its own link.
   `tests/support/probes.js`. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
 - **mutator runs one mutant at a time,** with `--max-workers 1`: more at once fill the connections of
   PostgreSQL, and mutants are then reported as caught that are not. [2026-12-02 00:15:51](DEVLOG/DEVLOG3.md#001551-mutator-runs-one-mutant-at-a-time)
+- **An accessibility test names its success criterion,** as "WCAG 2.4.2", and no requirement: Rule 25 is read to
+  allow it, as `TESTS.md` has a category for such tests and they were asked for.
+  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested-and-what-fails-is-listed-in-a-change-guide)
+- **A test of a known fault is a todo test:** it starts with `context.todo()`, so a run reports its failure and
+  does not fail. The line is taken out when the fault is mended.
+  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested-and-what-fails-is-listed-in-a-change-guide)
+- **A test of a success criterion checks no more than the criterion asks.** Test 308 fails only on a control
+  whose middle and corners all lie under filled content, as 2.4.11 says "entirely hidden".
+  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested-and-what-fails-is-listed-in-a-change-guide)
 - **A test names what it proves:** a requirement as "Req. 54", a draft as "Draft 125", a rule as "Rule 33".
   [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
 
 ## Documents
 
+- **What fails accessibility is listed in `.github/a11y_change_guide.md`,** beside the checklist: what to
+  change, what waits for a decision and what a person reviews. The audit ticks no item of `ACCESSIBILITY.md`.
+  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested-and-what-fails-is-listed-in-a-change-guide)
 - **A day of the log that takes up over 1000 lines is split at a section** (Rule 22 as amended): the sections
   that fit stay, the rest go on in the next part under the same day, and both parts list the day. Replaced: a
   day never split. [2026-12-02 01:02:40](DEVLOG/DEVLOG3.md#010240-a-day-of-over-1000-lines-is-split-between-two-parts-of-the-log)

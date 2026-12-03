@@ -315,22 +315,53 @@ Functional completeness & correctness tests:
 
 Accessibility tests:
 
+- [Test 285](#test-285): every page has a title
+- [Test 286](#test-286): every page states a language that the program offers
+- [Test 287](#test-287): every page has one main part
+- [Test 288](#test-288): every page has one main heading
+- [Test 289](#test-289): no page skips a level of heading
+- [Test 290](#test-290): no control has a place of its own in the order of focus
+- [Test 291](#test-291): no page uses an id twice
+- [Test 292](#test-292): every heading cell of a table says what it heads
+- [Test 293](#test-293): button of a language is marked as being in that language
+- [Test 294](#test-294): fields of the sign in form state their purpose
+- [Test 295](#test-295): no style sheet locks the orientation of the window
+- [Test 296](#test-296): session lasts at least twenty hours
+- [Test 297](#test-297): every image has a text alternative
+- [Test 298](#test-298): every link has a name
+- [Test 299](#test-299): every button has a name
+- [Test 300](#test-300): every field of a page has a label
+- [Test 301](#test-301): every field of a popup has a label
+- [Test 302](#test-302): every open popup has a name
+- [Test 303](#test-303): text of the light theme stands out from its background
+- [Test 304](#test-304): text of the dark theme stands out from its background
+- [Test 305](#test-305): edge of every field stands out from the page
+- [Test 306](#test-306): every target is large enough or stands apart
+- [Test 307](#test-307): every control shows that it has focus
+- [Test 308](#test-308): no control with focus is wholly hidden by other content
+- [Test 309](#test-309): everything made to be clicked can take focus
+- [Test 310](#test-310): name of a control holds its visible label
+- [Test 311](#test-311): button that unfolds a row tells whether the row is open
+- [Test 312](#test-312): no page scrolls sideways in a window 320 pixels wide
+- [Test 313](#test-313): no text is cut off at twice the size
+- [Test 314](#test-314): no text is cut off by wider spacing
+
 Maintainability tests:
 
-- [Test 285](#test-285): no comments in the code
-- [Test 286](#test-286): no function over 60 lines
-- [Test 287](#test-287): no data in the code
-- [Test 288](#test-288): every table has a primary key
-- [Test 289](#test-289): every foreign key column starts an index
-- [Test 290](#test-290): every column has the type made for its value
-- [Test 291](#test-291): migration is applied only once
-- [Test 292](#test-292): no query uses a form the rules forbid
-- [Test 293](#test-293): every wait on the database has a limit
-- [Test 294](#test-294): every dependency is pinned to an exact version
-- [Test 295](#test-295): no code silences the compiler
-- [Test 296](#test-296): no promise is left adrift
-- [Test 297](#test-297): only errors are thrown
-- [Test 298](#test-298): no catch is empty
+- [Test 315](#test-315): no comments in the code
+- [Test 316](#test-316): no function over 60 lines
+- [Test 317](#test-317): no data in the code
+- [Test 318](#test-318): every table has a primary key
+- [Test 319](#test-319): every foreign key column starts an index
+- [Test 320](#test-320): every column has the type made for its value
+- [Test 321](#test-321): migration is applied only once
+- [Test 322](#test-322): no query uses a form the rules forbid
+- [Test 323](#test-323): every wait on the database has a limit
+- [Test 324](#test-324): every dependency is pinned to an exact version
+- [Test 325](#test-325): no code silences the compiler
+- [Test 326](#test-326): no promise is left adrift
+- [Test 327](#test-327): only errors are thrown
+- [Test 328](#test-328): no catch is empty
 
 ## Test 1
 
@@ -3459,6 +3490,336 @@ The open popup of the notes is modal, and its `::backdrop` has a colour that is 
 ## Test 285
 
 ### File residence:
+`tests/accessibility/markup.test.ts`, lines 40-42
+
+### Purpose:
+Verify that every page has a title (WCAG 2.4.2).
+
+### Assertion expectation:
+No page reached by links, signed out or in, has a `title` that is empty.
+
+## Test 286
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 44-47
+
+### Purpose:
+Verify that every page states its language in code (WCAG 3.1.1).
+
+### Assertion expectation:
+The `lang` of `html` is `fi`, `sv` or `en` on every page reached by links.
+
+## Test 287
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 49-51
+
+### Purpose:
+Verify that the content of a page can be reached past the repeated blocks (WCAG 2.4.1).
+
+### Assertion expectation:
+Every page reached by links has exactly one `main` element.
+
+## Test 288
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 53-56
+
+### Purpose:
+Verify that every page has one main heading in its markup (WCAG 1.3.1).
+
+### Assertion expectation:
+Every page reached by links has exactly one `h1`.
+
+## Test 289
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 58-60
+
+### Purpose:
+Verify that the headings of a page form an outline without gaps (WCAG 1.3.1).
+
+### Assertion expectation:
+On no page reached by links does a heading lie more than one level below the one before it.
+
+## Test 290
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 62-64
+
+### Purpose:
+Verify that focus follows the order of the page (WCAG 2.4.3).
+
+### Assertion expectation:
+No page reached by links holds a `tabindex` above 0.
+
+## Test 291
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 66-68
+
+### Purpose:
+Verify that what a label or a button refers to by `id` is one element (WCAG 1.3.1).
+
+### Assertion expectation:
+No page reached by links has two elements with the same `id`.
+
+## Test 292
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 70-72
+
+### Purpose:
+Verify that the heading cells of a table are tied to their rows or columns (WCAG 1.3.1).
+
+### Assertion expectation:
+Every `th` of every page reached by links has a `scope`.
+
+## Test 293
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 74-78
+
+### Purpose:
+Verify that the name of each language is marked with its language (WCAG 3.1.2).
+
+### Assertion expectation:
+The buttons of the languages on the sign-in page carry `lang` `fi`, `sv` and `en`, as their values.
+
+## Test 294
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 80-84
+
+### Purpose:
+Verify that the sign-in fields can be filled in by the browser or a password manager (WCAG 1.3.5, 3.3.8).
+
+### Assertion expectation:
+The sign-in fields have `autocomplete` `username` and `current-password`, and no other field has one.
+
+## Test 295
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 86-89
+
+### Purpose:
+Verify that no page is locked to portrait or landscape (WCAG 1.3.4).
+
+### Assertion expectation:
+No `.css` file of `public/` holds the word `orientation`.
+
+## Test 296
+
+### File residence:
+`tests/accessibility/markup.test.ts`, lines 91-94
+
+### Purpose:
+Verify that the time limit of a session is over 20 hours (WCAG 2.2.1).
+
+### Assertion expectation:
+`sessionSeconds` of `config/app.json` is 72000 or more. Marked todo: it is 43200, see the change guide.
+
+## Test 297
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 65-67
+
+### Purpose:
+Verify that every image and icon that is exposed has a text alternative (WCAG 1.1.1).
+
+### Assertion expectation:
+On 17 pages no part with the role `image` in the accessibility tree of Chrome has an empty name.
+
+## Test 298
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 69-71
+
+### Purpose:
+Verify that every link has a text that says where it leads (WCAG 2.4.4).
+
+### Assertion expectation:
+On 17 pages no part with the role `link` in the accessibility tree of Chrome has an empty name.
+
+## Test 299
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 73-75
+
+### Purpose:
+Verify that every button has a name (WCAG 4.1.2).
+
+### Assertion expectation:
+On 17 pages no button and no `summary` in the accessibility tree of Chrome has an empty name.
+
+## Test 300
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 77-79
+
+### Purpose:
+Verify that every field of a page has a label (WCAG 3.3.2).
+
+### Assertion expectation:
+On 17 pages no text field, search field, list, tick box or number field has an empty name.
+
+## Test 301
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 81-84
+
+### Purpose:
+Verify that every field of a popup has a label (WCAG 3.3.2).
+
+### Assertion expectation:
+With the popup of a shift open on `/customers/1`, no field in the accessibility tree has an empty name.
+
+## Test 302
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 86-90
+
+### Purpose:
+Verify that an open popup has a name (WCAG 4.1.2).
+
+### Assertion expectation:
+The open popup of a shift has a name as a `dialog`. Marked todo: it has none, see the change guide.
+
+## Test 303
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 92-95
+
+### Purpose:
+Verify that the text of the light theme has enough contrast (WCAG 1.4.3).
+
+### Assertion expectation:
+No text of the light theme has a contrast under 4.5:1, or 3:1 when large. Marked todo: links on unassigned.
+
+## Test 304
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 97-99
+
+### Purpose:
+Verify that the text of the dark theme has enough contrast (WCAG 1.4.3).
+
+### Assertion expectation:
+In the dark theme no text on 17 pages has a contrast under 4.5:1, or under 3:1 when large.
+
+## Test 305
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 101-103
+
+### Purpose:
+Verify that the edge of a field can be told from the page (WCAG 1.4.11).
+
+### Assertion expectation:
+In the light theme every field on 17 pages has a border or a fill with a contrast of 3:1 to the page.
+
+## Test 306
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 105-108
+
+### Purpose:
+Verify that every target for a pointer is large enough or stands apart (WCAG 2.5.8).
+
+### Assertion expectation:
+No target under 24 by 24 px has another target within its circle of 24 px. Marked todo: two kinds have.
+
+## Test 307
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 110-112
+
+### Purpose:
+Verify that whatever has keyboard focus shows it (WCAG 2.4.7).
+
+### Assertion expectation:
+On 17 pages every control changes its outline, shadow, fill or border when it takes focus by keyboard.
+
+## Test 308
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 114-116
+
+### Purpose:
+Verify that what has keyboard focus is not wholly hidden by other content (WCAG 2.4.11).
+
+### Assertion expectation:
+On 17 pages no focused control has its middle and its four corners under content with a fill.
+
+## Test 309
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 118-120
+
+### Purpose:
+Verify that what a click does can be done with the keyboard (WCAG 2.1.1).
+
+### Assertion expectation:
+In a window of 1000 by 500 px nothing with the pointer of a hand lacks a control that takes focus.
+
+## Test 310
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 122-124
+
+### Purpose:
+Verify that the name of a control holds its visible label (WCAG 2.5.3).
+
+### Assertion expectation:
+On 17 pages every control with an `aria-label` and a visible text of words has that text in the label.
+
+## Test 311
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 126-130
+
+### Purpose:
+Verify that a button that unfolds a row tells its state (WCAG 4.1.2).
+
+### Assertion expectation:
+On `/week` in a low window every button of the class `count` has `aria-expanded`.
+
+## Test 312
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 132-134
+
+### Purpose:
+Verify that a page needs no scrolling sideways at a width of 320 px (WCAG 1.4.10).
+
+### Assertion expectation:
+At 320 by 256 px nothing outside a table or a popup reaches past the right edge of the window.
+
+## Test 313
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 136-138
+
+### Purpose:
+Verify that nothing is lost when the text is twice as large (WCAG 1.4.4).
+
+### Assertion expectation:
+At 640 by 512 px, as 1280 by 1024 at 200%, no text is clipped and nothing reaches past the right edge.
+
+## Test 314
+
+### File residence:
+`tests/accessibility/drawn.test.ts`, lines 140-143
+
+### Purpose:
+Verify that nothing is lost with wider spacing of text (WCAG 1.4.12).
+
+### Assertion expectation:
+The spacing of WCAG 1.4.12 clips no text that was whole before. Marked todo: a low shift is clipped.
+
+## Test 315
+
+### File residence:
 `tests/rules.test.ts`, lines 57-62
 
 ### Purpose:
@@ -3467,7 +3828,7 @@ Enforce that the code has no comments (Rule 10).
 ### Assertion expectation:
 No `.ts` file in `src/` or `tests/` has a comment, and no `.sql`, `.html` or `.css` file a comment mark.
 
-## Test 286
+## Test 316
 
 ### File residence:
 `tests/rules.test.ts`, lines 64-67
@@ -3478,7 +3839,7 @@ Enforce that no function exceeds 60 lines of code (Rule 11).
 ### Assertion expectation:
 No function in a `.ts` file of `src/` or `tests/` spans more than 60 lines; the failure names the file.
 
-## Test 287
+## Test 317
 
 ### File residence:
 `tests/rules.test.ts`, lines 69-71
@@ -3489,7 +3850,7 @@ Enforce that no text, SQL or HTML stands in the code (Rule 31).
 ### Assertion expectation:
 No string in a `.ts` file of `src/` or `tests/` holds two words or a letter outside ASCII.
 
-## Test 288
+## Test 318
 
 ### File residence:
 `tests/rules.test.ts`, lines 149-151
@@ -3500,7 +3861,7 @@ Enforce that every table has a primary key (Rule 33).
 ### Assertion expectation:
 The catalog of a database made by the migrations lists no table without a primary key.
 
-## Test 289
+## Test 319
 
 ### File residence:
 `tests/rules.test.ts`, lines 153-155
@@ -3511,7 +3872,7 @@ Enforce that every foreign key column is the first column of an index (Rule 35).
 ### Assertion expectation:
 The catalog lists no foreign key whose column is not the first column of an index.
 
-## Test 290
+## Test 320
 
 ### File residence:
 `tests/rules.test.ts`, lines 157-159
@@ -3522,7 +3883,7 @@ Enforce that a column has the type made for its value (Rule 37).
 ### Assertion expectation:
 No column has a type outside the list; no key is other than `bigint`, no date or time is text.
 
-## Test 291
+## Test 321
 
 ### File residence:
 `tests/rules.test.ts`, lines 161-165
@@ -3533,7 +3894,7 @@ Enforce that a migration is applied once, in order (Rule 38).
 ### Assertion expectation:
 After the program is started a second time, the table `migration` lists each file of `sql/migrations/` once.
 
-## Test 292
+## Test 322
 
 ### File residence:
 `tests/rules.test.ts`, lines 167-169
@@ -3544,7 +3905,7 @@ Enforce that no query uses a form that Rule 40 forbids (Rule 40).
 ### Assertion expectation:
 No file of `sql/queries/` holds `SELECT *`, `.*`, `NOT IN`, `= NULL` or `OFFSET`; the failure names the file.
 
-## Test 293
+## Test 323
 
 ### File residence:
 `tests/rules.test.ts`, lines 171-173
@@ -3555,7 +3916,7 @@ Enforce that every wait on the database has a limit (Rule 44).
 ### Assertion expectation:
 In a connection of the program none of the three timeouts of PostgreSQL is 0.
 
-## Test 294
+## Test 324
 
 ### File residence:
 `tests/rules.test.ts`, lines 175-178
@@ -3566,7 +3927,7 @@ Enforce that every dependency is pinned to one exact version (Rule 48).
 ### Assertion expectation:
 Every version in `package.json` is three numbers and nothing else.
 
-## Test 295
+## Test 325
 
 ### File residence:
 `tests/rules.test.ts`, lines 180-182
@@ -3577,7 +3938,7 @@ Enforce that the code does not silence the compiler (Rule 50).
 ### Assertion expectation:
 No `.ts` file of `src/` or `tests/` holds `any`, a `!` assertion or an `as` other than `as const`.
 
-## Test 296
+## Test 326
 
 ### File residence:
 `tests/rules.test.ts`, lines 184-186
@@ -3588,7 +3949,7 @@ Enforce that every promise is awaited, returned or handled (Rule 52).
 ### Assertion expectation:
 No statement leaves a promise unawaited and unhandled, and no async function is given where nothing waits.
 
-## Test 297
+## Test 327
 
 ### File residence:
 `tests/rules.test.ts`, lines 188-190
@@ -3599,7 +3960,7 @@ Enforce that only an `Error` is thrown (Rule 53).
 ### Assertion expectation:
 Every `throw` in a `.ts` file of `src/` or `tests/` throws a `new` object; the failure names the file.
 
-## Test 298
+## Test 328
 
 ### File residence:
 `tests/rules.test.ts`, lines 192-194
