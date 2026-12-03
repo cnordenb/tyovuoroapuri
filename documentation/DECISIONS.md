@@ -665,6 +665,12 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-03 17:20:44](DEVLOG/DEVLOG4.md#172044-the-lists-of-customers-and-cleaners-are-shown-a-page-at-a-time)
 - **The count a search announces is of every row found,** not of the page shown.
   [2026-12-03 17:20:44](DEVLOG/DEVLOG4.md#172044-the-lists-of-customers-and-cleaners-are-shown-a-page-at-a-time)
+- **A query asks the view `blocked` for one shift and one cleaner at a time,** with fixed values or through
+  `LEFT JOIN LATERAL`, never joined whole.
+  [2026-12-03 18:40:45](DEVLOG/DEVLOG4.md#184045-a-customer-page-asks-the-view-blocked-about-its-own-shifts-only)
+- **On a server whose disk is slow, the database is filled on another computer and loaded with `psql`,**
+  followed by `ANALYZE`.
+  [2026-12-03 18:40:45](DEVLOG/DEVLOG4.md#184045-a-customer-page-asks-the-view-blocked-about-its-own-shifts-only)
 
 ## Tests
 

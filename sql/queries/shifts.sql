@@ -36,10 +36,11 @@ SELECT shift.id AS shift_id, cleaner.id, cleaner.name
 FROM shift
 JOIN cleaner_city ON cleaner_city.city = :city
 JOIN cleaner ON cleaner.id = cleaner_city.cleaner_id
+LEFT JOIN LATERAL (
+  SELECT 1 AS found FROM blocked WHERE blocked.shift_id = shift.id AND blocked.cleaner_id = cleaner.id LIMIT 1
+) AS refused ON TRUE
 WHERE shift.customer_id = :customer_id AND shift.date >= :from AND shift.date <= :to
-AND NOT EXISTS (
-  SELECT 1 FROM blocked WHERE blocked.shift_id = shift.id AND blocked.cleaner_id = cleaner.id
-)
+AND refused.found IS NULL
 AND NOT EXISTS (
   SELECT 1 FROM assignment WHERE assignment.shift_id = shift.id AND assignment.cleaner_id = cleaner.id
 )

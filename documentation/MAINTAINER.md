@@ -115,6 +115,21 @@ PostgreSQL.
 10. **Open the page.** <https://nordenbrink.fi/työvuoroapuri> shows the sign-in page, and
     <https://nordenbrink.fi/tyovuoroapuri> leads to the same page.
 
+**If the server's disk is slow,** as an SD card can be, the first start of step 7 may stop with `canceling
+statement due to statement timeout` while it fills the database. Nothing is kept then. Fill a database on your
+own computer instead and copy it over:
+
+1. **Fill a database at home.** With the PostgreSQL of development running, make an empty database, such as
+   `tyovuoroapuri_live` (`createdb -U postgres -h localhost -p 5433 -T template0 -E UTF8 -l C tyovuoroapuri_live`),
+   and start the program once with `DATABASE_URL` set to it, `postgres://postgres@localhost:5433/tyovuoroapuri_live`.
+   It fills the database in about a minute. Stop it with Ctrl+C.
+2. **Dump it.** `pg_dump -U postgres -h localhost -p 5433 --no-owner --no-privileges -f temp/live.sql
+   tyovuoroapuri_live`. `temp/` is left out by Git, as the dump holds the hashes of the passwords.
+3. **Load it on the server.** Copy it with `scp`, then make the database of step 4 again (`sudo -u postgres dropdb
+   tyovuoroapuri`, then `createdb` as there), load it with `psql -d tyovuoroapuri -1 -v ON_ERROR_STOP=1 -q -f
+   live.sql`, and run `psql -d tyovuoroapuri -c ANALYZE`, as a loaded database has no statistics yet. Delete
+   `live.sql` on the server, and go on at step 7.
+
 The service listens on `127.0.0.1` only, so nothing reaches it except through nginx. The data is on the card of
 the server: `pg_dump tyovuoroapuri > backup.sql` copies it to a file.
 
@@ -767,6 +782,10 @@ The migrations hold the rules that must never be broken, so that no code can for
 - **The view `blocked`** lists every pair of shift and cleaner that may not be assigned, with the reason: `overlap`
   (the cleaner has another shift at that time) or `absent` (the cleaner has an absence that day). The select box of
   the customer page leaves these cleaners out, and a trigger refuses to insert such an assignment.
+  Ask it about one shift and one cleaner at a time, as the trigger and `assignment.blocked` do, or through
+  `LEFT JOIN LATERAL` as `shift.candidates` does. Joined whole, as with `NOT EXISTS`, PostgreSQL builds every
+  overlapping pair of all shifts first, millions with the demo data: a customer page then took 2 seconds here
+  and over 10 on a Raspberry Pi.
 - **The city is checked beside it,** since the city of a customer is read from the address by the program and
   not by the database. `shift.candidates` and `assignment.blocked` in `sql/queries/shifts.sql` take the city as
   `:city`; `customerView` and `assign` in `roster.ts` give it with `cityOf`. A cleaner who does not work in the

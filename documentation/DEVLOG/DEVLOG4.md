@@ -852,3 +852,46 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
   and name the command that was not answered, or pass.
 - The log of the stalled run was not read: the repository is private, and its run cannot be read without the
   GitHub command line, which is not installed here.
+
+### 18:40:45: a customer page asks the view blocked about its own shifts only
+
+#### What changed
+
+- **Why.** On the server, a Raspberry Pi with an SD card, two things failed. The first start stopped while it
+  filled the database, with `canceling statement due to statement timeout` on a one-row `INSERT INTO cleaner`. The
+  log of PostgreSQL showed checkpoints of 12 to 22 buffers taking 12 to 58 seconds, and the insert was cancelled two
+  seconds after one began: the card stalls every write for seconds. Memory was not short: 574 MB free, and 15 MB
+  of zram swap in use. Then, with the database filled elsewhere and loaded, every customer page answered 500 after
+  10 seconds.
+- **The database of the server** was filled on another computer, in 45 seconds, dumped with `pg_dump`, and loaded
+  on the server with `psql` in one transaction: 15,100 customers, 100 cleaners, 102 accounts, 46,631 shifts.
+- **`shift.candidates`** in `sql/queries/shifts.sql` asked the view `blocked` with `NOT EXISTS`. PostgreSQL turned
+  that into a hash anti-join and built the whole view first, 4,590,331 pairs of overlapping shifts with the demo
+  data, to answer for one week of one customer. On a copy of the server's database, loaded the same way, the
+  statement took 71 seconds before `ANALYZE` and 2.2 seconds after it. It now asks the view through
+  `LEFT JOIN LATERAL`, for one shift and one cleaner at a time, and takes 17 ms with or without statistics; it
+  returns the same 21 rows. `regular.assign`, the other query that joins `blocked`, names one shift, and takes 16 ms
+  as it is.
+- **How slow the pages are.** On that copy, with the program on this computer: the week 190 ms, the customers page
+  110 to 160 ms, a customer page 17 to 27 ms. The statement of the week takes 17 ms of its 190; the rest is the
+  HTML of its 915 shifts. On the server the week took 2.8 seconds and the customers page 1.7 seconds.
+- **Tests.** 380, unchanged.
+- **Checked.** All 380 tests passed. With the condition `refused.found IS NULL` taken out, Test 150 and Test 229
+  failed; it was put back.
+- **Documents.** `MAINTAINER.md`: "What the database itself enforces" says how to ask `blocked`, and "Set the
+  server up the first time" how to fill the database on another computer when the disk of the server is slow.
+  `DECISIONS.md`.
+
+#### Not done
+
+- No test checks how long a page takes; a test of the plan of a statement would test how it is written, not what
+  it does.
+- The server still runs the old `shift.candidates` until the change is committed, pulled there and the service
+  restarted.
+- The week on the server stays slow, 2.8 seconds, as long as it draws 900 shifts.
+
+#### Questions
+
+1. **The week on the server.** Should the week draw fewer shifts, as the month counts them past
+   `scheduleDayFits`, or should the demo data hold fewer shifts? Proposal: fewer shifts in the demo data, as no
+   cleaning firm of 100 cleaners has 900 shifts a week to show at once.
