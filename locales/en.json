@@ -215,7 +215,12 @@
     "none": "No matches.",
     "city": "Location",
     "all": "All",
-    "found": "Rows: {count}"
+    "found": "Rows: {count}",
+    "size": "Rows per page",
+    "pages": "Pages",
+    "previous": "← Previous page",
+    "next": "Next page →",
+    "page": "Page"
   },
   "sort": {
     "staffed": "Status",

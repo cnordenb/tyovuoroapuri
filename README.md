@@ -1,6 +1,6 @@
 [![GitHub last commit](https://img.shields.io/github/last-commit/cnordenb/tyovuoroapuri)](#)
-[![language](https://img.shields.io/badge/language-TypeScript-FFFF00)](#)
-[![accessibility](https://img.shields.io/badge/accessibility-WCAG_2.2_AAA-A5FFCA)](https://www.w3.org/TR/WCAG22/)
+[![language](https://img.shields.io/badge/language-TypeScript-3178C6)](#)
+[![accessibility](https://img.shields.io/badge/accessibility-WCAG_2.2_A-A5FFCA)](https://www.w3.org/TR/WCAG22/)
 [![license](https://img.shields.io/badge/license-MIT-007FFF)](LICENSE)
 [![testing](https://img.shields.io/badge/testing-yes-C3FF00)](documentation/TESTS.md)
 [![maintainable](https://img.shields.io/badge/maintainable-yes-00FF72)](documentation/MAINTAINER.md)
@@ -26,6 +26,124 @@ Things to try:
 - A cleaner reported difficulties reaching a certain area of the home that the customer wants clean but managed a solution. Go to the customer's page in Työvuoroapuri (either via search in customers or via the cleaner's schedule) and add a note of it for future reference.
 - A customer has requested they be assigned two cleaners instead of one. Go to the customer's page in Työvuoroapuri and assign another regular cleaner.
 - You need to get ahold of a cleaner. Find their page in Työvuoroapuri to see their phone number.
+
+## How it works
+
+
+Demo setup: [available](https://nordenbrink.fi/työvuoroapuri) as a path on my portfolio site nordenbrink.fi. Backend+frontend served from an old Raspberry Pi 3B+ with a 8gb SD card connected to my router. The pi has Linux running nginx and hosts the site with TSL and HTTPS via Cloudflare Tunnel. CI/CD via Forgejo.
+
+### Tech stack
+
+- **TypeScript**, run as it is by **Node.js** 22, with no build step; the TypeScript compiler only checks the types.
+- **PostgreSQL** 17, reached through [Postgres.js](https://github.com/porsager/postgres), the one package the program
+  runs with. Node's own `node:http` is the web server.
+- **HTML and CSS**, with seven small scripts in plain JavaScript, and no framework.
+- **Tests** with `node:test`; those of the browser and of accessibility (WCAG 2.2) run in a headless Chrome.
+
+### Frontend and backend
+
+The server builds every page. It finds the session of a request, checks that the address allows that account, runs
+the SQL statements of `sql/queries/`, and fills an HTML template of `views/` with the texts of `locales/` in Finnish,
+Swedish or English. Every change is a form sent to the server, which then sends the browser back to a page.
+
+The scripts in the browser make that quicker to use: they run the clock and warn before a session ends, search a
+list while typing (by fetching the same page and swapping the list), let shifts and absences be drawn by dragging,
+fit a full grid to the window, and search the cleaners offered for a shift. The popups are HTML's own dialogs.
+
+The database guards the facts itself: a trigger refuses a cleaner who is absent or already busy, an absence frees
+the cleaner's shifts, and keys and constraints keep everything else whole. Weekly recurring shifts are written out
+as dated shifts some weeks ahead, each then assigned on its own.
+
+### Privacy and security
+
+- **Passwords** are stored only as salted scrypt hashes. The guest account, `testguest`, has none and can change
+  nothing.
+- **Sessions** are a random value in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie; the database stores only its
+  hash, and a session ends after 20 hours. Every form carries a token of its session. After five wrong passwords
+  in 15 minutes a username is locked for a while.
+- **Every address** names who may open it: anyone, any signed-in user, the supervisor and the guest, or the
+  supervisor alone. Everything that changes data is the supervisor's alone.
+- **Every value** reaches SQL as a bound parameter, and what a request sends is checked where it comes in.
+- **Nothing is loaded from other sites:** no fonts, scripts or analytics. The Content Security Policy allows the
+  site's own files only. The only cookies are the session, the language and the theme.
+- **The server** listens on the computer itself only; on nordenbrink.fi it is reached through nginx and a
+  Cloudflare Tunnel.
+
+### Accessibility
+
+Työvuoroapuri is tested for accessibility with WCAG 2.2 standard for level AA. It was confirmed by human verification on 3.12.2026 to be compliant at level A.
+
+### How well it scales
+
+It is made for one firm and runs on a Raspberry Pi. The demo data holds 100 cleaners and 15,100 customers.
+
+- **The schedules** read only the period shown, through indexes on dates, and no page runs a query for each row.
+- **The program keeps no state in memory** between requests: sessions and failed sign-ins are in the database.
+  More copies of the program could in principle share one database; that has not been tried.
+- **Every wait on the database has a limit:** at most 10 connections, and a timeout to connect, to run a
+  statement, to wait for a lock and to idle in a transaction.
+- **The limit is the list of customers.** It sends one page of 10, 50 or 100 rows, but to search and sort the
+  whole list it reads every customer from the database at each request, and searches and sorts them in Node.js.
+  With 15,100 customers it is the heaviest page; many more customers would need the database to search, sort and
+  page the list itself.
+- **No load test has been made,** so the speed is not measured.
+
+### Diagram
+
+The data, as a UML class diagram. A supervisor's account, and the guest's, belong to no cleaner.
+
+```mermaid
+classDiagram
+  class Customer {
+    name
+    address
+    contact
+    customer_since
+    note
+  }
+  class Shift {
+    date
+    start_time
+    end_time
+    cleaners_needed
+  }
+  class Recurrence {
+    weekday
+    start_time
+    end_time
+    cleaners_needed
+    until_date
+  }
+  class Cleaner {
+    name
+    phone
+    email
+    cities
+    note
+  }
+  class Absence {
+    from_date
+    to_date
+  }
+  class Account {
+    username
+    password_hash
+    language
+  }
+  class Session {
+    token_hash
+    csrf
+    expires_at
+  }
+  Customer "1" -- "*" Shift : has
+  Customer "1" -- "*" Recurrence : has
+  Recurrence "0..1" -- "*" Shift : makes
+  Shift "*" -- "*" Cleaner : assigned
+  Customer "*" -- "*" Cleaner : regular
+  Cleaner "1" -- "*" Absence : has
+  Cleaner "1" -- "0..1" Account : signs in with
+  Account "1" -- "*" Session : has
+```
 
 ## Local setup
 
@@ -60,7 +178,7 @@ hashes. The username `testguest` signs in with no password: it sees what the sup
   browsed to other days, weeks and months. A cleaner sees only their own shifts there.
 - **The supervisor** has a page of customers, with the customers whose next shift lacks cleaners first, and a
   page of cleaners. Both lists are searched while typing, narrowed to a city, and sorted by clicking a column
-  heading. A customer's page and a cleaner's page each show the shifts of a week as a grid, from 08:00 to
+  heading; they show 50 rows a page, or 10 or 100 as chosen, with links to the page before and after. A customer's page and a cleaner's page each show the shifts of a week as a grid, from 08:00 to
   18:00, each shift over its hours, and a note about that person. A grid too full for the window shows how
   many shifts each hour holds, and a click on a row shows them. On a customer's page one-off and recurring
   shifts have a colour each; a shift is added by clicking a slot of the week or dragging over several, and

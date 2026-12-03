@@ -215,7 +215,12 @@
     "none": "Ei hakutuloksia.",
     "city": "Sijainti",
     "all": "Kaikki",
-    "found": "Rivejä: {count}"
+    "found": "Rivejä: {count}",
+    "size": "Rivejä sivulla",
+    "pages": "Sivut",
+    "previous": "← Edellinen sivu",
+    "next": "Seuraava sivu →",
+    "page": "Sivu"
   },
   "sort": {
     "staffed": "Tila",

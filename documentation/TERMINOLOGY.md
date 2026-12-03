@@ -29,6 +29,8 @@ overview - the list on the customers page, one customer a row, each with its nex
 cleaners page - the supervisor's page that lists the cleaners
 search - to keep in the list of the customers page or the cleaners page only the rows that hold the words typed
 sort - to put the rows of such a list in the order of one of its columns, chosen by the heading of that column
+page of a list - the rows of such a list shown at once, 50 until 10 or 100 is chosen, after the search and sort
+pager - the navigation below such a list that tells the page of a list shown and leads to the page before and after
 period - a day, a week from Monday to Sunday, a month of the calendar, or a year
 city - the town of a customer's address, or a town a cleaner works in, e.g. "Kerava"
 location - a choice of city on the customers page or the cleaners page that keeps only the rows of that city

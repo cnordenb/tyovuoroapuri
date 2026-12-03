@@ -11,6 +11,14 @@ export function found<Item extends Row>(rows: Item[], fields: string[], search: 
   })
 }
 
+export type Page<Item> = { rows: Item[]; page: number; pages: number }
+
+export function paged<Item>(rows: Item[], size: number, asked: number): Page<Item> {
+  const pages = Math.max(1, Math.ceil(rows.length / size))
+  const page = Math.min(asked, pages)
+  return { rows: rows.slice((page - 1) * size, page * size), page, pages }
+}
+
 export function cityOf(address: string, pattern: RegExp): string {
   return pattern.exec(address)?.groups?.city ?? ''
 }

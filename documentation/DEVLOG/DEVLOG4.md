@@ -700,3 +700,121 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
 1. **Requirement 252.** Proposal: "252. The item of the navigation of the page shown will be marked as the page
    shown." Test 60 would cite it again. And for Test 352: "The item of the navigation that marks the page shown
    will be reached by Tab."
+
+### 16:44:42: the first setup on the server fits a raspberry pi whose postgresql serves other programs
+
+#### What changed
+
+- **Why.** The program is to be put on the server at nordenbrink.fi/työvuoroapuri. The server is a Raspberry Pi
+  on which PostgreSQL 17 already runs for Forgejo, which connects to it over `127.0.0.1:5432`, and on which Node.js
+  is `/usr/local/bin/node`. "Set the server up the first time" in `MAINTAINER.md` would have closed that port, and
+  named a path of Node.js that the Pi does not have.
+- **`MAINTAINER.md`, "Set the server up the first time".** Step 3 skips the installation when PostgreSQL is there.
+  Step 4 makes the database with `-E UTF8` as well as `-l C`, and says that "role already exists" is harmless.
+  Step 5 leaves an existing `conf.d/pi.conf` as it is. Step 8 copies Node.js to `/usr/local/bin` when its path
+  lasts one login, as with fnm, and the service starts `/usr/local/bin/node`. Step 9 keeps a copy of nginx's file
+  first, and puts the new `location` above every other, as nginx takes the first `location ~` that fits.
+- **The repository** on GitHub is private and is to be made public, so that the server can clone it as the guide
+  says. Its history was searched first: in its 11 commits no file under `seed/`, `deletion/`, `temp/` or `data/`
+  was ever added, no file of a key or of `.env`, nothing that looks like a key or a token, no address of a
+  database with a password, and none of the 101 passwords of `seed/demo.json`.
+- **The address of the database on the server,** `postgres:///tyovuoroapuri?host=/var/run/postgresql`, was read
+  against the driver, `postgres` 4.2.0: `host` of the query is taken as the folder of the socket, and the user is
+  the one the program runs as.
+- **Answers.** Of the questions of 15:57:01, in
+  [a guest signs in without a password and changes nothing, and a failed sign-in is told in red](#155701-a-guest-signs-in-without-a-password-and-changes-nothing-and-a-failed-sign-in-is-told-in-red):
+  the guest is to be live on the public server (4).
+- **Tests.** 366, unchanged; only `MAINTAINER.md` and the log changed.
+- **Documents.** `MAINTAINER.md`: steps 3, 4, 5, 8 and 9 of the first setup. `DECISIONS.md`.
+
+#### Not done
+
+- The steps were not run here: they are run on the server by hand, with `sudo`. Whether the program starts on the
+  Pi, and how much memory it takes there with the demo data of 15,100 customers, is not known yet.
+- The pool of the program holds up to 10 connections (`poolSize`), and PostgreSQL on the Pi allows 20 in all,
+  shared with Forgejo. Whether that is enough was not measured.
+
+### 16:49:15: the readme explains how the demo works
+
+#### What changed
+
+- **`README.md`** has a chapter "How it works", before "Local setup": the tech stack; how the server builds the
+  pages and what the scripts of the browser add; privacy and security; how well it scales; and a UML class diagram
+  of the data, in mermaid.
+- **Checked.** Each fact of the chapter was read against the code: the tables and their references in
+  `sql/migrations/`, the view `blocked` and its trigger, the flags of the cookies, the headers and the limits of
+  the database in `config/app.json`, and what each script does in `MAINTAINER.md`. The counts of the demo data,
+  1 supervisor, 100 cleaners and 15,100 customers, were read from `seed/demo.json`. `check-rules.sh` passes.
+- **Tests.** 366, unchanged.
+- **Documents.** `README.md`.
+
+#### Not done
+
+- No load test was made. The chapter says so, and says that the list of customers, which reads every customer at
+  each request, is where the program would first be too slow.
+- That several copies of the program could share one database was not tried; the chapter says so.
+- How the diagram looks on GitHub was not seen.
+
+### 17:20:44: the lists of customers and cleaners are shown a page at a time
+
+#### What changed
+
+- **Why.** The customers page sent every row that matched, all 15,100 customers of the demo data when nothing was
+  searched. The user is now shown 50 rows at a time, or 10 or 100 as chosen, while a search still covers them all.
+- **Pages.** `paged` in `src/domain/listing.ts` cuts one page out of the rows, and keeps the page asked for
+  between 1 and the last. `listPage` in `src/handlers/outcomes.ts` calls it after the search, the city and the
+  sort, so those still cover every row. `size` and `page` are read from the address where the request enters: a
+  size that is not one of `pageSizes` becomes `pageSize`, and a page that is not a whole number above 0 becomes 1.
+- **Settings.** `pageSizes`, `[10, 50, 100]`, and `pageSize`, 50, in `config/app.json`; `src/config.ts` has a new
+  kind of setting, `numbers`, for the first.
+- **The menu.** `views/pages/finder.html` has a third menu, "Rivejä sivulla", after the cities. As it is part of the
+  search form, `finder.js` fetches the list again when it changes, and the address follows.
+- **The pager.** `views/pager.html`, below the list inside `#list`, a `nav` named "Sivut": "← Edellinen sivu",
+  "Sivu 2 / 7" and "Seuraava sivu →", each link only where there is such a page. It is left out when every row
+  fits on one page. Its texts are `list.size`, `list.pages`, `list.previous`, `list.next` and `list.page` in the
+  three locale files. Its layout in `public/bar.css` gives each part a column of its own, so the number of the page
+  stays in place whether or not the links are there.
+- **Links.** The headings and the pager keep `search`, `city`, `sort`, `order` and `size` in their links; a new
+  search, city, number of rows or sort starts again at page 1.
+- **The count that a screen reader hears.** `finder.js` now reads the number of rows found from `data-count` of
+  `#list`, all the rows that matched, not those of the page shown.
+- **Tests.** 380, up from 366. In `tests/pages/lists.test.ts`, with 60 more customers or cleaners put in the
+  database of the test: 50 rows at first, the number chosen, the rows of the next page, the link back, no next
+  page on the last, "Sivu 2 / 7", a search that finds a row of the second page, the cleaners a page at a time, the
+  three choices of the menu, the number of rows kept by a sort, only the next page on the first, no pager when
+  one page holds the list, and the number chosen marked in the menu: Tests 126 to 138. In
+  `tests/browser/pointer.test.ts`: the menu changes the list without a new page, Test 243.
+  `tests/support/setup.json` holds the statements that add the rows. Test 196, of the choice of location, read
+  every option of the search form and so also the new menu; it now reads the menu of cities only.
+- **Checked.** All 380 tests passed. Each new test was seen to fail with the code broken on purpose: no cut into
+  pages, the cut made before the search, a previous link to the same page, a next link past the last, no count of
+  pages, a sort that forgot the size, a menu without the sizes, no `selected`, a previous link on page 1, no next link
+  before the last, and a pager on one page; each breakage was undone. crapper: every changed function under 10, the
+  highest `asked` at 8. dryer: no duplicate at 0.8. mutator, one worker, on the new lines: one mutant survives, `page
+  > 0` turned into `page > 1` in `pageOf`, which ends in page 1 either way. Mutants that showed that leaving `page=1`
+  out of a link changed nothing were met by taking that out: every link of the headings and the pager now carries its
+  page. The lists were looked at in a browser, 10 rows a page, on pages 1, 3 and 7.
+- **Documents.** `TESTS.md`: the new tests, and the numbers of those after them. `MAINTAINER.md`: "Search, sort and
+  pages in the lists", the settings in "Change a text, a setting or the demo data", and `views/` in the table of
+  files. `TERMINOLOGY.md`: page of a list, pager. `README.md`: the lists in "Local setup", and the limit in "How
+  well it scales". `DECISIONS.md`.
+
+#### Not done
+
+- The database still returns every row of a list at each request; only what is sent to the browser is a page.
+  Paging in the database would need its own search and sort in SQL, and, as Rule 40 forbids `OFFSET`, paging by
+  the last row shown.
+- The number of rows chosen is kept in the address only, not for the account or in a cookie.
+- No requirement covers the pages yet, so the new tests cite none; see question 1.
+
+#### Questions
+
+1. **Requirements for the pages.** `REQUIREMENTS.md` is read-only here. Proposed, each a line of its own: "The
+   customers page and the cleaners page will show 50 rows of their list at a time." "The supervisor will be able
+   to choose to see 10, 50 or 100 rows of a list at a time." "A list will link to its next page when rows follow
+   the page shown." "A list will link to its previous page when rows come before the page shown." "A search will
+   look through every row of its list." "A page of a list will tell its number and how many pages there are."
+   "A list will keep the number of rows chosen when it is sorted." The page number, "Sivu 2 / 7", was not asked
+   for; it was added so that the user knows where in the list they are, and can be taken out.
+2. **Remembering the choice.** Should the number of rows chosen be kept for the account, as the language is?
+   Proposal: no, the address is enough for a demo.

@@ -14,7 +14,7 @@ function show(route, list) {
   document.documentElement.classList.remove('loading')
   if (!list) return location.assign(route)
   document.querySelector('#list').replaceWith(list)
-  said.textContent = said.dataset.found.replace(token, list.querySelectorAll('tbody tr').length)
+  said.textContent = said.dataset.found.replace(token, list.dataset.count)
   history.replaceState(null, '', route)
 }
 

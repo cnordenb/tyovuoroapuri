@@ -10,7 +10,7 @@
    - [How a request is answered](#how-a-request-is-answered)
    - [Pages](#pages)
    - [The schedule](#the-schedule)
-   - [Search and sort in the lists](#search-and-sort-in-the-lists)
+   - [Search, sort and pages in the lists](#search-sort-and-pages-in-the-lists)
    - [The pages of a customer and of a cleaner](#the-pages-of-a-customer-and-of-a-cleaner)
    - [Popups](#popups)
    - [The top bar and scrolling](#the-top-bar-and-scrolling)
@@ -53,13 +53,16 @@ PostgreSQL.
 1. **Clone the project.** In your home folder on the server: `git clone https://github.com/cnordenb/tyovuoroapuri`
 2. **Install the driver.** `cd tyovuoroapuri`, then `npm ci --omit=dev --ignore-scripts`. It installs the one
    package the program uses, `postgres`, and runs no script of a package.
-3. **Install PostgreSQL.** `sudo apt update`, then `sudo apt install postgresql`. `pg_lsclusters` lists one
-   cluster, `17 main`, as `online`.
+3. **Install PostgreSQL.** `pg_lsclusters` lists `17 main` as `online` if another program already uses it; then
+   skip to step 4. If not: `sudo apt update`, then `sudo apt install postgresql`, and `pg_lsclusters` lists it.
 4. **Make a role and a database,** with your own user name, the one the service will run as:
    `sudo -u postgres createuser <user>`, then
-   `sudo -u postgres createdb -T template0 -l C -O <user> tyovuoroapuri`. That user then connects over the socket
-   of the server without a password. `-l C` sorts names as the tests expect, Å, Ä and Ö after Z.
-5. **Keep PostgreSQL small.** On a Raspberry Pi with 1 GB of memory, create
+   `sudo -u postgres createdb -T template0 -E UTF8 -l C -O <user> tyovuoroapuri`. That user then connects over the
+   socket of the server without a password. `-l C` sorts names as the tests expect, Å, Ä and Ö after Z, and
+   `-E UTF8` keeps those letters. "role already exists" from `createuser` is harmless: go on.
+5. **Keep PostgreSQL small.** If `/etc/postgresql/17/main/conf.d/pi.conf` already exists, another program set
+   PostgreSQL up: leave the file as it is, as its programs may connect over the network port of the computer
+   itself. If not, on a Raspberry Pi with 1 GB of memory, create
    `/etc/postgresql/17/main/conf.d/pi.conf` with `sudo nano`, holding the four lines `listen_addresses = ''`,
    `shared_buffers = 64MB`, `max_connections = 20` and `max_wal_size = 256MB`. Then
    `sudo systemctl restart postgresql`. The first line closes the network port: only the server itself connects.
@@ -74,7 +77,9 @@ PostgreSQL.
    prints nothing and keeps running. From a second SSH session, `curl -i http://127.0.0.1:8317/tyovuoroapuri` answers
    `308 Permanent Redirect`. Stop it with Ctrl+C. An `ExperimentalWarning` from Node is harmless.
 8. **Make it a service.** Create `/etc/systemd/system/tyovuoroapuri.service` with `sudo nano`, with your user name and
-   the paths of your server (`which node` gives the path of Node):
+   the paths of your server. `readlink -f "$(which node)"` gives the path of Node; one under `/run/user/`, as
+   with fnm, lasts one login only, so first copy Node to `/usr/local/bin`:
+   `sudo install -m 755 "$(readlink -f "$(which node)")" /usr/local/bin/node`.
 
    ```
    [Unit]
@@ -85,7 +90,7 @@ PostgreSQL.
    User=<user>
    WorkingDirectory=/home/<user>/tyovuoroapuri
    Environment=DATABASE_URL=postgres:///tyovuoroapuri?host=/var/run/postgresql
-   ExecStart=/usr/bin/node src/main.ts config/app.json
+   ExecStart=/usr/local/bin/node src/main.ts config/app.json
    Restart=on-failure
 
    [Install]
@@ -95,7 +100,10 @@ PostgreSQL.
    `DATABASE_URL` is the address of the database on the server; it replaces `database` of `config/app.json`, which
    is the address used while developing. Then `sudo systemctl daemon-reload` and
    `sudo systemctl enable --now tyovuoroapuri`.
-9. **Tell nginx about the two addresses.** In the `server` block of nordenbrink.fi in nginx's configuration, add:
+9. **Tell nginx about the two addresses.** First keep a copy of the file: `ls /etc/nginx/sites-enabled/` names it,
+   and `sudo cp /etc/nginx/sites-available/<site> ~/<site>.before`. In the `server` block of nordenbrink.fi,
+   add the lines below above every other `location`: nginx takes the first `location ~` that fits an address,
+   so one written earlier, such as one for `.css` files, would take the program's files:
 
    ```
    location ~ ^/(työvuoroapuri|tyovuoroapuri)(/|$) {
@@ -125,7 +133,8 @@ the server: `pg_dump tyovuoroapuri > backup.sql` copies it to a file.
   always shows (`scheduleFirstHour`, `scheduleLastHour`), how the city is read from an address (`cityPattern`),
   which item of the navigation each page belongs to (`places`), which pages load style sheets
   or scripts of their own (`sheets`, `scripts`), what the lists are searched in and which columns they have
-  (`searches`, `sorts`), how long a session lasts (`sessionSeconds`) and how long before its end the user is
+  (`searches`, `sorts`), the numbers of rows a page of a list can show and the one it shows first
+  (`pageSizes`, `pageSize`), how long a session lasts (`sessionSeconds`) and how long before its end the user is
   warned (`sessionWarningSeconds`), the limits of the forms (`maxNotesLength` for notes), the
   headers sent with every page, and the assets: the files of `public/` and the address of each. The program
   refuses to start if a setting is missing, and names it.
@@ -185,7 +194,7 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | `sql/migrations/` | The tables, views and triggers of the database, as numbered files that each change the database once; see [Changing the tables](#changing-the-tables). |
 | `sql/ledger.sql` | The statements that keep the table `migration`, the list of the migrations a database has had. |
 | `sql/queries/` | Every SQL statement the program runs, each under a name. |
-| `views/` | The HTML of the pages: `layout.html` around every page, `pages/`, `forms/`, and `schedule/` with the schedule and its parts. |
+| `views/` | The HTML of the pages: `layout.html` around every page, `pager.html` below a list, `pages/`, `forms/`, and `schedule/` with the schedule and its parts. |
 | `locales/` | Every text of the pages, one file per language. |
 | `public/` | The assets: `style.css` and `bar.css`, the style sheets of every page and of its top bar; `grid.css`, the style sheet of the pages with a grid; `planner.css`, that of the customer page and the cleaner page; in `scripts/` the seven scripts; in `flags/` one flag per language; in `icons/` the icons of the two menus and of the two buttons of a shift; in `fonts/` the font and its licence, `OFL.txt`. |
 | `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types of the program, `config/tests.tsconfig.json` those of the tests. |
@@ -234,7 +243,7 @@ Rule 31 keeps data out of the code, so each kind of data has one home, and the `
 | Demo data, and the tests' data | `seed/demo.json`, `tests/support/*.json` |
 
 What stays in the code are the names the code itself is made of: addresses in `routes.ts`, names of form fields, names
-of SQL statements and pages, HTTP status numbers. Test 355 fails when a string in a `.ts` file holds two words or a
+of SQL statements and pages, HTTP status numbers. Test 369 fails when a string in a `.ts` file holds two words or a
 letter outside ASCII, which is how a sentence, a query or a piece of HTML would show.
 
 ### How a request is answered
@@ -309,7 +318,7 @@ supervisor, `/myshifts` for a cleaner.
   mixes in the light theme and colours of their own in the dark one, `#806453` and `#67697b`. Each of those
   two is as dark as a contrast of 3 with the page allows, which leaves white text 5.4 on it; a link on such a
   fill is therefore white in the dark theme, by the rule under the fills in `grid.css`. A darker fill has
-  less than 3 with the page and fails Test 345; a lighter one takes contrast from the text. In the column of
+  less than 3 with the page and fails Test 359; a lighter one takes contrast from the text. In the column of
   today, which is lighter than the page, the fills have 2.6.
 - **A shift** is drawn by `chip.html`: its times and the address of its customer, for the supervisor a link to
   the customer's page. The schedule shows no cleaners; the customer page does. On a day the
@@ -447,7 +456,7 @@ supervisor, `/myshifts` for a cleaner.
   the field, so such a field has an `aria-label` with the same text of `locales/` as its label.
 - **A control without words has a tooltip.** A button, link or `summary` that shows only an icon or a sign,
   as the menus of the top bar, the closing button of a popup, the stepper and an empty slot do, has a `title`
-  with the same text as its `aria-label`, so that a pointer resting on it shows what it is. Test 350 fails on
+  with the same text as its `aria-label`, so that a pointer resting on it shows what it is. Test 364 fails on
   a control that has neither words nor a `title`. The two icons beside the menus are no controls: each is a
   picture with a name, `role="img"` and an `aria-label`, and a `title`, so that a screen reader that reads
   what is under the pointer has something to say there. Nothing that is seen may be `aria-hidden` unless
@@ -490,14 +499,17 @@ supervisor, `/myshifts` for a cleaner.
 
 Example: to show up to five shifts in a day of the month, set `scheduleDayFits` to 5 in `config/app.json`.
 
-### Search and sort in the lists
+### Search, sort and pages in the lists
 
-The customers page and the cleaners page each have a field to search and a menu of cities above the list,
-`views/pages/finder.html`, and column headings that are links, `views/pages/heads.html`. All send their choice
-in the address, as in `/customers?search=katu&city=Espoo&sort=name&order=descending`.
+The customers page and the cleaners page each have a field to search, a menu of cities and a menu of rows per
+page above the list, `views/pages/finder.html`, column headings that are links, `views/pages/heads.html`, and
+below the list the pager, `views/pager.html`. All send their choice in the address, as in
+`/customers?search=katu&city=Espoo&sort=name&order=descending&size=10&page=2`.
 
 - **The list** comes whole from the database, in the order of its statement. `listPage` in
-  `src/handlers/outcomes.ts` then searches and sorts it with `found` and `sorted` in `src/domain/listing.ts`.
+  `src/handlers/outcomes.ts` then searches and sorts it with `found` and `sorted` in `src/domain/listing.ts`,
+  and only then cuts out the page asked for with `paged`. So a search and a sort cover every row, not only
+  those of the page shown.
 - **Search.** A row stays when every word typed is found in one of its columns named in `searches` in
   `config/app.json`. Capitals and small letters count as the same.
 - **City.** The menu offers every city found in the rows, `citiesOf` in `listing.ts`, and "Kaikki" first; a
@@ -505,8 +517,8 @@ in the address, as in `/customers?search=katu&city=Espoo&sort=name&order=descend
   one city is read from the address with `cityPattern` (`cityOf`); a cleaner's are their own, from the table
   `cleaner_city`. The column of the cleaners page shows them as one text, `city`.
 - **While typing.** `public/scripts/finder.js` asks the server for the page again 150 milliseconds after the last key,
-  puts the `#list` of the answer in place of the one shown, and writes the number of its rows, as the text
-  `list.found`, into the status element; the address follows. The server stays the only
+  puts the `#list` of the answer in place of the one shown, and writes the number of rows found on all its
+  pages, `data-count` of `#list`, as the text `list.found`, into the status element; the address follows. The server stays the only
   place that searches. `scripts` in `config/app.json` says which pages load the script. Without the script,
   Enter sends the field.
 - **Sort.** `sorts` lists the columns of a list in the order they stand in: each becomes a heading, with the
@@ -515,6 +527,11 @@ in the address, as in `/customers?search=katu&city=Espoo&sort=name&order=descend
   `sortOrders` holds the two words, which are also the values of `aria-sort` that mark the heading in use.
   Until a heading is chosen the list keeps the order of its statement. The rows are ordered as the alphabet of
   the page's language has it, and rows without a value come last.
+- **Pages.** A page shows `size` rows, one of `pageSizes` in `config/app.json` (10, 50 and 100), and
+  `pageSize`, 50, until another is chosen. The pager below the list says "Sivu 2 / 7" and links to the
+  page before and the page after, where there is one; it is left out when every row fits on one page. A page
+  past the last shows the last. A new search, city or number of rows starts again at page 1, as the form has
+  no `page`; a sort does too, and every link keeps the number of rows chosen.
 
 Example: to give the cleaners page a new column, add it to the statement `cleaner.list`, its name to
 `sorts.cleaners`, a text `sort.<name>` to the three locale files, and a `<td>` in the same place in
@@ -625,7 +642,7 @@ Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
   page itself carries `aria-current="page"`; the item above a page further in, such as a customer's page under
   "Asiakkaat", carries `aria-current="true"`. `bar.css` styles them by that value, not by the element: "page"
   is filled and in the side panel framed, "true" underlined. The tabs of the schedule and the choice of the
-  present period ("Tänään") work the same way, without the frame. Test 352 fails on such an item that Tab
+  present period ("Tänään") work the same way, without the frame. Test 366 fails on such an item that Tab
   does not reach.
 - **The page never scrolls.** `body` is as high as the window and hides what does not fit. `main`, below the top
   bar, scrolls by itself when it must. A page that is one long table puts the table in `<div class="scroll">`:
@@ -672,7 +689,7 @@ A statement that adds a row whose `id` is needed ends in `RETURNING id` and is r
 `add(store, 'customer.add', values)`, which gives the `id`. `all` gives every row, `get` the first, and
 `transaction` runs several statements as one. They are all in `src/store.ts`, the only file that knows the
 driver. Each of them answers later, so every call is waited for: `await run(store, 'customer.remove', { id })`. A
-call that is not waited for may run after the page is sent; Test 364 fails on one (Rule 52).
+call that is not waited for may run after the page is sent; Test 378 fails on one (Rule 52).
 
 A value that a statement names and the code does not give stops the request with the name of the value. The
 writes of one action of a user go into one `transaction` (Rule 43): if one fails, none is kept.
@@ -715,7 +732,7 @@ What a statement must mind:
 - A date is kept as `date`, a time of day as `time` and a moment as `timestamptz` (Rule 37). `types` in
   `src/store.ts` gives the code a date as the text `2026-12-01` and a time as `08:00`, which
   `src/domain/dates.ts` reckons with, and takes them back in that form. A moment is a `Date` in the code.
-- No `SELECT *`, `NOT IN`, `= NULL` or `OFFSET` (Rule 40); Test 360 looks for them. Name the columns, and write
+- No `SELECT *`, `NOT IN`, `= NULL` or `OFFSET` (Rule 40); Test 374 looks for them. Name the columns, and write
   `NOT EXISTS` and `IS NULL`.
 - A page reads its rows with a few statements, never with one statement for each row of another (Rule 41):
   `shift.seated` and `shift.candidates` read the cleaners of every shift of a week at once.
@@ -733,7 +750,7 @@ development running.
 2. **Never change a file that has been committed.** A database that has had it would not get the change. A
    correction is a new file.
 3. **Run the tests.** `npm test` starts every test from an empty schema and applies all the files in order.
-   Tests 356 to 358 fail when a table lacks a primary key, when a foreign key column is not the first column of
+   Tests 370 to 372 fail when a table lacks a primary key, when a foreign key column is not the first column of
    an index, or when a column has a type that Rule 37 does not allow.
 4. **Start the program.** `npm start` applies the new file to your own database and adds its name to the table
    `migration`. A file that fails changes nothing: each runs in a transaction of its own, and the program stops

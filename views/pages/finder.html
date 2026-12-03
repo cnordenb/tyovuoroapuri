@@ -8,6 +8,11 @@
 {{#each finder.cities}}<option value="{{name}}"{{#if chosen}} selected{{/if}}>{{name}}</option>{{/each}}
 </select>
 </label>
+<label>{{t list.size}}
+<select name="size">
+{{#each finder.sizes}}<option value="{{size}}"{{#if chosen}} selected{{/if}}>{{size}}</option>{{/each}}
+</select>
+</label>
 <input type="hidden" name="sort" value="{{finder.sort}}">
 <input type="hidden" name="order" value="{{finder.order}}">
 </form>

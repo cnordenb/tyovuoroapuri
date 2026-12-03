@@ -96,6 +96,8 @@
     "cleaners": ["name", "city", "phone", "email", "username"]
   },
   "sortOrders": ["ascending", "descending"],
+  "pageSizes": [10, 50, 100],
+  "pageSize": 50,
   "sessionCookie": "tyovuoroapuri_session",
   "sessionSeconds": 72000,
   "sessionWarningSeconds": 60,

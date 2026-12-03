@@ -289,3 +289,27 @@ body:not(:has(.loaded)) .wait {
     animation: none;
   }
 }
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr minmax(8rem, auto) 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.pager .previous {
+  grid-column: 1;
+  justify-self: end;
+}
+
+.pager .place {
+  grid-column: 2;
+  margin: 0;
+  text-align: center;
+}
+
+.pager .next {
+  grid-column: 3;
+  justify-self: start;
+}

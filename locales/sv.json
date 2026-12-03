@@ -215,7 +215,12 @@
     "none": "Inga träffar.",
     "city": "Plats",
     "all": "Alla",
-    "found": "Rader: {count}"
+    "found": "Rader: {count}",
+    "size": "Rader per sida",
+    "pages": "Sidor",
+    "previous": "← Föregående sida",
+    "next": "Nästa sida →",
+    "page": "Sida"
   },
   "sort": {
     "staffed": "Status",

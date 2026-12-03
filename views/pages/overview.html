@@ -3,7 +3,7 @@
 {{view finder}}
 <p class="actions"><a href="{{base}}/customers/new">{{t customer.add}}</a></p>
 </div>
-<div class="scroll" id="list">
+<div class="scroll" id="list" data-count="{{count}}">
 {{#if rows}}
 <table id="overview" aria-label="{{t title.overview}}">
 {{view heads}}
@@ -26,4 +26,5 @@
 {{else}}
 <p>{{t list.none}}</p>
 {{/if}}
+{{view pager}}
 </div>

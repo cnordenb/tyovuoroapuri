@@ -1,13 +1,14 @@
 import type { App, Context, Handler, Outcome } from '../app.ts'
 import { pathOf } from '../domain/dates.ts'
-import { citiesOf, found, sorted, within } from '../domain/listing.ts'
-import type { Row } from '../domain/listing.ts'
+import type { Config } from '../config.ts'
+import { citiesOf, found, paged, sorted, within } from '../domain/listing.ts'
+import type { Page, Row } from '../domain/listing.ts'
 import { parseNotes } from '../domain/parse.ts'
 import { get, run } from '../store.ts'
 import type { Model } from '../template.ts'
 import { status } from '../web.ts'
 
-type Asked = { search: string; city: string; sort: string; order: string }
+type Asked = { search: string; city: string; sort: string; order: string; size: number; page: number }
 
 export function after(app: App, seconds: number): Date {
   return new Date(app.now().getTime() + seconds * 1000)
@@ -54,6 +55,16 @@ export function notesOf(app: App, home: string, person: Model): Model {
   return { route: home + '/notes', text: person.notes, limit: app.config.maxNotesLength }
 }
 
+function sizeOf(config: Config, given: string | null): number {
+  const size = Number(given)
+  return config.pageSizes.includes(size) ? size : config.pageSize
+}
+
+function pageOf(given: string | null): number {
+  const page = Number(given)
+  return Number.isInteger(page) && page > 0 ? page : 1
+}
+
 function asked({ app, query }: Context, page: string, cities: string[]): Asked {
   const [rising = '', falling = ''] = app.config.sortOrders
   const sort = query.get('sort') ?? ''
@@ -63,16 +74,30 @@ function asked({ app, query }: Context, page: string, cities: string[]): Asked {
     city: cities.includes(city) ? city : '',
     sort: (app.config.sorts[page] ?? []).includes(sort) ? sort : '',
     order: query.get('order') === falling ? falling : rising,
+    size: sizeOf(app.config, query.get('size')),
+    page: pageOf(query.get('page')),
   }
 }
 
-function columnsOf({ app, route }: Context, page: string, { search, city, sort, order }: Asked): Model[] {
+function listRoute(route: string, { search, city, sort, order, size }: Asked, page: number): string {
+  const query = new URLSearchParams({ search, city, sort, order, size: String(size), page: String(page) })
+  return [route, query].join('?')
+}
+
+function pagerOf({ route }: Context, wanted: Asked, shown: Page<Row>): Model | undefined {
+  if (shown.pages < 2) return undefined
+  const link = (page: number): string | undefined => {
+    return page >= 1 && page <= shown.pages ? listRoute(route, wanted, page) : undefined
+  }
+  return { page: shown.page, pages: shown.pages, previous: link(shown.page - 1), next: link(shown.page + 1) }
+}
+
+function columnsOf({ app, route }: Context, page: string, wanted: Asked): Model[] {
   const [rising = '', falling = ''] = app.config.sortOrders
   return (app.config.sorts[page] ?? []).map((key) => {
-    const current = key === sort ? order : ''
+    const current = key === wanted.sort ? wanted.order : ''
     const next = current === rising ? falling : rising
-    const query = new URLSearchParams({ search, city, sort: key, order: next })
-    return { key, order: current, route: [route, query].join('?') }
+    return { key, order: current, route: listRoute(route, { ...wanted, sort: key, order: next }, 1) }
   })
 }
 
@@ -84,8 +109,11 @@ export function listPage(context: Context, page: string, all: Row[]): Outcome {
   const kept = found(within(all, wanted.city), config.searches[page] ?? [], wanted.search, context.language)
   const rows = wanted.sort ? sorted(kept, wanted.sort, wanted.order === falling, context.language) : kept
   const places = cities.map((name) => ({ name, chosen: name === wanted.city }))
+  const sizes = config.pageSizes.map((size) => ({ size, chosen: size === wanted.size }))
   const columns = columnsOf(context, page, wanted)
-  return { page, model: { rows, finder: { ...wanted, limit: config.maxFieldLength, columns, cities: places } } }
+  const shown = paged(rows, wanted.size, wanted.page)
+  const finder = { ...wanted, limit: config.maxFieldLength, columns, cities: places, sizes }
+  return { page, model: { rows: shown.rows, count: rows.length, pager: pagerOf(context, wanted, shown), finder } }
 }
 
 export function customerRoute(id: number): string {

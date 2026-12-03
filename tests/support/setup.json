@@ -151,6 +151,15 @@
     },
     "unknown": "xyzzy"
   },
+  "paging": {
+    "customers": "INSERT INTO customer (name, address, contact, customer_since) SELECT 'Sivutettu ' || lpad(CAST(n AS TEXT), 2, '0'), 'Sivukatu ' || n || ', 00100 Helsinki', 'sivu@example.com', DATE '2020-01-01' FROM generate_series(1, 60) AS n",
+    "cleaners": "WITH made AS (INSERT INTO cleaner (name, phone, email) SELECT 'Sivutettu ' || lpad(CAST(n AS TEXT), 2, '0'), '040 000 0000', 'sivu@example.com' FROM generate_series(1, 60) AS n RETURNING id) INSERT INTO account (username, password_hash, language, cleaner_id) SELECT 'sivu' || id, 'x', 'fi', id FROM made",
+    "last": "Sivutettu 60",
+    "first": 10,
+    "most": 100,
+    "pages": 7,
+    "sizes": ["10", "50", "100"]
+  },
   "audit": {
     "visitor": ["/signin"],
     "supervisor": [
@@ -293,6 +302,7 @@
       "glass": ".hourglass",
       "search": ".finder [name=\"search\"]",
       "city": ".finder [name=\"city\"]",
+      "size": ".finder [name=\"size\"]",
       "overviewRows": "#overview tbody tr",
       "recurringChip": ".chip.recurring",
       "oneoffChip": ".chip.oneoff",

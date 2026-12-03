@@ -38,6 +38,8 @@ const shape = {
   searches: 'lists',
   sorts: 'lists',
   sortOrders: 'list',
+  pageSizes: 'numbers',
+  pageSize: 'number',
   sessionCookie: 'text',
   sessionSeconds: 'number',
   sessionWarningSeconds: 'number',
@@ -67,6 +69,7 @@ type Kinds = {
   text: string
   number: number
   list: string[]
+  numbers: number[]
   map: Record<string, string>
   lists: Record<string, string[]>
 }
@@ -81,6 +84,7 @@ const checks: Record<keyof Kinds, (value: unknown) => boolean> = {
   text: isText,
   number: (value) => typeof value === 'number',
   list: isList,
+  numbers: (value) => Array.isArray(value) && value.every((each) => typeof each === 'number'),
   map: (value) => isRecord(value) && Object.values(value).every(isText),
   lists: (value) => isRecord(value) && Object.values(value).every(isList),
 }

@@ -1,0 +1,7 @@
+{{#if pager}}
+<nav class="pager" aria-label="{{t list.pages}}">
+{{#if pager.previous}}<a class="previous" href="{{base}}{{pager.previous}}">{{t list.previous}}</a>{{/if}}
+<p class="place">{{t list.page}} {{pager.page}} / {{pager.pages}}</p>
+{{#if pager.next}}<a class="next" href="{{base}}{{pager.next}}">{{t list.next}}</a>{{/if}}
+</nav>
+{{/if}}

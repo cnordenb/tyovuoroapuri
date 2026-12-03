@@ -3,7 +3,7 @@
 {{view finder}}
 <p class="actions"><a href="{{base}}/cleaners/new">{{t cleaner.add}}</a></p>
 </div>
-<div class="scroll" id="list">
+<div class="scroll" id="list" data-count="{{count}}">
 {{#if rows}}
 <table id="cleaners" aria-label="{{t title.cleaners}}">
 {{view heads}}
@@ -22,4 +22,5 @@
 {{else}}
 <p>{{t list.none}}</p>
 {{/if}}
+{{view pager}}
 </div>

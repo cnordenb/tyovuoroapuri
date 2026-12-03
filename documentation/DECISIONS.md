@@ -646,6 +646,25 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The sign-in form marks no field as required:** an empty form is answered like a wrong password, with a
   red text under the button.
   [2026-12-03 15:57:01](DEVLOG/DEVLOG4.md#155701-a-guest-signs-in-without-a-password-and-changes-nothing-and-a-failed-sign-in-is-told-in-red)
+- **The guest is live on the public server.**
+  [2026-12-03 16:44:42](DEVLOG/DEVLOG4.md#164442-the-first-setup-on-the-server-fits-a-raspberry-pi-whose-postgresql-serves-other-programs)
+- **The repository is public,** so that the server clones it without a key; its history was searched for
+  secrets first.
+  [2026-12-03 16:44:42](DEVLOG/DEVLOG4.md#164442-the-first-setup-on-the-server-fits-a-raspberry-pi-whose-postgresql-serves-other-programs)
+- **On a server where PostgreSQL serves other programs, its settings are left as they are,** and the program
+  connects over the socket.
+  [2026-12-03 16:44:42](DEVLOG/DEVLOG4.md#164442-the-first-setup-on-the-server-fits-a-raspberry-pi-whose-postgresql-serves-other-programs)
+- **The lists of customers and cleaners show a page at a time:** 50 rows until 10 or 100 is chosen, in
+  `pageSizes` and `pageSize` of `config/app.json`.
+  [2026-12-03 17:20:44](DEVLOG/DEVLOG4.md#172044-the-lists-of-customers-and-cleaners-are-shown-a-page-at-a-time)
+- **A list is searched, narrowed and sorted whole, and only then cut into pages,** in Node.js; the database still
+  returns every row.
+  [2026-12-03 17:20:44](DEVLOG/DEVLOG4.md#172044-the-lists-of-customers-and-cleaners-are-shown-a-page-at-a-time)
+- **The pager tells the page and how many there are, and is left out when one page holds every row;** a page past
+  the last shows the last, and a new search, city, number of rows or sort starts at page 1.
+  [2026-12-03 17:20:44](DEVLOG/DEVLOG4.md#172044-the-lists-of-customers-and-cleaners-are-shown-a-page-at-a-time)
+- **The count a search announces is of every row found,** not of the page shown.
+  [2026-12-03 17:20:44](DEVLOG/DEVLOG4.md#172044-the-lists-of-customers-and-cleaners-are-shown-a-page-at-a-time)
 
 ## Tests
 
@@ -672,7 +691,7 @@ an earlier one, the earlier one is named after it, with its own link.
   known fault is marked todo, and a run reports its failure without failing.
   [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested)
   [2026-12-03 13:36:10](DEVLOG/DEVLOG4.md#133610-tests-cite-requirements-only-and-no-test-is-set-aside)
-- **A test of a success criterion checks no more than the criterion asks.** Test 329 fails only on a control
+- **A test of a success criterion checks no more than the criterion asks.** Test 343 fails only on a control
   whose middle and corners all lie under filled content, as 2.4.11 says "entirely hidden".
   [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested)
 - **A test names what it proves:** a requirement as "Req. 54", a rule as "Rule 33". Replaced: a draft as
@@ -680,7 +699,7 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
   [2026-12-03 13:36:10](DEVLOG/DEVLOG4.md#133610-tests-cite-requirements-only-and-no-test-is-set-aside)
 - **A test of cut text measures the text itself, with "Laajenna kaikki" ticked.** `clipped` in `audit.js`
-  compares the boxes of the text with the box that cuts, and Test 335 ticks the box first: a low block cuts
+  compares the boxes of the text with the box that cuts, and Test 349 ticks the box first: a low block cuts
   its text until then.
   [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
 
