@@ -132,9 +132,10 @@ let running: Promise<Running> | undefined
 after(async () => {
   if (!running) return
   const { wire, child, profile } = await running
-  const gone = once(child, 'exit')
+  const gone = once(child, 'exit').then(() => true)
   await wire.send('Browser.close').catch(() => child.kill())
-  await gone
+  const ended = await Promise.race([gone, pause(browser.answer, false, { ref: false })])
+  if (!ended) child.kill('SIGKILL')
   wire.close()
   rmSync(profile, { recursive: true, force: true, maxRetries: browser.retries, retryDelay: browser.step })
 })

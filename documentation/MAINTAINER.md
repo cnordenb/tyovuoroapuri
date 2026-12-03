@@ -865,7 +865,9 @@ own that `.github/workflows/checks.yml` starts and the Chrome its machines have;
 repository's **Actions** tab means they all passed. That the browser tests pass there has not been seen yet.
 No test waits forever: a command Chrome does not answer within `browser.answer` of `setup.json`, 30 seconds,
 fails with the name of the command, as `Error: Runtime.evaluate`, and `--test-timeout` in `package.json` stops any
-test after two minutes. Node prints the results of the files in the order of `npm test`, so while a file runs
+test after two minutes. After the last test of a file, Chrome that has not quit within `browser.answer` is
+killed, the server of each test drops its open connections, and `--test-force-exit` ends the file even if
+something is still open. Node prints the results of the files in the order of `npm test`, so while a file runs
 the log stops at its last test that ended, and the files after it wait.
 
 | File | What its tests check |

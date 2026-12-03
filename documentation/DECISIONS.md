@@ -711,6 +711,9 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Every command to the browser has a limit, 30 seconds, and every test one of two minutes,** so that a test
   that stalls fails with a name instead of holding up the run.
   [2026-12-03 17:51:21](DEVLOG/DEVLOG4.md#175121-no-test-waits-forever-for-the-browser)
+- **What is done after the tests has limits too:** Chrome is killed after 30 seconds, the server of a test drops
+  its connections, and `--test-force-exit` ends each file.
+  [2026-12-03 19:14:25](DEVLOG/DEVLOG4.md#191425-every-test-file-ends-after-its-last-test)
 
 ## Documents
 

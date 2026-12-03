@@ -895,3 +895,30 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
 1. **The week on the server.** Should the week draw fewer shifts, as the month counts them past
    `scheduleDayFits`, or should the demo data hold fewer shifts? Proposal: fewer shifts in the demo data, as no
    cleaning firm of 100 cleaners has 900 shifts a week to show at once.
+
+### 19:14:25: every test file ends after its last test
+
+#### What changed
+
+- **Why.** On GitHub the step "Run the tests" ran for 27 minutes with its log ending at Test 366, the last test of
+  `tests/accessibility/drawn.test.ts`. Since [no test waits forever for the browser](#175121-no-test-waits-forever-for-the-browser) a test stops after two
+  minutes and a command to Chrome after 30 seconds, so the file was held open after its tests, in what is done
+  when they end. Three waits there had no limit.
+- **Chrome quitting.** The hook after the last test of a file sent `Browser.close` and then waited for Chrome to
+  exit, without end. Chrome that has not exited within `browser.answer`, 30 seconds, is now killed with `SIGKILL`.
+- **The server of a test.** Closing it waited until every connection had ended. The harness now drops the open
+  connections as it closes the server; the program itself, `closeApp`, still lets open requests finish (Rule 54).
+- **The harness's own connection** to the database, which makes and drops the schema of each test, had no limit on
+  statements or locks; it now has `statementMilliseconds` and `lockMilliseconds` of `config/app.json`.
+- **`--test-force-exit`** in `npm test` ends a file once its tests and hooks are done, even if something is still
+  open.
+- **Tests.** 380, unchanged.
+- **Checked.** With `Browser.close` swapped for a command that leaves Chrome running, the file of Test 365 ended
+  32 seconds after it, and no Chrome was left; the swap was undone. All 380 tests passed, in 117 seconds.
+  `check-rules.sh` passes.
+- **Documents.** `MAINTAINER.md`, "Tests": what ends a file. `DECISIONS.md`.
+
+#### Not done
+
+- Which of the three waits held the file on GitHub is not known: its log was not read, and Linux was not at hand.
+  Each is now limited.

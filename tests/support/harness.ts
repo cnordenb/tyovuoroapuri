@@ -56,7 +56,8 @@ const changing = /edit$/
 const assigning = 'assign'
 
 const { namespace } = setup
-const keeper = postgres(config.database, { max: 1, unref_sockets: true, onnotice: false })
+const limits = { statement_timeout: config.statementMilliseconds, lock_timeout: config.lockMilliseconds }
+const keeper = postgres(config.database, { max: 1, unref_sockets: true, onnotice: false, connection: limits })
 
 export async function start(test: TestContext): Promise<Client> {
   let now = setup.now
@@ -67,7 +68,9 @@ export async function start(test: TestContext): Promise<Client> {
   const server = serve(config, (request) => respond(app, request)).listen(config.port, config.host)
   await once(server, 'listening')
   test.after(async () => {
-    await closeApp(app, server)
+    const closing = closeApp(app, server)
+    server.closeAllConnections()
+    await closing
     await keeper.unsafe(format(namespace.drop, name))
   })
   const listening = server.address()
