@@ -42,5 +42,20 @@ function generating(box) {
   box.classList.add('ready')
 }
 
+function backwards(early, late) {
+  return late.value !== '' && late.value <= early.value
+}
+
+function judge(early, late) {
+  late.setCustomValidity(backwards(early, late) ? late.dataset.fault : '')
+}
+
+function ordering(late) {
+  const early = late.form.elements[late.dataset.after]
+  late.form.addEventListener('input', () => judge(early, late))
+  judge(early, late)
+}
+
 document.querySelectorAll('.stepper').forEach(stepping)
+document.querySelectorAll('[data-after]').forEach(ordering)
 document.querySelectorAll('.generated').forEach(generating)

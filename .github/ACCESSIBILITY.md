@@ -27,85 +27,85 @@ apply:" and why.
 - [ ] [1.1.1 Non-text Content][1.1.1] (A): every image, icon, chart and control has a text alternative that serves
       the same purpose, and decoration is hidden from assistive technology.
       **Partly automated; human verification required.**
-- [ ] [1.2.1 Audio-only and Video-only (Prerecorded)][1.2.1] (A): recorded audio has a transcript, and recorded video
+- [x] [1.2.1 Audio-only and Video-only (Prerecorded)][1.2.1] (A): recorded audio has a transcript, and recorded video
       without sound has a transcript or an audio track that describes it.
-      **Human verification required.**
-- [ ] [1.2.2 Captions (Prerecorded)][1.2.2] (A): recorded video with sound has accurate captions, in step with it.
-      **Human verification required.**
-- [ ] [1.2.3 Audio Description or Media Alternative (Prerecorded)][1.2.3] (A): recorded video has an audio
+      **Human verification required.** Does not apply: the interface has no audio or video.
+- [x] [1.2.2 Captions (Prerecorded)][1.2.2] (A): recorded video with sound has accurate captions, in step with it.
+      **Human verification required.** Does not apply: the interface has no video.
+- [x] [1.2.3 Audio Description or Media Alternative (Prerecorded)][1.2.3] (A): recorded video has an audio
       description, or a text alternative of everything that is seen and heard.
-      **Human verification required.**
-- [ ] [1.2.4 Captions (Live)][1.2.4] (AA): live video with sound has captions.
-      **Human verification required.**
-- [ ] [1.2.5 Audio Description (Prerecorded)][1.2.5] (AA): recorded video has an audio description of what matters on
+      **Human verification required.** Does not apply: the interface has no video.
+- [x] [1.2.4 Captions (Live)][1.2.4] (AA): live video with sound has captions.
+      **Human verification required.** Does not apply: the interface has no video.
+- [x] [1.2.5 Audio Description (Prerecorded)][1.2.5] (AA): recorded video has an audio description of what matters on
       screen and is not said in the sound.
-      **Human verification required.**
+      **Human verification required.** Does not apply: the interface has no video.
 - [ ] [1.3.1 Info and Relationships][1.3.1] (A): structure shown on screen, such as headings, lists, tables, labels
       and groups, is also in the markup or otherwise exposed to assistive technology.
       **Partly automated; human verification required.**
 - [ ] [1.3.2 Meaningful Sequence][1.3.2] (A): where order matters to the meaning, assistive technology reads the
       content in the right order.
       **Human verification required.**
-- [ ] [1.3.3 Sensory Characteristics][1.3.3] (A): instructions do not rely only on shape, colour, size, position,
+- [x] [1.3.3 Sensory Characteristics][1.3.3] (A): instructions do not rely only on shape, colour, size, position,
       orientation or sound, as in "press the round button on the right".
       **Human verification required.**
 - [ ] [1.3.4 Orientation][1.3.4] (AA): content is not locked to portrait or landscape, unless one orientation is
       essential.
       **Partly automated; human verification required.**
-- [ ] [1.3.5 Identify Input Purpose][1.3.5] (AA): fields that ask for the user's own details, such as name, e-mail or
+- [x] [1.3.5 Identify Input Purpose][1.3.5] (AA): fields that ask for the user's own details, such as name, e-mail or
       address, state their purpose in code, as with `autocomplete`.
       **Partly automated; human verification required.**
 - [ ] [1.4.1 Use of Color][1.4.1] (A): colour is never the only way to convey information, show an action, ask for a
       response or tell elements apart.
       **Human verification required.**
-- [ ] [1.4.2 Audio Control][1.4.2] (A): audio that plays by itself for more than 3 seconds can be paused or stopped,
+- [x] [1.4.2 Audio Control][1.4.2] (A): audio that plays by itself for more than 3 seconds can be paused or stopped,
       or its volume set apart from the system volume.
-      **Partly automated; human verification required.**
-- [ ] [1.4.3 Contrast (Minimum)][1.4.3] (AA): text has a contrast ratio of at least 4.5:1 with its background, and
+      **Partly automated; human verification required.** Does not apply: nothing in the interface makes a sound.
+- [x] [1.4.3 Contrast (Minimum)][1.4.3] (AA): text has a contrast ratio of at least 4.5:1 with its background, and
       large text, from 18 point or 14 point bold, at least 3:1; logos, decoration and inactive controls are exempt.
       **Partly automated; human verification required.**
-- [ ] [1.4.4 Resize Text][1.4.4] (AA): text can be enlarged to 200% without a screen magnifier, and no content or
+- [x] [1.4.4 Resize Text][1.4.4] (AA): text can be enlarged to 200% without a screen magnifier, and no content or
       function is lost.
       **Partly automated; human verification required.**
-- [ ] [1.4.5 Images of Text][1.4.5] (AA): text is shown as text, not as an image of it, except in logos or where the
+- [x] [1.4.5 Images of Text][1.4.5] (AA): text is shown as text, not as an image of it, except in logos or where the
       look of the text is essential.
       **Human verification required.**
-- [ ] [1.4.10 Reflow][1.4.10] (AA): at a width of 320 CSS pixels, the same as 400% zoom at 1280, content needs no
+- [x] [1.4.10 Reflow][1.4.10] (AA): at a width of 320 CSS pixels, the same as 400% zoom at 1280, content needs no
       scrolling in two directions and loses nothing; maps, data tables and the like are exempt.
       **Partly automated; human verification required.**
 - [ ] [1.4.11 Non-text Contrast][1.4.11] (AA): the edges and states of controls, focus indicators, and the parts of
       graphics needed to understand them have a contrast of at least 3:1 with the colours next to them.
       **Human verification required.**
-- [ ] [1.4.12 Text Spacing][1.4.12] (AA): nothing is lost or overlaps when line height is set to 1.5 times the font
+- [x] [1.4.12 Text Spacing][1.4.12] (AA): nothing is lost or overlaps when line height is set to 1.5 times the font
       size, space after paragraphs to 2 times, letter spacing to 0.12 times and word spacing to 0.16 times.
       **Partly automated; human verification required.**
-- [ ] [1.4.13 Content on Hover or Focus][1.4.13] (AA): tooltips and other content that appear on hover or focus can
+- [x] [1.4.13 Content on Hover or Focus][1.4.13] (AA): tooltips and other content that appear on hover or focus can
       be dismissed without moving the pointer or focus, as with Escape, can themselves be hovered over, and stay until
       dismissed or no longer relevant.
       **Human verification required.**
 
 ## Operable
 
-- [ ] [2.1.1 Keyboard][2.1.1] (A): everything can be done with the keyboard alone, without having to time keystrokes,
+- [x] [2.1.1 Keyboard][2.1.1] (A): everything can be done with the keyboard alone, without having to time keystrokes,
       unless it depends on the path of a movement, as freehand drawing does.
       **Human verification required.**
-- [ ] [2.1.2 No Keyboard Trap][2.1.2] (A): focus can always be moved away from every part with the keyboard, and if
+- [x] [2.1.2 No Keyboard Trap][2.1.2] (A): focus can always be moved away from every part with the keyboard, and if
       that needs more than the arrow keys, Tab or another standard way out, the user is told how.
       **Human verification required.**
-- [ ] [2.1.4 Character Key Shortcuts][2.1.4] (A): every shortcut of a single letter, digit, punctuation mark or symbol
+- [x] [2.1.4 Character Key Shortcuts][2.1.4] (A): every shortcut of a single letter, digit, punctuation mark or symbol
       can be turned off or remapped, or works only while its control has focus.
       **Human verification required.**
-- [ ] [2.2.1 Timing Adjustable][2.2.1] (A): each time limit can be turned off, adjusted, or extended at least ten
+- [x] [2.2.1 Timing Adjustable][2.2.1] (A): each time limit can be turned off, adjusted, or extended at least ten
       times by a simple action with 20 seconds' warning, unless it is real-time, essential or over 20 hours.
       **Partly automated; human verification required.**
-- [ ] [2.2.2 Pause, Stop, Hide][2.2.2] (A): moving, blinking or scrolling content that starts by itself, lasts over
+- [x] [2.2.2 Pause, Stop, Hide][2.2.2] (A): moving, blinking or scrolling content that starts by itself, lasts over
       5 seconds and runs beside other content can be paused, stopped or hidden; so can content that updates itself,
       or its frequency be set.
       **Partly automated; human verification required.**
-- [ ] [2.3.1 Three Flashes or Below Threshold][2.3.1] (A): nothing flashes more than three times in any second,
+- [x] [2.3.1 Three Flashes or Below Threshold][2.3.1] (A): nothing flashes more than three times in any second,
       unless the flashes are below the general and red flash thresholds.
       **Human verification required.**
-- [ ] [2.4.1 Bypass Blocks][2.4.1] (A): blocks repeated on several pages, such as the navigation, can be skipped, as
+- [x] [2.4.1 Bypass Blocks][2.4.1] (A): blocks repeated on several pages, such as the navigation, can be skipped, as
       with a skip link, landmarks or headings.
       **Partly automated; human verification required.**
 - [ ] [2.4.2 Page Titled][2.4.2] (A): every page or screen has a title that says what it is about or for.
@@ -136,9 +136,9 @@ apply:" and why.
 - [ ] [2.5.3 Label in Name][2.5.3] (A): the name that assistive technology gives a control contains the words of its
       visible label.
       **Partly automated; human verification required.**
-- [ ] [2.5.4 Motion Actuation][2.5.4] (A): whatever is done by moving the device, or by a gesture toward it, can also
+- [x] [2.5.4 Motion Actuation][2.5.4] (A): whatever is done by moving the device, or by a gesture toward it, can also
       be done with ordinary controls, and the response to motion can be turned off.
-      **Human verification required.**
+      **Human verification required.** Does not apply: nothing is done by moving the device.
 - [ ] [2.5.7 Dragging Movements][2.5.7] (AA): whatever is done by dragging can also be done with a single pointer
       without dragging, such as by clicks, unless dragging is essential.
       **Human verification required.**
@@ -149,7 +149,7 @@ apply:" and why.
 
 ## Understandable
 
-- [ ] [3.1.1 Language of Page][3.1.1] (A): the language of every page or screen is set in code, as with `lang` on
+- [x] [3.1.1 Language of Page][3.1.1] (A): the language of every page or screen is set in code, as with `lang` on
       `<html>`, and is the language it is written in.
       **Automated.**
 - [ ] [3.1.2 Language of Parts][3.1.2] (AA): every passage or phrase in another language is marked with its language,
@@ -167,9 +167,9 @@ apply:" and why.
 - [ ] [3.2.4 Consistent Identification][3.2.4] (AA): parts with the same function are named and shown the same way
       on every page.
       **Human verification required.**
-- [ ] [3.2.6 Consistent Help][3.2.6] (A): help repeated on several pages, such as contact details, a contact form, a
+- [x] [3.2.6 Consistent Help][3.2.6] (A): help repeated on several pages, such as contact details, a contact form, a
       chat or a help page, comes in the same place relative to the rest of the page on each.
-      **Human verification required.**
+      **Human verification required.** Does not apply: no page offers help.
 - [ ] [3.3.1 Error Identification][3.3.1] (A): an input error that is detected is pointed out, with the field named
       and the error described in text.
       **Human verification required.**

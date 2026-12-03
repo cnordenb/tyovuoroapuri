@@ -236,3 +236,9 @@ test(async function test_251_answering_no_leaves_the_popup_of_the_shift_open(con
   await tab.click(marks.no)
   assert.deepEqual([await tab.ask('count', marks.openShift), await tab.ask('count', marks.openSure)], [1, 0])
 })
+
+test(async function test_252_expand_all_can_be_ticked_on_a_customer_page(context) {
+  const tab = await onCustomer(context, first.name)
+  await tab.click(marks.expand)
+  assert.equal(await tab.ask('count', marks.ticked), 1)
+})

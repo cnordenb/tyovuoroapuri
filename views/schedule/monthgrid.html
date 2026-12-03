@@ -17,7 +17,7 @@
 <td class="outside"></td>
 {{else}}
 <td{{#if today}} class="today"{{/if}}>
-<a class="number" href="{{base}}/day/{{path}}">{{number}}</a>
+<a class="number" href="{{base}}/day/{{path}}"{{#if today}} aria-current="date"{{/if}}>{{number}}</a>
 {{#if count}}<span class="sum">{{count}} {{t schedule.shifts}}</span>{{/if}}
 {{#if unassigned}}<span class="sum open">{{unassigned}} {{t schedule.unassigned}}</span>{{/if}}
 {{#each shifts}}{{view chip}}{{/each}}

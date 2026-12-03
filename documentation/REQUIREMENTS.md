@@ -39,14 +39,14 @@
 37. The top bar of every page will show the current date and time.
 38. The navigation will mark the page the user is on.
 39. A menu of the top bar will close when the user clicks outside it.
-40. The top bar will stay in view when the content of a page is scrolled.
+40. The top bar will stay in view when the content of a page is scrolled, except in a window no wider and no higher than 40rem.
 41. A date will be written DD.MM.YYYY in every language.
 42. The user will be able to view the schedule by day, by week or by month.
 43. The user will be able to browse the schedule to earlier and later days, weeks and months.
 44. The schedule of a day will have a row for each hour and a column for each city.
 45. The schedule of a week will have a row for each hour and a column for each day.
 46. The schedule of a month will have a row for each week and a column for each day.
-47. The schedules with time of day slots always show 08:00 to 18:00.
+47. A schedule with time of day slots will always show 08:00 to 18:00.
 48. A shift on the schedule will show the address of its customer.
 49. A shift on the schedule will show the city of its customer.
 50. The schedule will mark the shifts that are ongoing.
@@ -90,8 +90,8 @@
 88. The dark theme will be white on #1A1D38.
 89. A scrollbar will be shown wherever a part of a page scrolls.
 90. The "Save" button will be blue where it stands beside a "Cancel" button.
-91. The weekly recurring shifts will stand at the left of the week on a customer page in a window of 84rem or wider.
-92. The absences will stand at the right of the week on a cleaner page in a window of 84rem or wider.
+91. The weekly recurring shifts will stand at the left of the week on a customer page in a window of 110rem or wider.
+92. The absences will stand at the right of the week on a cleaner page in a window of 110rem or wider.
 
 ## Schedule: periods, tabs and browsing
 
@@ -294,7 +294,7 @@
 268. An icon will label each menu of the top bar.
 269. Opening one menu of the top bar will close the other.
 270. An open menu of the top bar will lie over the content of the page.
-271. The side panel will stay in view when the content of a page is scrolled.
+271. The side panel will stay in view when the content of a page is scrolled, except in a window no wider and no higher than 40rem.
 272. The pages will be in Finnish until another language is chosen.
 273. The title of every page will name the page and the program.
 274. The tabs will stand in the middle of the line of the heading of the schedule.
@@ -327,7 +327,7 @@
 298. A saved note will be shown on the page of its customer or cleaner.
 299. A note will be added and changed in a popup.
 300. A popup with a form will have a "Cancel" button that closes it without saving.
-301. A popup will close when the user presses Escape.
+301. A popup will close when the user presses Escape, unless the list of a chooser is open in it.
 302. A popup will close when the user clicks beside it.
 303. The question before removing will be answered with a "Yes" button and a "No" button.
 304. The question before removing a shift will open above the popup of the shift and leave that popup open when answered "No".
@@ -339,7 +339,7 @@
 307. A failed sign-in will say that the username or the password is wrong.
 308. A failed sign-in will keep the username that was typed.
 309. A username will be refused for sign-in after five failed sign-ins within fifteen minutes.
-310. A user will be signed out twelve hours after signing in.
+310. A user will be signed out twenty hours after signing in.
 311. The sign-in form will stand above the middle of the height of the window.
 
 ## Other
@@ -351,6 +351,68 @@
 316. The hourglass will show while a search narrows a list.
 317. The hourglass will not show when loading takes less than a quarter of a second.
 318. The hourglass will not keep the user from clicking.
-319. A page that shows a grid will be loaded anew when the date changes.
+319. A page that shows a grid will be loaded anew when the date changes, unless a popup is open or a field has been changed.
 320. The day of a shift in a list will be written with its weekday before its date.
 321. The first column of a grid will stay in view when the grid is scrolled sideways.
+
+## Session
+
+322. A popup will warn a signed-in user one minute before the user is signed out.
+323. Closing the warning will not make the session longer.
+
+## Titles
+
+324. The title of a customer page will start with the name of the customer.
+325. The title of a cleaner page will start with the name of the cleaner.
+
+## Keyboard
+
+326. Every page will start with a link that leads to the content of the page.
+327. The link to the content will be shown only while it has focus.
+328. Pressing Escape while the list of a chooser is open will close the list and leave the popup open.
+329. Pressing Escape while dragging over slots will give the drag up.
+330. Pressing Escape while dragging over days of a month will give the drag up.
+
+## Refused forms
+
+331. A form will mark with a star each field that must be filled in.
+332. A form with a field that must be filled in will say what the star means.
+333. A refused form of a customer will mark each field that is wrong.
+334. A refused form of a cleaner will mark each field that is wrong.
+335. A field that is wrong will have a text beside it that says what the field needs.
+336. A refused form of a customer will open with focus on its first wrong field.
+337. A refused form of a cleaner will open with focus on its first wrong field.
+338. A shift refused because its end is not after its start will say that the end must be after the start.
+339. A weekly recurring shift refused because its end is not after its start will say that the end must be after the start.
+340. The form of a shift will not be sent while its end is not after its start.
+341. The form of a weekly recurring shift will not be sent while its end is not after its start.
+
+## Marks that are not colours
+
+342. A one-off shift will have a dashed stripe on a customer page.
+343. The present day will have a frame in the schedule of a month.
+344. A day of an absence will be hatched wherever it is marked.
+
+## Screen readers
+
+345. Every popup will have a name that a screen reader reads.
+346. A menu of the top bar will tell a screen reader what it chooses.
+347. A menu of the top bar will tell a screen reader its current choice.
+348. No two navigations of a page will have the same name.
+349. A shift on a schedule will tell a screen reader whether it has ended, is ongoing or has not begun.
+350. A shift on a customer page will tell a screen reader whether it is one-off or weekly recurring.
+351. The present day will be marked for a screen reader in every schedule.
+352. A day with a shift in the schedule of a year will tell a screen reader the number of its shifts.
+353. A day with an unassigned shift in the schedule of a year will tell a screen reader the number of its unassigned shifts.
+354. A heading of a weekday in the schedule of a year will tell a screen reader the whole name of the weekday.
+355. The heading of a day of an absence in the schedule of a week will tell a screen reader of the absence.
+356. The button that opens the popup of a shift will tell a screen reader which shift it opens.
+357. The button that assigns will tell a screen reader which shift it assigns.
+358. A chooser will tell a screen reader whether its list is open.
+359. A screen reader will be told when a page is loading.
+360. A screen reader will be told how many rows a search leaves.
+
+## Small windows
+
+361. In a window no wider and no higher than 40rem the whole page will scroll, the top bar and the side panel with it.
+362. The schedule of a year will show one month a row in a window narrower than 30rem.

@@ -1,5 +1,6 @@
 <div class="chip {{state}}{{#if alone}} alone{{/if}}{{#if unassigned}} open{{/if}}{{#if managed}}
 {{kind}}{{/if}}" title="{{t state state}}"{{#if alone}} data-rows="{{rows}}"{{/if}}>
+<span class="unseen">{{t state state}}{{#if managed}}, {{t shift kind}}{{/if}}</span>
 <span class="time">{{start_time}}–{{end_time}}</span>
 {{#if managed}}
 {{#if upcoming}}{{view tending}}{{else}}<span class="who">{{cleaners}}</span>{{/if}}

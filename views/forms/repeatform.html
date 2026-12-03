@@ -1,12 +1,14 @@
-<dialog class="pop" id="recurrence-{{id}}" closedby="any">
-<h2>{{t recurrence.change}}</h2>
+<dialog class="pop" id="recurrence-{{id}}" aria-labelledby="recurrence-{{id}}-name" closedby="any">
+<h2 id="recurrence-{{id}}-name">{{t recurrence.change}}</h2>
 <form class="fields" method="post" action="{{base}}/recurrences/{{id}}/edit">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
+<p class="must">{{t form.required}}</p>
 <label>{{t shift.start}}
 <input type="time" name="start_time" value="{{start_time}}" required>
 </label>
 <label>{{t shift.end}}
-<input type="time" name="end_time" value="{{end_time}}" required>
+<input type="time" name="end_time" value="{{end_time}}" required data-after="start_time"
+data-fault="{{t error.order}}">
 </label>
 <label>{{t shift.needed}}
 <span class="stepper">

@@ -4,6 +4,16 @@ document.addEventListener('click', (event) => {
   })
 })
 
+const said = document.querySelector('.said')
+const root = document.documentElement
+
+function tell() {
+  const { loading } = said.dataset
+  said.textContent = root.classList.contains('loading') ? loading : said.textContent.replace(loading, '')
+}
+
+new MutationObserver(tell).observe(root, { attributeFilter: ['class'] })
+
 addEventListener('beforeunload', () => document.documentElement.classList.add('loading'))
 
 addEventListener('pageshow', () => document.documentElement.classList.remove('loading'))

@@ -12,6 +12,8 @@
   --line: light-dark(#c3c6dc, #4a4e7a);
   --accent: light-dark(#0b5cad, #8fc2ff);
   --open: light-dark(#9a3412, #fdba74);
+  --open-fill: light-dark(color-mix(in srgb, var(--open) 20%, var(--paper)), #806453);
+  --ended-fill: light-dark(color-mix(in srgb, var(--ink) 8%, var(--paper)), #67697b);
   --staffed: light-dark(#166534, #86efac);
   --danger: light-dark(#b42318, #fca5a5);
   --oneoff: light-dark(#a21caf, #f0abfc);
@@ -234,6 +236,29 @@ a {
   color: var(--accent);
 }
 
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 5;
+  padding: 0.5rem 0.75rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0.25rem;
+}
+
+.unseen,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -279,6 +304,31 @@ label {
   display: grid;
   gap: 0.25rem;
   margin-bottom: 0.5rem;
+}
+
+label:has(:required) {
+  grid-template-columns: auto 1fr;
+}
+
+label:has(:required)::before {
+  content: "*";
+}
+
+label:has(:required) > * {
+  grid-column: 1 / -1;
+}
+
+.must,
+.fault {
+  font-size: 0.875rem;
+}
+
+.fault {
+  color: var(--danger);
+}
+
+[aria-invalid="true"] {
+  border: 2px solid var(--danger);
 }
 
 .fields,

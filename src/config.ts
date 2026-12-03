@@ -39,6 +39,7 @@ const shape = {
   sortOrders: 'list',
   sessionCookie: 'text',
   sessionSeconds: 'number',
+  sessionWarningSeconds: 'number',
   languageCookie: 'text',
   themeCookie: 'text',
   preferenceSeconds: 'number',

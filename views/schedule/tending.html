@@ -1,14 +1,15 @@
 <button type="button" class="tend" commandfor="shift-{{id}}" command="show-modal" title="{{t shift.change}}"
-aria-label="{{t shift.change}}"><span class="icon edit"></span></button>
+aria-label="{{t shift.change}}: {{date date}} {{start_time}}–{{end_time}}"><span class="icon edit"></span></button>
 {{#if unassigned}}
 <button type="button" class="tend assign" commandfor="shift-{{id}}" command="show-modal" title="{{t assign.heading}}"
-aria-label="{{t assign.heading}}"><span class="label">{{t assign.heading}}</span><span class="icon plus"></span>
+aria-label="{{t assign.heading}}: {{date date}} {{start_time}}–{{end_time}}"><span
+class="label">{{t assign.heading}}</span><span class="icon plus"></span>
 </button>
 {{/if}}
 <ul class="assigned">{{#each assigned}}<li>{{name}}</li>{{/each}}</ul>
 <span class="needs">{{t shift.needed}}: <span class="needed">{{cleaners_needed}}</span></span>
-<dialog class="pop" id="shift-{{id}}" closedby="any">
-<h2>{{t shift.changing}}</h2>
+<dialog class="pop" id="shift-{{id}}" aria-labelledby="shift-{{id}}-name" closedby="any">
+<h2 id="shift-{{id}}-name">{{t shift.changing}}</h2>
 <h3>{{t shift.assigned}}</h3>
 {{#each seats}}
 {{#if free}}
@@ -20,16 +21,19 @@ aria-label="{{t assign.heading}}"><span class="label">{{t assign.heading}}</span
 <button type="button" class="swap">{{t assign.change}}</button>
 {{/if}}
 <div class="choose">
-<input type="search" class="seek" autocomplete="off" placeholder="{{t assign.search}}"
+<input type="search" class="seek" autocomplete="off" placeholder="{{t assign.search}}" role="combobox"
+aria-expanded="false" aria-controls="free-{{id}}-{{place}}"
 aria-label="{{#if holder}}{{t assign.swap}}{{else}}{{t assign.cleaner}}{{/if}}">
-<select name="cleaner" size="5" required aria-label="{{t assign.cleaner}}">
+<select name="cleaner" size="5" required aria-label="{{t assign.cleaner}}" id="free-{{id}}-{{place}}">
 {{#each free}}<option value="{{id}}">{{name}}</option>{{/each}}
 </select>
 </div>
 <button class="send">{{#if holder}}{{t assign.swap}}{{else}}{{t assign.submit}}{{/if}}</button>
 {{#if holder}}
-<dialog class="sure" id="swap-{{id}}-{{holder_id}}" closedby="any">
-<p>{{t assign.ask}} <strong>{{holder}}</strong> {{t assign.to}} <strong class="chosen"></strong>?</p>
+<dialog class="sure" id="swap-{{id}}-{{holder_id}}" aria-labelledby="swap-{{id}}-{{holder_id}}-ask"
+closedby="any">
+<p id="swap-{{id}}-{{holder_id}}-ask">{{t assign.ask}} <strong>{{holder}}</strong> {{t assign.to}}
+<strong class="chosen"></strong>?</p>
 <p class="actions">
 <button class="primary">{{t assign.confirm}}</button>
 <button type="button" commandfor="swap-{{id}}-{{holder_id}}" command="close">{{t form.cancel}}</button>

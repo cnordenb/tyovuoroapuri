@@ -28,6 +28,7 @@ type Account = {
   supervisor: boolean
   csrf: string
   token_hash: string
+  expires_at: Date
 }
 
 export type App = {
@@ -163,16 +164,21 @@ async function decide(context: Context, method: string): Promise<Outcome> {
   return (await found.handler({ ...context, params: found.params })) ?? notice('missing')
 }
 
+function warnsAt({ app, account }: Context): number | undefined {
+  return account && account.expires_at.getTime() - app.config.sessionWarningSeconds * 1000
+}
+
 function frame(context: Context): Model {
   const { app, account, language, theme, route, today, clock } = context
   const languages = Object.entries(app.config.languages)
   const themes = Object.entries(app.config.themes)
+  const { timeZone: zone, dateFormat: format } = app.config
   return {
     base: encodeURI(app.config.basePath),
     back: route,
     version: app.version,
     account,
-    clock: { ...clock, date: today.date, zone: app.config.timeZone, format: app.config.dateFormat },
+    clock: { ...clock, date: today.date, zone, format, warns: warnsAt(context) },
     language,
     languages: languages.map(([code, name]) => ({ code, name, current: code === language })),
     theme,

@@ -110,7 +110,8 @@ export function changeRecurrence(ground: Ground, id: number, rule: Rule, moment:
 
 export function seatsOf(assigned: Named[], needed: number) {
   const vacant = Array.from({ length: needed - assigned.length }, () => ({ holder: '', holder_id: '' }))
-  return [...assigned.map(({ id, name }) => ({ holder: name, holder_id: String(id) })), ...vacant]
+  const held = assigned.map(({ id, name }) => ({ holder: name, holder_id: String(id) }))
+  return [...held, ...vacant].map((seat, place) => ({ ...seat, place }))
 }
 
 export async function assign(ground: Ground, pair: Pair, replaces?: number): Promise<string | undefined> {

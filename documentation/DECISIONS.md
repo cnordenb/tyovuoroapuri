@@ -35,9 +35,17 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Requirements, and how they are read
 
-- **What the program does beyond the requirements is drafted** in `REQUIREMENTS-DRAFT.md`, numbered on from
-  the last requirement. A draft binds nothing until it is moved into `REQUIREMENTS.md`; a test cites it as
-  "Draft 125". [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+- **Every requirement is in `REQUIREMENTS.md`, and no file of drafts is kept.** The draft of 2026-12-03 was
+  moved there whole: 0 to 321 under their numbers, and 322 to 362 new. Replaced: requirements are drafted in
+  a file of their own, first only what the program does beyond them, then all of them.
+  [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+  [2026-12-03 11:34:56](DEVLOG/DEVLOG4.md#113456-every-requirement-is-drafted-anew-and-nine-items-of-the-checklist-are-ticked)
+  [2026-12-03 13:36:10](DEVLOG/DEVLOG4.md#133610-tests-cite-requirements-only-and-no-test-is-set-aside)
+- **A requirement that names more than one thing is left whole,** as a split would move the numbers that
+  tests cite. Contrast and the size of targets are not requirements: they are qualities (Rule 30), which the
+  checklist and its tests hold.
+  [2026-12-03 11:34:56](DEVLOG/DEVLOG4.md#113456-every-requirement-is-drafted-anew-and-nine-items-of-the-checklist-are-ticked)
+  [2026-12-03 13:36:10](DEVLOG/DEVLOG4.md#133610-tests-cite-requirements-only-and-no-test-is-set-aside)
 - **Two roles sign in.** The supervisor and the cleaners sign in with a username and a password; a cleaner sees only
   their own shifts. [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
 - **The word is "cleaner",** as in `REQUIREMENTS.md` and `TERMINOLOGY.md`, not "worker".
@@ -79,6 +87,10 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-01 09:25:27](DEVLOG/DEVLOG2.md#092527-a-popup-blocks-its-page-cleaners-are-assigned-only-in-their-cities-and-lists-stand-beside-the-week)
   [2026-12-01 10:23:00](DEVLOG/DEVLOG2.md#102300-a-shift-fills-its-hours-a-crowded-grid-folds-and-a-page-stays-centred-beside-its-list)
   [2026-12-01 12:00:57](DEVLOG/DEVLOG2.md#120057-a-cleaner-is-swapped-in-a-seat-an-open-shift-has-an-assign-button-and-nothing-moves-when-something-opens)
+- **In a window both narrower and lower than 40rem the whole page scrolls,** the top bar and the side panel
+  with it, so that the content has room at a zoom of 400% (WCAG 1.4.10). Requirements 40 and 271 hold in
+  every larger window.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
 
 ## Code and files
 
@@ -558,6 +570,58 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Assets are settings.** `assets` in `config/app.json` lists the files of `public/` and their addresses; no route
   names them. `.svg` files count as code for Rules 10, 12 and 13.
   [2026-11-30 13:58:49](DEVLOG/DEVLOG1.md#135849-the-language-is-chosen-by-flag-in-one-menu-and-errors-stand-below-forms)
+- **A session lasts 20 hours, and a popup warns one minute before it ends:** `sessionSeconds` is 72000 and
+  `sessionWarningSeconds` 60 in `config/app.json`. The popup only warns, and its text names no number.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **The seconds of the clock are essential** (WCAG 2.2.2): the clock runs every second and cannot be paused.
+  The reload of the schedule at midnight waits while a popup is open or a field has been changed.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **A refused form says which fields are wrong.** A function of `parse.ts` gives the fields or a `Fault`; the
+  forms of a customer and of a cleaner mark each wrong field and tie the text `error.field` to it. A failed
+  sign-in keeps its general text, so as not to tell whether a username exists.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **An end that is not after its start has a text of its own,** `error.order`; the browser refuses it at the
+  field before the form is sent, and the server refuses it as well.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **A text for a screen reader alone has the class `unseen`.** It says what a colour or a shortening tells
+  the eye: the state and kind of a block, the shifts of a day of the year, a weekday, an absence.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **What a colour tells has a second mark for the eye:** a dashed stripe for a one-off shift, a frame for
+  today and for an ongoing shift, a hatching for an absence. An ended shift has none yet.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **Escape gives up what was begun:** a drag over slots, and the list of a chooser before its popup.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **Every popup has a name,** by `aria-labelledby` to its heading or question; every page starts with a skip
+  link; a required field has a star, explained by a line above its form.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **A script speaks through the status element,** the `p` of the class `said`: that a page is loading, and
+  how many rows a search leaves.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **A target is at least 1.5rem each way or stands apart** (WCAG 2.5.8): the pencil, the button of a count
+  and a day of the year. The year therefore scrolls in its frame in a window 900 px high.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **The warning of a session is in `clock.js` and the check of the times in `fields.js`,** as
+  `public/scripts/` holds seven files already (Rule 14).
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **The warning of a session gets no button that makes the session longer.**
+  [2026-12-03 11:34:56](DEVLOG/DEVLOG4.md#113456-every-requirement-is-drafted-anew-and-nine-items-of-the-checklist-are-ticked)
+- **An ended shift gets no mark beyond its paler fill.**
+  [2026-12-03 11:34:56](DEVLOG/DEVLOG4.md#113456-every-requirement-is-drafted-anew-and-nine-items-of-the-checklist-are-ticked)
+- **"Laajenna kaikki" is enough for a low block that cuts its text** (WCAG 1.4.12).
+  [2026-12-03 11:34:56](DEVLOG/DEVLOG4.md#113456-every-requirement-is-drafted-anew-and-nine-items-of-the-checklist-are-ticked)
+- **The year may scroll inside its frame** in a window too low for twelve months.
+  [2026-12-03 11:34:56](DEVLOG/DEVLOG4.md#113456-every-requirement-is-drafted-anew-and-nine-items-of-the-checklist-are-ticked)
+- **What is unassigned in a schedule has a dashed frame in `--danger` beside its fill:** a block, the count
+  of a folded cell, a day of a year, a number of unassigned shifts and the item of the legend. The frame is
+  an `outline`, and the frame of an ongoing shift a `box-shadow`, so that one block can show both.
+  [2026-12-03 13:52:51](DEVLOG/DEVLOG4.md#135251-what-is-unassigned-in-a-schedule-has-a-dashed-red-frame)
+- **In the dark theme the fills of unassigned and of ended are colours of their own,** `#806453` and
+  `#67697b`, as `--open-fill` and `--ended-fill`: as dark as a contrast of 3 with the page allows (WCAG
+  1.4.11), which leaves white text 5.4 on them, so a link on them is white there. In the column of today
+  they have 2.6, which was accepted. The light theme keeps its pale mixes. Replaced: `#906f57` and
+  `#737586`, with 3 or more against the column of today and white text 4.6.
+  [2026-12-03 14:02:54](DEVLOG/DEVLOG4.md#140254-in-the-dark-theme-the-fills-of-unassigned-and-of-ended-stand-out-from-the-page)
+  [2026-12-03 14:11:53](DEVLOG/DEVLOG4.md#141153-the-dark-fills-of-unassigned-and-of-ended-are-as-dark-as-the-page-allows)
 
 ## Tests
 
@@ -575,25 +639,39 @@ an earlier one, the earlier one is named after it, with its own link.
   `tests/support/probes.js`. [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
 - **mutator runs one mutant at a time,** with `--max-workers 1`: more at once fill the connections of
   PostgreSQL, and mutants are then reported as caught that are not. [2026-12-02 00:15:51](DEVLOG/DEVLOG3.md#001551-mutator-runs-one-mutant-at-a-time)
-- **An accessibility test names its success criterion,** as "WCAG 2.4.2", and no requirement: Rule 25 is read to
-  allow it, as `TESTS.md` has a category for such tests and they were asked for.
-  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested-and-what-fails-is-listed-in-a-change-guide)
-- **A test of a known fault is a todo test:** it starts with `context.todo()`, so a run reports its failure and
-  does not fail. The line is taken out when the fault is mended.
-  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested-and-what-fails-is-listed-in-a-change-guide)
-- **A test of a success criterion checks no more than the criterion asks.** Test 308 fails only on a control
+- **An accessibility test names its success criterion,** as "WCAG 2.4.2", and beside it the requirement that
+  covers the same thing, where there is one. Rule 25 is read to allow a test of a criterion alone, as
+  `TESTS.md` has a category for such tests and they were asked for.
+  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested)
+  [2026-12-03 13:36:10](DEVLOG/DEVLOG4.md#133610-tests-cite-requirements-only-and-no-test-is-set-aside)
+- **No test is set aside as a known failure.** A test passes or it fails the run. Replaced: a test of a
+  known fault is marked todo, and a run reports its failure without failing.
+  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested)
+  [2026-12-03 13:36:10](DEVLOG/DEVLOG4.md#133610-tests-cite-requirements-only-and-no-test-is-set-aside)
+- **A test of a success criterion checks no more than the criterion asks.** Test 322 fails only on a control
   whose middle and corners all lie under filled content, as 2.4.11 says "entirely hidden".
-  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested-and-what-fails-is-listed-in-a-change-guide)
-- **A test names what it proves:** a requirement as "Req. 54", a draft as "Draft 125", a rule as "Rule 33".
+  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested)
+- **A test names what it proves:** a requirement as "Req. 54", a rule as "Rule 33". Replaced: a draft as
+  "Draft 125".
   [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
+  [2026-12-03 13:36:10](DEVLOG/DEVLOG4.md#133610-tests-cite-requirements-only-and-no-test-is-set-aside)
+- **A test of cut text measures the text itself, with "Laajenna kaikki" ticked.** `clipped` in `audit.js`
+  compares the boxes of the text with the box that cuts, and Test 328 ticks the box first: a low block cuts
+  its text until then.
+  [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
 
 ## Documents
 
-- **What fails accessibility is listed in `.github/a11y_change_guide.md`,** beside the checklist: what to
-  change, what waits for a decision and what a person reviews. The audit ticks no item of `ACCESSIBILITY.md`.
-  [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested-and-what-fails-is-listed-in-a-change-guide)
+- **Accessibility has one document, `.github/ACCESSIBILITY.md`,** the checklist.
+  [2026-12-03 13:40:31](DEVLOG/DEVLOG4.md#134031-four-sections-of-the-log-are-rewritten-and-the-checklist-is-the-one-document-of-accessibility)
 - **A day of the log that takes up over 1000 lines is split at a section** (Rule 22 as amended): the sections
   that fit stay, the rest go on in the next part under the same day, and both parts list the day. Replaced: a
   day never split. [2026-12-02 01:02:40](DEVLOG/DEVLOG3.md#010240-a-day-of-over-1000-lines-is-split-between-two-parts-of-the-log)
 - **The first chapter of `MAINTAINER.md` is putting a new version on the server.**
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
+- **The items of the checklist that cannot apply, and 3.1.1, are ticked without a review by a person,** each
+  that cannot apply with "Does not apply:" and why.
+  [2026-12-03 11:34:56](DEVLOG/DEVLOG4.md#113456-every-requirement-is-drafted-anew-and-nine-items-of-the-checklist-are-ticked)
+- **Four sections of the log were rewritten on 2026-12-03,** to take out what they said of a file that is not
+  part of the repository. The rule that an earlier section of the log is never rewritten stands.
+  [2026-12-03 13:40:31](DEVLOG/DEVLOG4.md#134031-four-sections-of-the-log-are-rewritten-and-the-checklist-is-the-one-document-of-accessibility)

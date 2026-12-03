@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{t title page}} – {{t app.name}}</title>
+<title>{{#if customer}}{{customer.name}} – {{/if}}{{#if cleaner}}{{cleaner.name}} – {{/if
+}}{{t title page}} – {{t app.name}}</title>
 <link rel="stylesheet" href="{{base}}/style.css?v={{version}}">
 <link rel="stylesheet" href="{{base}}/bar.css?v={{version}}">
 {{#each sheets}}<link rel="stylesheet" href="{{base}}{{path}}?v={{version}}">{{/each}}
@@ -12,7 +13,9 @@
 {{#each scripts}}<script type="module" src="{{base}}{{path}}?v={{version}}"></script>{{/each}}
 </head>
 <body>
-<p class="wait" role="status" aria-label="{{t loading}}"><span class="icon hourglass"></span></p>
+<a class="skip" href="#main">{{t skip}}</a>
+<p class="wait" aria-hidden="true"><span class="icon hourglass"></span></p>
+<p class="said unseen" role="status" data-loading="{{t loading}}" data-found="{{t list.found}}"></p>
 {{#if account}}
 <nav class="side" aria-label="{{t nav.label}}">
 {{#if here.schedule}}
@@ -43,7 +46,8 @@
 <header>
 <div class="title">
 <strong class="brand">{{t app.name}}</strong>
-<div class="clock" data-stamp="{{clock.stamp}}" data-zone="{{clock.zone}}" data-format="{{clock.format}}">
+<div class="clock" data-stamp="{{clock.stamp}}" data-zone="{{clock.zone}}" data-format="{{clock.format}}"
+data-warns="{{clock.warns}}">
 <span>{{date clock.date}}</span>
 <span data-part="hour">{{clock.hour}}</span>:<span data-part="minute">{{clock.minute}}</span>:<span
 data-part="second">{{clock.second}}</span>
@@ -59,12 +63,10 @@ data-part="second">{{clock.second}}</span>
 {{/if}}
 <div class="choices">
 <div class="choice">
-<span class="icon theme" role="img" aria-label="{{t theme.label}}"></span>
+<span class="icon theme" aria-hidden="true"></span>
 <details class="menu" name="choices">
-<summary>
-{{#each themes}}{{#if current}}
-<span class="icon {{icon}}" role="img" aria-label="{{t theme code}}"></span>
-{{/if}}{{/each}}
+<summary aria-label="{{t theme.label}}: {{#each themes}}{{#if current}}{{t theme code}}{{/if}}{{/each}}">
+{{#each themes}}{{#if current}}<span class="icon {{icon}}"></span>{{/if}}{{/each}}
 </summary>
 <form method="post" action="{{base}}/theme">
 <input type="hidden" name="back" value="{{back}}">
@@ -77,10 +79,10 @@ data-part="second">{{clock.second}}</span>
 </details>
 </div>
 <div class="choice">
-<span class="icon globe" role="img" aria-label="{{t language.label}}"></span>
+<span class="icon globe" aria-hidden="true"></span>
 <details class="menu" name="choices">
-<summary>
-{{#each languages}}{{#if current}}<img class="flag" src="{{base}}/flags/{{code}}.svg" alt="{{name}}">{{/if}}{{/each}}
+<summary aria-label="{{t language.label}}: {{#each languages}}{{#if current}}{{name}}{{/if}}{{/each}}">
+{{#each languages}}{{#if current}}<img class="flag" src="{{base}}/flags/{{code}}.svg" alt="">{{/if}}{{/each}}
 </summary>
 <form method="post" action="{{base}}/language">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
@@ -96,9 +98,18 @@ data-part="second">{{clock.second}}</span>
 </div>
 </div>
 </header>
-<main{{#if here.schedule}} class="wide"{{/if}}>
+<main id="main"{{#if here.schedule}} class="wide"{{/if}}>
 {{body}}
 </main>
+{{#if account}}
+<dialog class="sure" id="ending" aria-labelledby="ending-text" closedby="any">
+<p id="ending-text">{{t session.ending}}</p>
+<p class="actions">
+<button type="button" commandfor="ending" command="close" autofocus>{{t form.close}}</button>
+</p>
+<button type="button" class="shut" commandfor="ending" command="close" aria-label="{{t form.close}}">×</button>
+</dialog>
+{{/if}}
 <span class="loaded" hidden></span>
 </body>
 </html>

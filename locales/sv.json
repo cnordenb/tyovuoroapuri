@@ -40,7 +40,9 @@
     "signin": "Fel användarnamn eller lösenord.",
     "locked": "För många försök. Försök igen senare.",
     "invalid": "Kontrollera uppgifterna och försök igen.",
-    "taken": "Användarnamnet används redan."
+    "taken": "Användarnamnet används redan.",
+    "field": "Kontrollera det här fältet: det får inte vara tomt eller för långt.",
+    "order": "Sluttiden måste vara efter starttiden."
   },
   "schedule": {
     "period": "Period",
@@ -62,7 +64,8 @@
     "shifts": "arbetspass",
     "unassigned": "ej tillsatta",
     "elsewhere": "Övriga",
-    "shift": "arbetspass"
+    "shift": "arbetspass",
+    "steps": "Föregående och nästa"
   },
   "state": {
     "ended": "Avslutat",
@@ -193,7 +196,8 @@
   "form": {
     "save": "Spara",
     "cancel": "Avbryt",
-    "close": "Stäng"
+    "close": "Stäng",
+    "required": "Fält markerade med en asterisk (*) är obligatoriska."
   },
   "notice": {
     "missing": "Sidan hittades inte.",
@@ -209,7 +213,8 @@
     "search": "Sök",
     "none": "Inga träffar.",
     "city": "Plats",
-    "all": "Alla"
+    "all": "Alla",
+    "found": "Rader: {count}"
   },
   "sort": {
     "staffed": "Status",
@@ -247,5 +252,9 @@
     "yes": "Ja",
     "no": "Nej"
   },
-  "loading": "Laddar"
+  "loading": "Laddar",
+  "skip": "Hoppa till innehållet",
+  "session": {
+    "ending": "Din session håller på att ta slut. Spara ditt arbete; därefter måste du logga in igen."
+  }
 }

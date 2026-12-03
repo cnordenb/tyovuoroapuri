@@ -2,7 +2,7 @@ import type { Context, Handler, Outcome } from '../app.ts'
 import { pathOf } from '../domain/dates.ts'
 import { citiesOf, cityOf } from '../domain/listing.ts'
 import type { Row } from '../domain/listing.ts'
-import { entered, parseAbsence, parseCleaner, parseNewPassword, parsePassword } from '../domain/parse.ts'
+import { entered, isFault, parseAbsence, parseCleaner, parseNewPassword, parsePassword } from '../domain/parse.ts'
 import { addCleaner, changeCleaner, usernameTaken } from '../domain/roster.ts'
 import { all, get, run } from '../store.ts'
 import type { Model } from '../template.ts'
@@ -11,6 +11,7 @@ import { scheduleOf } from './schedule.ts'
 
 const adding = { adding: true }
 const absenceRoot = '/absences/new'
+const invalid = 'invalid'
 
 function placed(row: Row): Row & { cities: string[] } {
   return { ...row, cities: JSON.parse(String(row.cities)) }
@@ -37,6 +38,11 @@ function refused(context: Context, error: string, extra?: Model): Promise<Outcom
   return cleanerForm(context, { values: entered(context.form), chosen: context.form.getAll('city'), error, extra })
 }
 
+function unfit(context: Context, person: object, password: unknown, extra?: Model): Promise<Outcome> {
+  const wrong = { ...(isFault(person) ? person.wrong : {}), password: password === undefined }
+  return refused(context, invalid, { ...extra, wrong })
+}
+
 export const myShifts: Handler = async ({ app, account, today }) => {
   const cleaner_id = account?.cleaner_id
   if (!cleaner_id) return undefined
@@ -60,7 +66,7 @@ export const addNewCleaner: Handler = async (context) => {
   const { app, form } = context
   const person = parseCleaner(app.config, form)
   const password = parsePassword(app.config, form)
-  if (!person || password === undefined) return refused(context, 'invalid', adding)
+  if (isFault(person) || password === undefined) return unfit(context, person, password, adding)
   if (await usernameTaken(app.store, person.username)) return refused(context, 'taken', adding)
   return toCleaner(await addCleaner(app, person, password))
 }
@@ -74,7 +80,7 @@ export const changeOldCleaner: Handler = async (context) => {
   const { app, params, form } = context
   const person = parseCleaner(app.config, form)
   const password = parseNewPassword(app.config, form)
-  if (!person || password === undefined) return refused(context, 'invalid')
+  if (isFault(person) || password === undefined) return unfit(context, person, password)
   if (await usernameTaken(app.store, person.username, params.id)) return refused(context, 'taken')
   await changeCleaner(app, params.id, person, password)
   return toCleaner(params.id)
@@ -100,7 +106,7 @@ export const addAbsence: Handler = async (context) => {
   const { app, params, form } = context
   if (!(await get(app.store, 'cleaner.get', params))) return undefined
   const absence = parseAbsence(form)
-  if (!absence) return absenceView(context, 'invalid')
+  if (isFault(absence)) return absenceView(context, absence.error)
   await run(app.store, 'absence.add', { ...absence, cleaner_id: params.id })
   return { go: [cleanerRoute(params.id) + absenceRoot, 'month', pathOf(absence.from_date)].join('/') }
 }

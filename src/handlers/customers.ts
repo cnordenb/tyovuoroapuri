@@ -3,7 +3,8 @@ import type { Range } from '../domain/dates.ts'
 import type { Slot } from '../domain/grid.ts'
 import { cityOf } from '../domain/listing.ts'
 import type { Row } from '../domain/listing.ts'
-import { entered, parseCustomer, parseNewCustomer, whole } from '../domain/parse.ts'
+import { entered, isFault, parseCustomer, parseNewCustomer, whole } from '../domain/parse.ts'
+import type { Fault } from '../domain/parse.ts'
 import { seatsOf } from '../domain/roster.ts'
 import type { Named } from '../domain/roster.ts'
 import { add, all, get, run } from '../store.ts'
@@ -57,9 +58,13 @@ export const customerPage: Handler = (context) => customerView(context, context.
 
 export const newCustomer: Handler = () => formPage('customerform', {}, undefined, adding)
 
+function refused(form: URLSearchParams, { error, wrong }: Fault, extra: Model): Outcome {
+  return formPage('customerform', entered(form), error, { ...extra, wrong })
+}
+
 export const addCustomer: Handler = async ({ app, form, today }) => {
   const customer = parseNewCustomer(app.config, form)
-  if (!customer) return formPage('customerform', entered(form), 'invalid', adding)
+  if (isFault(customer)) return refused(form, customer, adding)
   return toCustomer(await add(app.store, 'customer.add', { ...customer, customer_since: today.date }))
 }
 
@@ -67,7 +72,7 @@ export const editCustomer = editing('customer.get', 'customerform')
 
 export const changeCustomer: Handler = async ({ app, params, form }) => {
   const customer = parseCustomer(app.config, form)
-  if (!customer) return formPage('customerform', entered(form), 'invalid', params)
+  if (isFault(customer)) return refused(form, customer, params)
   await run(app.store, 'customer.change', { ...customer, id: params.id })
   return toCustomer(params.id)
 }

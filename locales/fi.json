@@ -40,7 +40,9 @@
     "signin": "Väärä käyttäjätunnus tai salasana.",
     "locked": "Liian monta yritystä. Yritä myöhemmin uudelleen.",
     "invalid": "Tarkista tiedot ja yritä uudelleen.",
-    "taken": "Käyttäjätunnus on jo käytössä."
+    "taken": "Käyttäjätunnus on jo käytössä.",
+    "field": "Tarkista tämä kenttä: se ei saa olla tyhjä eikä liian pitkä.",
+    "order": "Päättymisajan on oltava alkamisajan jälkeen."
   },
   "schedule": {
     "period": "Ajanjakso",
@@ -62,7 +64,8 @@
     "shifts": "työvuoroa",
     "unassigned": "avointa",
     "elsewhere": "Muu",
-    "shift": "työvuoro"
+    "shift": "työvuoro",
+    "steps": "Edellinen ja seuraava"
   },
   "state": {
     "ended": "Päättynyt",
@@ -193,7 +196,8 @@
   "form": {
     "save": "Tallenna",
     "cancel": "Peruuta",
-    "close": "Sulje"
+    "close": "Sulje",
+    "required": "Tähdellä (*) merkityt kentät ovat pakollisia."
   },
   "notice": {
     "missing": "Sivua ei löytynyt.",
@@ -209,7 +213,8 @@
     "search": "Haku",
     "none": "Ei hakutuloksia.",
     "city": "Sijainti",
-    "all": "Kaikki"
+    "all": "Kaikki",
+    "found": "Rivejä: {count}"
   },
   "sort": {
     "staffed": "Tila",
@@ -247,5 +252,9 @@
     "yes": "Kyllä",
     "no": "Ei"
   },
-  "loading": "Ladataan"
+  "loading": "Ladataan",
+  "skip": "Siirry sisältöön",
+  "session": {
+    "ending": "Istuntosi on päättymässä. Tallenna työsi; sen jälkeen sinun on kirjauduttava uudelleen sisään."
+  }
 }

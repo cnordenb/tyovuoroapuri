@@ -41,7 +41,13 @@ document.addEventListener('pointerup', () => {
   slots[0].form.requestSubmit()
 })
 
-document.addEventListener('pointercancel', () => {
+function drop() {
   first = null
   paint([])
+}
+
+document.addEventListener('pointercancel', drop)
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && first) drop()
 })

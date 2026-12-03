@@ -46,7 +46,7 @@ clock - the date and time of the moment, in the top bar of every page, e.g. "30.
 side panel - the strip at the left of every page of a signed-in user; a row under the top bar in a narrow window
 navigation - the items of the side panel that lead to the schedule and to the lists of customers, cleaners or own shifts
 place - the item of the navigation that a page belongs to, `places` in config/app.json
-frame - the line around the unfolded row of a grid, and around the item of the navigation of the page shown
+frame - a line around the unfolded row of a grid, the navigation item of the page shown, or, dashed, what is unassigned
 one-off shift - a shift added by itself, for one date
 recurrence - a weekly recurring shift: a weekday and a time for which a shift is made for a customer every week
 absence - a range of dates during which a cleaner cannot have an assignment
@@ -74,12 +74,14 @@ icon - a small one-coloured picture in public/icons/ that stands for a theme or 
 hourglass - an icon that turns in the middle of the window while a page is loading
 seed - a file of fabricated data that fills an empty database, seed/demo.json
 fixture - the small seed that the tests use, tests/support/fixture.json
-draft requirement - a line of REQUIREMENTS-DRAFT.md saying what the program does that no requirement asks for yet
 migration - a numbered file in sql/migrations/ that changes the tables of the database once
 ledger - the table `migration` of the database, which lists the migrations that the database has had
 browser test - a test that opens a page in a browser without a window and clicks, drags or measures in it
 probe - a function of tests/support/probes.js or audit.js that a browser test runs in the page to learn about it
 accessibility tree - the role and the name of each part of a page, as a browser tells them to a screen reader
 accessibility test - a test of one success criterion on the pages, in tests/accessibility/
-todo test - a test marked as failing on a known fault not yet mended; a run reports it apart, and does not fail
-change guide - .github/a11y_change_guide.md: what to change and to review before the success criteria are met
+session - the time from signing in until signing out, or until 20 hours have passed
+warning of a session - a popup that opens one minute before a session ends by itself
+skip link - the first link of a page, shown while it has focus, which leads past the top bar to the content
+status element - an unseen part of a page; a screen reader says the text that a script writes into it
+wrong field - a field of a refused form that was empty or unfit; it is marked and a text beside it says so

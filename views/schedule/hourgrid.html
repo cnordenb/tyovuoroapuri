@@ -8,6 +8,7 @@
 {{#if date}}
 <th scope="col"{{#if today}} aria-current="date"{{/if}}{{#if off}} class="off"{{/if}}>
 <a href="{{base}}/day/{{path}}"><span class="day">{{t weekday weekday}}</span> {{date date}}</a>
+{{#if off}}<span class="unseen">{{t absence.mark}}</span>{{/if}}
 </th>
 {{else}}
 <th scope="col" class="place">{{#if city}}{{city}}{{else}}{{t schedule.elsewhere}}{{/if}}</th>

@@ -39,6 +39,8 @@ export type Tab = {
   click: (selector: string) => Promise<void>
   follow: (selector: string) => Promise<void>
   drag: (from: string, to: string) => Promise<void>
+  grab: (from: string, to: string) => Promise<void>
+  drop: (at: string) => Promise<void>
   type: (selector: string, text: string) => Promise<void>
   dress: (name: string, value: string) => Promise<void>
   press: (key: keyof typeof browser.keys) => Promise<void>
@@ -166,9 +168,13 @@ async function click(session: Session, selector: string): Promise<void> {
   await mouse(session, 'mouseReleased', selector)
 }
 
-async function drag(session: Session, from: string, to: string): Promise<void> {
+async function grab(session: Session, from: string, to: string): Promise<void> {
   await mouse(session, 'mousePressed', from)
   await mouse(session, 'mouseMoved', to)
+}
+
+async function drag(session: Session, from: string, to: string): Promise<void> {
+  await grab(session, from, to)
   await mouse(session, 'mouseReleased', to)
 }
 
@@ -207,6 +213,8 @@ function tabOf(session: Session): Tab {
     click: (selector) => click(session, selector),
     follow: (selector) => loading(session, () => click(session, selector)),
     drag: (from, to) => loading(session, () => drag(session, from, to)),
+    grab: (from, to) => grab(session, from, to),
+    drop: (at) => mouse(session, 'mouseReleased', at),
     type: async (selector, text) => {
       await click(session, selector)
       await command(session, 'Input.insertText', { text })

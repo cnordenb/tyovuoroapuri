@@ -6,9 +6,9 @@
 <span aria-current="true">{{t schedule.current name}}</span>
 {{/if}}
 </nav>
-<nav class="steps" aria-label="{{t schedule.browse}}">
+<nav class="steps" aria-label="{{t schedule.steps}}">
 <a href="{{base}}{{earlier}}">{{t schedule.earlier}}</a>
-{{#if period.day}}<p class="period dated">{{day shown}}</p>{{/if}}
+{{#if period.day}}<p class="period dated"{{#if away}}{{else}} aria-current="date"{{/if}}>{{day shown}}</p>{{/if}}
 {{#if period.week}}<p class="period">{{t schedule.week}} {{week}}</p>{{/if}}
 {{#if period.month}}<p class="period">{{t month month}} {{year}}</p>{{/if}}
 {{#if period.year}}<p class="period">{{year}}</p>{{/if}}

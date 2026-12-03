@@ -134,11 +134,35 @@ function hidden(element) {
   return above.every((each) => lost(element, each)) ? [tagged(element), tagged(above[0])].join(' under ') : ''
 }
 
+function tiny(element) {
+  const { width, height } = element.getBoundingClientRect()
+  return width <= 1 || height <= 1
+}
+
+function read(node) {
+  const parent = node.parentElement
+  const seen = parent.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !tiny(parent)
+  return seen && node.textContent.trim() !== ''
+}
+
+function inked(element) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+  const rects = []
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    if (read(node)) rects.push(...range.getClientRects())
+  }
+  return rects
+}
+
 function clipped(element) {
   const { overflowX, overflowY } = getComputedStyle(element)
-  const wide = clips.includes(overflowX) && element.scrollWidth > element.clientWidth + 1
-  const high = clips.includes(overflowY) && element.scrollHeight > element.clientHeight + 1
-  return (wide || high) && element.textContent.trim() !== ''
+  if (tiny(element) || ![overflowX, overflowY].some((each) => clips.includes(each))) return false
+  const { left, top, right, bottom } = element.getBoundingClientRect()
+  return inked(element).some((ink) => {
+    return ink.right > right + 1 || ink.bottom > bottom + 1 || ink.left < left - 1 || ink.top < top - 1
+  })
 }
 
 Object.assign(globalThis.probes, {
@@ -185,6 +209,11 @@ Object.assign(globalThis.probes, {
     })
     return distinct(fields.map(tagged))
   },
+  dim(selector) {
+    const page = ground(one('main'))
+    const flat = seen(selector).filter((each) => contrast(ground(each), page) < 3)
+    return distinct(flat.map((each) => [tagged(each.parentElement), tagged(each)].join(' > ')))
+  },
   spilling() {
     const loose = every('body *').filter((element) => shown(element) && !element.closest('table, dialog'))
     return distinct(loose.filter((element) => element.getBoundingClientRect().right > innerWidth + 1).map(tagged))
@@ -200,6 +229,12 @@ Object.assign(globalThis.probes, {
     sheet.replaceSync('* { line-height: 1.5 !important; letter-spacing: 0.12em !important; ' +
       'word-spacing: 0.16em !important } p { margin-bottom: 2em !important }')
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+  },
+  whole() {
+    seen('.all input').forEach((box) => box.checked || box.click())
+  },
+  unveil() {
+    every('dialog').forEach((popup) => popup.show())
   },
   room(selector) {
     const { width, height } = one(selector).getBoundingClientRect()

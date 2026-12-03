@@ -12,20 +12,40 @@ function place(seek, list) {
   list.style.maxHeight = innerHeight - field.bottom + 'px'
 }
 
+function unfold(seek, open) {
+  seek.parentElement.classList.toggle('shut', !open)
+  seek.setAttribute('aria-expanded', open)
+}
+
 function enter(seek, list, names) {
   seek.value = ''
   narrow(seek, list, names)
   place(seek, list)
+  unfold(seek, true)
 }
 
 function leave(event, box, seek) {
   if (box.contains(event.relatedTarget)) return
   seek.value = ''
+  unfold(seek, false)
   box.closest('.seat').classList.remove('swapping')
 }
 
-function reach(event, list) {
-  if (event.key === 'ArrowDown') list.focus()
+function reach(event, seek, list) {
+  if (event.key !== 'ArrowDown') return
+  unfold(seek, true)
+  list.focus()
+}
+
+function shuts(event, seek) {
+  return event.key === 'Escape' && seek.getAttribute('aria-expanded') === 'true'
+}
+
+function close(event, seek) {
+  if (!shuts(event, seek)) return
+  event.preventDefault()
+  seek.focus()
+  unfold(seek, false)
 }
 
 function ask(sure, chosen) {
@@ -53,7 +73,9 @@ function choosing(box) {
   const names = [...list.options]
   seek.addEventListener('focus', () => enter(seek, list, names))
   seek.addEventListener('input', () => narrow(seek, list, names))
-  seek.addEventListener('keydown', (event) => reach(event, list))
+  seek.addEventListener('input', () => unfold(seek, true))
+  seek.addEventListener('keydown', (event) => reach(event, seek, list))
+  box.addEventListener('keydown', (event) => close(event, seek))
   list.addEventListener('click', (event) => pick(event, list))
   list.addEventListener('keydown', (event) => press(event, list))
   box.addEventListener('focusout', (event) => leave(event, box, seek))

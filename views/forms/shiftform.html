@@ -1,5 +1,6 @@
 <form class="fields" method="post" action="{{base}}/shifts/{{id}}/edit">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
+<p class="must">{{t form.required}}</p>
 <label>{{t shift.date}}
 <input type="date" name="date" value="{{date}}" required autofocus>
 </label>
@@ -7,7 +8,8 @@
 <input type="time" name="start_time" value="{{start_time}}" required>
 </label>
 <label>{{t shift.end}}
-<input type="time" name="end_time" value="{{end_time}}" required>
+<input type="time" name="end_time" value="{{end_time}}" required data-after="start_time"
+data-fault="{{t error.order}}">
 </label>
 <label>{{t shift.needed}}
 <span class="stepper">

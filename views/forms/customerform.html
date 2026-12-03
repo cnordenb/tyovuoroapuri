@@ -1,19 +1,28 @@
 <h1>{{t title.customerform}}</h1>
 <form class="fields" method="post">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
+<p class="must">{{t form.required}}</p>
 <label>{{t customer.name}}
-<input name="name" value="{{values.name}}" required>
+<input name="name" value="{{values.name}}" required
+{{#if wrong.name}} aria-invalid="true" aria-describedby="fault-name" autofocus{{/if}}>
+{{#if wrong.name}}<span class="fault" id="fault-name">{{t error.field}}</span>{{/if}}
 </label>
 <label>{{t customer.address}}
-<input name="address" value="{{values.address}}" required>
+<input name="address" value="{{values.address}}" required
+{{#if wrong.address}} aria-invalid="true" aria-describedby="fault-address" autofocus{{/if}}>
+{{#if wrong.address}}<span class="fault" id="fault-address">{{t error.field}}</span>{{/if}}
 </label>
 <label>{{t customer.contact}}
-<input name="contact" value="{{values.contact}}" required>
+<input name="contact" value="{{values.contact}}" required
+{{#if wrong.contact}} aria-invalid="true" aria-describedby="fault-contact" autofocus{{/if}}>
+{{#if wrong.contact}}<span class="fault" id="fault-contact">{{t error.field}}</span>{{/if}}
 </label>
 {{#if adding}}
 {{else}}
 <label>{{t customer.since}}
-<input type="date" name="customer_since" value="{{values.customer_since}}" required>
+<input type="date" name="customer_since" value="{{values.customer_since}}" required
+{{#if wrong.customer_since}} aria-invalid="true" aria-describedby="fault-customer_since" autofocus{{/if}}>
+{{#if wrong.customer_since}}<span class="fault" id="fault-customer_since">{{t error.field}}</span>{{/if}}
 </label>
 {{/if}}
 <button>{{t form.save}}</button>

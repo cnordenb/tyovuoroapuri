@@ -9,8 +9,22 @@ function isComplete<Fields extends Record<string, unknown>>(fields: Fields): fie
   return !Object.values(fields).includes(undefined)
 }
 
-function complete<Fields extends Record<string, unknown>>(fields: Fields): Parsed<Fields> | undefined {
-  return isComplete(fields) ? fields : undefined
+export type Fault = { wrong: Record<string, boolean>; error: string }
+
+const invalid = 'invalid'
+const misordered = 'order'
+
+function fault(names: string[], error: string): Fault {
+  return { wrong: Object.fromEntries(names.map((name) => [name, true])), error }
+}
+
+export function isFault(parsed: object): parsed is Fault {
+  return 'wrong' in parsed
+}
+
+function complete<Fields extends Record<string, unknown>>(fields: Fields): Parsed<Fields> | Fault {
+  if (isComplete(fields)) return fields
+  return fault(Object.keys(fields).filter((name) => fields[name] === undefined), invalid)
 }
 
 export function field(form: Form, name: string): string {
@@ -37,8 +51,11 @@ function texts(form: Form, name: string, limit: number): string[] | undefined {
   return values.every((value) => value.length <= limit) ? [...new Set(values)] : undefined
 }
 
-function ordered<Fields>(fields: Fields | undefined, isOrdered: (fields: Fields) => boolean): Fields | undefined {
-  return fields && isOrdered(fields) ? fields : undefined
+type Order<Fields> = { holds: (fields: Fields) => boolean; late: string; error: string }
+
+function ordered<Fields extends object>(fields: Fields | Fault, order: Order<Fields>): Fields | Fault {
+  if (isFault(fields)) return fields
+  return order.holds(fields) ? fields : fault([order.late], order.error)
 }
 
 function slot(config: Config, form: Form) {
@@ -70,8 +87,16 @@ export function parseNotes(config: Config, form: Form): string | undefined {
   return notes.length <= config.maxNotesLength ? notes : undefined
 }
 
-function begins(fields: { start_time: string; end_time: string }): boolean {
-  return fields.start_time < fields.end_time
+const begins = {
+  holds: (fields: { start_time: string; end_time: string }) => fields.start_time < fields.end_time,
+  late: 'end_time',
+  error: misordered,
+}
+
+const lasts = {
+  holds: (fields: { from_date: string; to_date: string }) => fields.from_date <= fields.to_date,
+  late: 'to_date',
+  error: invalid,
 }
 
 function until(form: Form): string | null | undefined {
@@ -95,7 +120,7 @@ export function parseAbsence(form: Form) {
     from_date: matching(form, 'from_date', isDate),
     to_date: matching(form, 'to_date', isDate),
   })
-  return ordered(absence, (fields) => fields.from_date <= fields.to_date)
+  return ordered(absence, lasts)
 }
 
 export function parseCleaner(config: Config, form: Form) {

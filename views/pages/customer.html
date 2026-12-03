@@ -43,8 +43,9 @@
 <form class="seat" method="post" action="{{base}}/customers/{{customer.id}}/regulars">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
 <div class="choose">
-<input type="search" class="seek" autocomplete="off" placeholder="{{t regular.add}}" aria-label="{{t regular.add}}">
-<select name="cleaner" size="5" required aria-label="{{t regular.add}}">
+<input type="search" class="seek" autocomplete="off" placeholder="{{t regular.add}}" aria-label="{{t regular.add}}"
+role="combobox" aria-expanded="false" aria-controls="offered">
+<select name="cleaner" size="5" required aria-label="{{t regular.add}}" id="offered">
 {{#each offered}}<option value="{{id}}">{{name}}</option>{{/each}}
 </select>
 </div>

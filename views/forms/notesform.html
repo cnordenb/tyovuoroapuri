@@ -6,8 +6,8 @@
 <button type="button" commandfor="notes" command="show-modal">
 {{#if notes.text}}{{t notes.edit}}{{else}}{{t notes.add}}{{/if}}
 </button>
-<dialog class="pop" id="notes" closedby="any">
-<h2>{{t notes.heading}}</h2>
+<dialog class="pop" id="notes" aria-labelledby="notes-name" closedby="any">
+<h2 id="notes-name">{{t notes.heading}}</h2>
 <form method="post" action="{{base}}{{notes.route}}">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
 <textarea name="notes" rows="6" maxlength="{{notes.limit}}" aria-label="{{t notes.heading}}">{{notes.text}}</textarea>

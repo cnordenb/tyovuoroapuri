@@ -40,7 +40,9 @@
     "signin": "Wrong username or password.",
     "locked": "Too many attempts. Try again later.",
     "invalid": "Check the details and try again.",
-    "taken": "The username is already in use."
+    "taken": "The username is already in use.",
+    "field": "Check this field: it must not be empty or too long.",
+    "order": "The end time must be after the start time."
   },
   "schedule": {
     "period": "Period",
@@ -62,7 +64,8 @@
     "shifts": "shifts",
     "unassigned": "unassigned",
     "elsewhere": "Other",
-    "shift": "shift"
+    "shift": "shift",
+    "steps": "Earlier and later"
   },
   "state": {
     "ended": "Ended",
@@ -193,7 +196,8 @@
   "form": {
     "save": "Save",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "required": "Fields marked with an asterisk (*) are required."
   },
   "notice": {
     "missing": "The page was not found.",
@@ -209,7 +213,8 @@
     "search": "Search",
     "none": "No matches.",
     "city": "Location",
-    "all": "All"
+    "all": "All",
+    "found": "Rows: {count}"
   },
   "sort": {
     "staffed": "Status",
@@ -247,5 +252,9 @@
     "yes": "Yes",
     "no": "No"
   },
-  "loading": "Loading"
+  "loading": "Loading",
+  "skip": "Skip to content",
+  "session": {
+    "ending": "Your session is about to end. Save your work; after that you must sign in again."
+  }
 }

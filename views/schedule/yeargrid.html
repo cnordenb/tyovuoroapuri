@@ -13,7 +13,10 @@
 <thead>
 <tr>
 {{#each columns}}
-<th scope="col"><abbr title="{{t weekday weekday}}">{{t weekday.short weekday}}</abbr></th>
+<th scope="col">
+<abbr title="{{t weekday weekday}}" aria-hidden="true">{{t weekday.short weekday}}</abbr><span
+class="unseen">{{t weekday weekday}}</span>
+</th>
 {{/each}}
 </tr>
 </thead>
@@ -25,8 +28,12 @@
 <td></td>
 {{else}}
 <td class="{{#if today}}today {{/if}}{{#if count}}busy{{/if}}{{#if unassigned}} open{{/if}}">
-<a href="{{base}}/day/{{path}}">{{number}}</a>
-{{#if count}}<span class="sum" title="{{count}} {{t schedule.shifts}}">{{count}}</span>{{/if}}
+<a href="{{base}}/day/{{path}}"{{#if today}} aria-current="date"{{/if}}>{{number}}</a>
+{{#if count}}
+<span class="unseen">{{count}} {{t schedule.shifts}}{{#if unassigned}}, {{unassigned}} {{t schedule.unassigned}}{{/if
+}}</span>
+<span class="sum" aria-hidden="true" title="{{count}} {{t schedule.shifts}}">{{count}}</span>
+{{/if}}
 </td>
 {{/if}}
 {{/each}}

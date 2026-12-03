@@ -125,7 +125,8 @@ the server: `pg_dump tyovuoroapuri > backup.sql` copies it to a file.
   always shows (`scheduleFirstHour`, `scheduleLastHour`), how the city is read from an address (`cityPattern`),
   which item of the navigation each page belongs to (`places`), which pages load style sheets
   or scripts of their own (`sheets`, `scripts`), what the lists are searched in and which columns they have
-  (`searches`, `sorts`), how long a session lasts, the limits of the forms (`maxNotesLength` for notes), the
+  (`searches`, `sorts`), how long a session lasts (`sessionSeconds`) and how long before its end the user is
+  warned (`sessionWarningSeconds`), the limits of the forms (`maxNotesLength` for notes), the
   headers sent with every page, and the assets: the files of `public/` and the address of each. The program
   refuses to start if a setting is missing, and names it.
 - **Start the demo data afresh.** Stop the service, make the database anew with `dropdb tyovuoroapuri` and the
@@ -162,8 +163,8 @@ Restart the service after any of these: files are read once, when the program st
 
 Työvuoroapuri is one small web server. It keeps its data in a PostgreSQL database, builds every page on the server and
 sends plain HTML. Seven small scripts run in the browser, all in `public/scripts/`: `clock.js` makes the clock
-of the top bar run, `menus.js` closes a menu on a click outside it, helps an older browser with popups and
-shows the hourglass when the page is left,
+of the top bar run and warns before a session ends, `menus.js` closes a menu on a click outside it, helps an
+older browser with popups and shows the hourglass when the page is left,
 `finder.js` searches a list while the user types, `slots.js` picks slots and days by click and drag, `fold.js`
 fits a grid of hours to the window, `chooser.js` searches the cleaners of a seat, and `fields.js` holds the
 buttons beside a field: − and + for a number, and "Luo", which makes a password. Dragging, folding, that
@@ -191,14 +192,14 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | `seed/demo.json` | Fabricated customers (15,100 homes in and around Helsinki), cleaners, shifts of the year 2026 and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
 | `tests/` | The tests: in `tests/pages/` those of the pages, in `tests/browser/` those that need a browser, in `tests/accessibility/` those of the success criteria, and in `tests/support/` what they share: `harness.ts`, `browser.ts`, `probes.js` and `audit.js` (see [Tests](#tests)), `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
 | `package.json`, `package-lock.json` | The commands (`npm start`, `npm test`, `npm run check`), the one package the program uses and the three used while developing. |
-| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `REQUIREMENTS-DRAFT.md` (what the program does that no requirement covers yet, for the chief developer to accept or drop), `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
+| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
 | `README.md` | Introduces the project. |
 | `LICENSE` | The terms under which anyone may use the project. |
 | `AGENTS.md` | What an AI agent must know before it changes anything here: what to read first, what it must never do, and when a change is done. |
 | `CLAUDE.md` | The same for Claude Code, which reads this file by itself. It loads `AGENTS.md` and `RULES.md`. |
 | `.claude/skills/` | Step-by-step procedures for AI agents, one folder each, such as how to write the development log. `ub-mode` is copied from another project and keeps its licence beside it. |
 | `.claude/settings.json` | Stops Claude Code from committing and from changing `REQUIREMENTS.md`. |
-| `.github/` | What GitHub shows contributors: how to contribute, report a bug or a security hole, the pull request form, the accessibility checklist, and `a11y_change_guide.md`: what must change and be reviewed before the checklist holds. |
+| `.github/` | What GitHub shows contributors: how to contribute, report a bug or a security hole, the pull request form, and the accessibility checklist. |
 | `.github/workflows/checks.yml` | Tells GitHub to run the checks and the tests on every push and pull request. |
 | `.github/scripts/check-rules.sh` | Checks the rules a script can check; see [Tests](#tests). |
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
@@ -233,7 +234,7 @@ Rule 31 keeps data out of the code, so each kind of data has one home, and the `
 | Demo data, and the tests' data | `seed/demo.json`, `tests/support/*.json` |
 
 What stays in the code are the names the code itself is made of: addresses in `routes.ts`, names of form fields, names
-of SQL statements and pages, HTTP status numbers. Test 317 fails when a string in a `.ts` file holds two words or a
+of SQL statements and pages, HTTP status numbers. Test 341 fails when a string in a `.ts` file holds two words or a
 letter outside ASCII, which is how a sentence, a query or a piece of HTML would show.
 
 ### How a request is answered
@@ -298,6 +299,16 @@ supervisor, `/myshifts` for a cleaner.
   it and a grid below it.
 - **The shifts** are read by the statement `shift.during`. It marks each `ended`, `ongoing` or `coming`, as of
   the moment the page was made, and `unassigned` when the supervisor looks and the shift lacks cleaners.
+- **Unassigned** is the class `open`. Whatever has it in a schedule, a block, the count of a folded cell, a day
+  of a year or the item of the legend, gets the fill `--open-fill` and a dashed frame in `--danger`, both in
+  `public/grid.css`, so that the colour is not its only mark. The frame is an `outline`; the frame of an
+  ongoing shift is a `box-shadow`, so that a shift that is both shows both.
+- **The fills of unassigned and of ended,** `--open-fill` and `--ended-fill` in `public/style.css`, are pale
+  mixes in the light theme and colours of their own in the dark one, `#806453` and `#67697b`. Each of those
+  two is as dark as a contrast of 3 with the page allows, which leaves white text 5.4 on it; a link on such a
+  fill is therefore white in the dark theme, by the rule under the fills in `grid.css`. A darker fill has
+  less than 3 with the page and fails Test 338; a lighter one takes contrast from the text. In the column of
+  today, which is lighter than the page, the fills have 2.6.
 - **A shift** is drawn by `chip.html`: its times and the address of its customer, for the supervisor a link to
   the customer's page. The schedule shows no cleaners; the customer page does. On a day the
   address stands without its city, which the column already names.
@@ -400,7 +411,9 @@ supervisor, `/myshifts` for a cleaner.
   work of `send`: a vacant seat sends its form at once; a held seat first opens its question, a `dialog` of
   the class `sure` inside the form, with the two names, and only its "Vahvista" sends the form. Leaving the
   chooser empties it, and hides it again in a held seat. Without the script the list always shows, with a
-  button to send it, and nothing asks.
+  button to send it, and nothing asks. To a screen reader the field is a `combobox` that controls the list:
+  `unfold` sets its `aria-expanded` and the class `shut` of the chooser, which hides the list. Escape first
+  closes the list (`close`), and only a second Escape the popup.
 - **The button that assigns.** An unassigned shift has a second button in `tending.html`, of the class
   `assign`, after the pencil: its name, "Määrää siivooja", and a picture, as wide as the shift and at its
   foot, in the last row of the grid, which takes the height left over. It opens the same popup, and `seat` in
@@ -411,9 +424,18 @@ supervisor, `/myshifts` for a cleaner.
 - **The buttons − and +** beside "Siivoojia tarvitaan", in `shiftform.html` and `repeatform.html`, are a
   `span` of the class `stepper`; `public/scripts/fields.js` moves the number, and the style sheet hides the
   arrows of the browser. After any of the forms the browser comes back
-  to the week of that shift (`toCustomer` in `outcomes.ts`). A form that cannot be right, such as an end before
-  the start, gives the customer page again with the text `error.invalid`. The two colours are `--accent` and
-  `--oneoff` in `public/style.css`.
+  to the week of that shift (`toCustomer` in `outcomes.ts`). A form that cannot be right gives the customer
+  page again with the text `error.invalid`, and an end that is not after the start with `error.order`. The
+  browser refuses that end before it is sent: the field of the end names the field it must come after in
+  `data-after` and the text in `data-fault`, and `ordering` in `fields.js` sets that text as the field's fault.
+  The two colours are `--accent` and `--oneoff` in `public/style.css`; a one-off shift also has a dashed stripe.
+- **A refused form says which field is wrong.** A function of `src/domain/parse.ts` gives either the fields of
+  the form or a `Fault`: the names of the wrong fields, as `wrong`, and the key of the text, as `error`.
+  `isFault` tells them apart. `customerform.html` and `cleanerform.html` give each wrong field
+  `aria-invalid`, an `aria-describedby` to a `span` of the class `fault` with the text `error.field`, and
+  `autofocus`, so that focus lands on the first of them. A new field of such a form needs the same three
+  lines in its view. A field that must be filled in has `required`; the style sheet puts a star before its
+  label, and the form starts with the line `form.required`, of the class `must`, which explains the star.
 - **Regular cleaners.** The right margin of the customer page lists the regular cleaners of the customer,
   the table `regular`: each a link to the cleaner, with a button that takes the cleaner off the list. Under
   them is a chooser of the cleaners who work in the customer's city, the statement `regular.offered`; a pick
@@ -428,7 +450,7 @@ supervisor, `/myshifts` for a cleaner.
   `/customers/14/shifts`, and `addShift` in `shifts.ts` adds a one-off shift of that hour. A shift is as
   wide as its cell and lies over its slots, which then cannot be clicked. A drag over slots of
   one day is the work of `public/scripts/slots.js`: it marks the slots, and when the button is let go it writes the end
-  of the last slot into the form of the first and sends it.
+  of the last slot into the form of the first and sends it. Escape before that gives the drag up (`drop`).
 - **Picking by click and drag** is the same script for slots and for the days of the calendar of absences. A
   button of the class `slot` is one thing to pick; `data-lane` holds what a drag must stay within, the day of a
   slot; the field marked `data-end` in the button's form is the one that takes the value of the last one picked.
@@ -463,7 +485,8 @@ in the address, as in `/customers?search=katu&city=Espoo&sort=name&order=descend
   one city is read from the address with `cityPattern` (`cityOf`); a cleaner's are their own, from the table
   `cleaner_city`. The column of the cleaners page shows them as one text, `city`.
 - **While typing.** `public/scripts/finder.js` asks the server for the page again 150 milliseconds after the last key,
-  and puts the `#list` of the answer in place of the one shown; the address follows. The server stays the only
+  puts the `#list` of the answer in place of the one shown, and writes the number of its rows, as the text
+  `list.found`, into the status element; the address follows. The server stays the only
   place that searches. `scripts` in `config/app.json` says which pages load the script. Without the script,
   Enter sends the field.
 - **Sort.** `sorts` lists the columns of a list in the order they stand in: each becomes a heading, with the
@@ -529,8 +552,13 @@ question before a swap are each a `dialog` with an `id`.
   ends every popup; Escape; and a click beside the popup, which `closedby="any"` allows.
 - **An older browser,** before Chrome 135, Firefox 144 or Safari 26.2, does not know `command`. The second half
   of `public/scripts/menus.js` then opens and closes the popups.
-- **A new popup** needs a `dialog` with an `id` of its own, a button that opens it, and the button `shut`
-  copied from `views/forms/repeatform.html` with that `id`.
+- **A new popup** needs a `dialog` with an `id` of its own, a button that opens it, the button `shut`
+  copied from `views/forms/repeatform.html` with that `id`, and a name: `aria-labelledby` with the `id` of its
+  heading or its question.
+- **The warning of a session** is the `dialog` with the `id` `ending` in `views/layout.html`. `warnsAt` in
+  `app.ts` reckons the moment `sessionWarningSeconds` before the session ends, the clock carries it as
+  `data-warns`, and `warn` in `clock.js` opens the popup once when that moment has come. It only warns: the
+  session ends when it was set to end at sign-in.
 
 Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
 
@@ -555,11 +583,21 @@ Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
   `body`, the hidden `span` of the class `loaded`. It appears a quarter of a second late, so a page that
   loads at once shows none. `finder.js` gives `html` the same class while it asks for a list. Under an open
   popup the hourglass cannot be seen. With "reduce motion" set in the system it stands still.
+- **The status element** is the `p` of the class `said` after the hourglass, with `role="status"`: what a
+  script writes into it, a screen reader says without moving focus. `tell` in `menus.js` writes the text
+  `loading` while `html` has the class `loading`, and `finder.js` the number of rows after a search. It is
+  never seen: it has the class `unseen`, which hides a text from the eye and leaves it to a screen reader.
+  The same class holds the state and kind of a block, "Poissa" in the heading of a day, and the like.
+- **The skip link** is the first thing in `body`, a link of the class `skip` to `#main`. It shows only
+  while it has focus, so the first Tab of a page shows it.
 - **The clock** shows the date and time of the moment the page was made, in the time zone of `config/app.json`.
   `public/scripts/clock.js` then keeps it running in the browser: it reads the moment, the time zone and `dateFormat`
   from the clock's `data-` values, so the date turns by itself at midnight. On the schedule it also fetches the
-  page again at midnight; other pages are left alone, so that nothing typed into a form is lost. Without the
+  page again at midnight, unless a popup is open or a field has been changed (`busy`); it then waits until the
+  popup is closed. Other pages are left alone, so that nothing typed into a form is lost. Without the
   script the time stands still.
+- **A window both narrow and low,** under 40rem each way, as at a zoom of 400%, has no parts that stay: the
+  last media query of `bar.css` lets the whole page scroll, the top bar and the side panel with it.
 - **Where the user is.** `present` in `app.ts` gives every page two values: `here`, the name of the page, and
   `place`, the item of the navigation the page belongs to, looked up in `places` in `config/app.json`. In
   `layout.html` the item of the page itself is not a link and carries `aria-current="page"`; the item above a page
@@ -611,7 +649,7 @@ A statement that adds a row whose `id` is needed ends in `RETURNING id` and is r
 `add(store, 'customer.add', values)`, which gives the `id`. `all` gives every row, `get` the first, and
 `transaction` runs several statements as one. They are all in `src/store.ts`, the only file that knows the
 driver. Each of them answers later, so every call is waited for: `await run(store, 'customer.remove', { id })`. A
-call that is not waited for may run after the page is sent; Test 326 fails on one (Rule 52).
+call that is not waited for may run after the page is sent; Test 350 fails on one (Rule 52).
 
 A value that a statement names and the code does not give stops the request with the name of the value. The
 writes of one action of a user go into one `transaction` (Rule 43): if one fails, none is kept.
@@ -654,7 +692,7 @@ What a statement must mind:
 - A date is kept as `date`, a time of day as `time` and a moment as `timestamptz` (Rule 37). `types` in
   `src/store.ts` gives the code a date as the text `2026-12-01` and a time as `08:00`, which
   `src/domain/dates.ts` reckons with, and takes them back in that form. A moment is a `Date` in the code.
-- No `SELECT *`, `NOT IN`, `= NULL` or `OFFSET` (Rule 40); Test 322 looks for them. Name the columns, and write
+- No `SELECT *`, `NOT IN`, `= NULL` or `OFFSET` (Rule 40); Test 346 looks for them. Name the columns, and write
   `NOT EXISTS` and `IS NULL`.
 - A page reads its rows with a few statements, never with one statement for each row of another (Rule 41):
   `shift.seated` and `shift.candidates` read the cleaners of every shift of a week at once.
@@ -672,7 +710,7 @@ development running.
 2. **Never change a file that has been committed.** A database that has had it would not get the change. A
    correction is a new file.
 3. **Run the tests.** `npm test` starts every test from an empty schema and applies all the files in order.
-   Tests 318 to 320 fail when a table lacks a primary key, when a foreign key column is not the first column of
+   Tests 340 to 342 fail when a table lacks a primary key, when a foreign key column is not the first column of
    an index, or when a column has a type that Rule 37 does not allow.
 4. **Start the program.** `npm start` applies the new file to your own database and adds its name to the table
    `migration`. A file that fails changes nothing: each runs in a transaction of its own, and the program stops
@@ -801,14 +839,9 @@ ask the probes of `tests/support/audit.js`, which measure contrast, sizes and fo
 accessibility tree of the page, the role and the name of each part as Chrome tells them to a screen reader. A new
 page goes into the lists of `audit`.
 
-A test that starts with `context.todo()` is a todo test: it fails on a fault that is known and not yet mended, and
-the run reports it under `todo`, with its failure, without failing. `.github/a11y_change_guide.md` says what to
-change for each. When you have mended the fault, take the `context.todo()` line out, see the test pass, and take
-"Marked todo" out of its entry in `TESTS.md`.
-
-A test says which requirement it proves, as "Req. 54", or which line of `REQUIREMENTS-DRAFT.md`, as "Draft 125".
-The drafts describe what the program does that `REQUIREMENTS.md` does not ask for; when the chief developer moves
-one into `REQUIREMENTS.md` it keeps its number, and its tests then cite it as a requirement.
+A test says which requirement it proves, as "Req. 54", in its purpose in `TESTS.md`. An accessibility test names its
+success criterion there, and the requirement beside it where one covers the same thing. A test passes or it fails
+the run: none is set aside as a failure that is known.
 
 GitHub also runs `.github/scripts/check-rules.sh`, which checks what a script can check without knowing the language of
 the code: that no folder holds too many files, that no two files share a name, that no line or file of code is too long,
@@ -826,8 +859,7 @@ When you add, change or remove a test, update `TESTS.md`.
 
 Most of accessibility cannot be tested. `.github/ACCESSIBILITY.md` lists every success criterion of WCAG 2.2 AA; those
 marked **human verification required** you check yourself, by using the interface as the item says, whenever a change
-touches what the item is about. Mark each `[x]` when it holds. `.github/a11y_change_guide.md` lists, item by item,
-what the audit of 2026-12-02 found: what fails, what waits for a decision, and what to review by hand.
+touches what the item is about. Mark each `[x]` when it holds.
 
 AI agents write code by `ub-mode`, which runs three tools that are not part of the project: crapper, which scores
 each function by how complex it is and how much of it the tests run; dryer, which finds code written twice; and

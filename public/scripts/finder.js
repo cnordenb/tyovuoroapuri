@@ -1,4 +1,6 @@
 const form = document.querySelector('.finder')
+const said = document.querySelector('.said')
+const token = '{count}'
 const wait = 150
 let timer
 let turn = 0
@@ -12,6 +14,7 @@ function show(route, list) {
   document.documentElement.classList.remove('loading')
   if (!list) return location.assign(route)
   document.querySelector('#list').replaceWith(list)
+  said.textContent = said.dataset.found.replace(token, list.querySelectorAll('tbody tr').length)
   history.replaceState(null, '', route)
 }
 

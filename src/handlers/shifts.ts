@@ -1,5 +1,6 @@
 import type { Context, Handler } from '../app.ts'
-import { parseRepeat, parseRule, parseShift, whole } from '../domain/parse.ts'
+import { isFault, parseRepeat, parseRule, parseShift, whole } from '../domain/parse.ts'
+import type { Fault } from '../domain/parse.ts'
 import { assign, changeRecurrence, makeShift, repeatShift } from '../domain/roster.ts'
 import type { Rule } from '../domain/roster.ts'
 import { get, run, transaction } from '../store.ts'
@@ -13,7 +14,7 @@ type Dated = Owned & { date: string; recurrence_id: number | null }
 
 type Change<Old, Fields> = {
   find: string
-  parse: (context: Context) => Fields | undefined
+  parse: (context: Context) => Fields | Fault
   apply: (context: Context, old: Old, fields: Fields) => Promise<string | undefined>
 }
 
@@ -22,17 +23,17 @@ export const addShift: Handler = async (context) => {
   const customer = await get<{ address: string }>(app.store, 'customer.get', { id: params.id })
   if (!customer) return undefined
   const shift = parseShift(app.config, form)
-  if (!shift) return customerView(context, params.id, 'invalid')
+  if (isFault(shift)) return customerView(context, params.id, shift.error)
   await makeShift(app, { ...shift, customer_id: params.id, recurrence_id: null }, customer.address)
   return toCustomer(params.id, shift.date)
 }
 
-function changing<Old extends Owned, Fields>({ find, parse, apply }: Change<Old, Fields>): Handler {
+function changing<Old extends Owned, Fields extends object>({ find, parse, apply }: Change<Old, Fields>): Handler {
   return async (context) => {
     const old = await get<Old>(context.app.store, find, context.params)
     if (!old) return undefined
     const fields = parse(context)
-    if (!fields) return customerView(context, old.customer_id, 'invalid')
+    if (isFault(fields)) return customerView(context, old.customer_id, fields.error)
     return toCustomer(old.customer_id, await apply(context, old, fields))
   }
 }
@@ -40,10 +41,11 @@ function changing<Old extends Owned, Fields>({ find, parse, apply }: Change<Old,
 function parseChange({ app, form }: Context) {
   const shift = parseShift(app.config, form)
   const repeat = parseRepeat(form)
-  return shift && repeat && { shift, repeat }
+  if (isFault(shift)) return shift
+  return isFault(repeat) ? repeat : { shift, repeat }
 }
 
-export const changeShift = changing<Dated, NonNullable<ReturnType<typeof parseChange>>>({
+export const changeShift = changing<Dated, Exclude<ReturnType<typeof parseChange>, Fault>>({
   find: 'shift.get',
   parse: parseChange,
   apply: ({ app, today }, old, { shift, repeat }) => {

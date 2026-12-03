@@ -29,7 +29,8 @@ SELECT
   account.cleaner_id,
   account.cleaner_id IS NULL AS supervisor,
   session.csrf,
-  session.token_hash
+  session.token_hash,
+  session.expires_at
 FROM session
 JOIN account ON account.id = session.account_id
 WHERE session.token_hash = :token_hash AND session.expires_at > :now

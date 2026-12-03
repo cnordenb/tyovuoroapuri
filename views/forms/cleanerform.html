@@ -1,8 +1,11 @@
 <h1>{{t title.cleanerform}}</h1>
 <form class="fields" method="post">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
+<p class="must">{{t form.required}}</p>
 <label>{{t cleaner.name}}
-<input name="name" value="{{values.name}}" required>
+<input name="name" value="{{values.name}}" required
+{{#if wrong.name}} aria-invalid="true" aria-describedby="fault-name" autofocus{{/if}}>
+{{#if wrong.name}}<span class="fault" id="fault-name">{{t error.field}}</span>{{/if}}
 </label>
 <fieldset>
 <legend>{{t cleaner.city}}</legend>
@@ -11,18 +14,24 @@
 {{/each}}
 </fieldset>
 <label>{{t cleaner.phone}}
-<input type="tel" name="phone" value="{{values.phone}}" required>
+<input type="tel" name="phone" value="{{values.phone}}" required
+{{#if wrong.phone}} aria-invalid="true" aria-describedby="fault-phone" autofocus{{/if}}>
+{{#if wrong.phone}}<span class="fault" id="fault-phone">{{t error.field}}</span>{{/if}}
 </label>
 <label>{{t cleaner.email}}
-<input type="email" name="email" value="{{values.email}}" required>
+<input type="email" name="email" value="{{values.email}}" required
+{{#if wrong.email}} aria-invalid="true" aria-describedby="fault-email" autofocus{{/if}}>
+{{#if wrong.email}}<span class="fault" id="fault-email">{{t error.field}}</span>{{/if}}
 </label>
 <label>{{t cleaner.username}}
-<input name="username" value="{{values.username}}" autocomplete="off" required>
+<input name="username" value="{{values.username}}" autocomplete="off" required
+{{#if wrong.username}} aria-invalid="true" aria-describedby="fault-username" autofocus{{/if}}>
+{{#if wrong.username}}<span class="fault" id="fault-username">{{t error.field}}</span>{{/if}}
 </label>
 <label>{{t cleaner.password}}
 <span class="generated" data-length="{{generated.length}}" data-sets="{{generated.sets}}">
 <input type="password" name="password" autocomplete="new-password"
-{{#if adding}}required{{else}}aria-describedby="keep"{{/if}}>
+{{#if adding}}required{{else}}aria-describedby="keep"{{/if}}{{#if wrong.password}} aria-invalid="true"{{/if}}>
 <button type="button">{{t cleaner.generate}}</button>
 </span>
 </label>

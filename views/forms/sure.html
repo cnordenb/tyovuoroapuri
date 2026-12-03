@@ -1,8 +1,8 @@
 <form method="post" action="{{base}}/{{what}}s/{{id}}/remove">
 <input type="hidden" name="csrf" value="{{account.csrf}}">
 <button type="button" class="danger" commandfor="sure-{{what}}-{{id}}" command="show-modal">{{t remove what}}</button>
-<dialog class="sure" id="sure-{{what}}-{{id}}" closedby="any">
-<p>{{t sure what}}</p>
+<dialog class="sure" id="sure-{{what}}-{{id}}" aria-labelledby="sure-{{what}}-{{id}}-ask" closedby="any">
+<p id="sure-{{what}}-{{id}}-ask">{{t sure what}}</p>
 <p class="actions">
 <button class="danger">{{t confirm.yes}}</button>
 <button type="button" commandfor="sure-{{what}}-{{id}}" command="close" autofocus>{{t confirm.no}}</button>
