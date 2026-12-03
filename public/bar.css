@@ -107,8 +107,7 @@ nav,
   }
 }
 
-nav a,
-nav span {
+nav a {
   padding: 0.5rem 0.75rem;
   white-space: nowrap;
   color: inherit;
@@ -126,17 +125,17 @@ nav a[aria-current] {
   border-color: var(--ink);
 }
 
-nav a[aria-current] {
+nav a[aria-current="true"] {
   text-decoration: underline;
 }
 
-nav span[aria-current] {
+nav [aria-current="page"] {
   color: var(--paper);
   background: var(--ink);
   border-color: var(--ink);
 }
 
-.side span[aria-current] {
+.side [aria-current="page"]:not(:focus-visible) {
   outline: 3px solid var(--frame);
   outline-offset: 1px;
 }

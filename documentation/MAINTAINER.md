@@ -29,7 +29,7 @@
 
 You need: SSH access to the server, and the change already committed and pushed to GitHub. It takes a minute.
 
-1. **Log in to the server.** `ssh <user>@<server>`
+1. **Log in to the server.** `ssh <user><server>`
 2. **Go to the project's folder.** `cd ~/tyovuoroapuri`, or wherever it was cloned in
    [Set the server up the first time](#set-the-server-up-the-first-time).
 3. **Fetch the new version.** `git pull`. It lists the files that changed. Nothing is built: the server runs the
@@ -66,7 +66,7 @@ PostgreSQL.
 6. **Copy the seed file to the server.** `seed/demo.json` holds the demo data, with the usernames and passwords of
    the demo accounts, so Git leaves it out and the clone lacks it. On the server: `mkdir tyovuoroapuri/seed`. Then,
    from the project's folder on the computer that has the file:
-   `scp seed/demo.json <user>@<server>:tyovuoroapuri/seed/`. Without the file the program stops at its start and
+   `scp seed/demo.json <user><server>:tyovuoroapuri/seed/`. Without the file the program stops at its start and
    names the missing file.
 7. **Try it by hand.** In `tyovuoroapuri`:
    `DATABASE_URL='postgres:///tyovuoroapuri?host=/var/run/postgresql' node src/main.ts config/app.json`. The first
@@ -113,7 +113,7 @@ the server: `pg_dump tyovuoroapuri > backup.sql` copies it to a file.
 ## Change a text, a setting or the demo data
 
 - **A text.** Every text of the pages is in `locales/fi.json`, `locales/sv.json` and `locales/en.json`, under the same
-  key in each. Change it in all three. Tests 27 and 28 fail if a key is missing from one of them.
+  key in each. Change it in all three. Tests 32 and 33 fail if a key is missing from one of them.
 - **A new language.** Copy `locales/fi.json` to `locales/<code>.json`, translate it, and add the code and the
   language's own name to `languages` in `config/app.json`. Draw its flag as `public/flags/<code>.svg`, and add
   `/flags/<code>.svg` to `assets` in `config/app.json`.
@@ -234,7 +234,7 @@ Rule 31 keeps data out of the code, so each kind of data has one home, and the `
 | Demo data, and the tests' data | `seed/demo.json`, `tests/support/*.json` |
 
 What stays in the code are the names the code itself is made of: addresses in `routes.ts`, names of form fields, names
-of SQL statements and pages, HTTP status numbers. Test 341 fails when a string in a `.ts` file holds two words or a
+of SQL statements and pages, HTTP status numbers. Test 355 fails when a string in a `.ts` file holds two words or a
 letter outside ASCII, which is how a sentence, a query or a piece of HTML would show.
 
 ### How a request is answered
@@ -245,11 +245,13 @@ letter outside ASCII, which is how a sentence, a query or a piece of HTML would 
    address spelled another way, is redirected to `basePath`. Example: `/tyovuoroapuri/cleaners` is sent to
    `/työvuoroapuri/cleaners`.
 2. **Find the account.** The session cookie is looked up in the database. The language is the account's, or for a
-   signed-out visitor the language cookie's, or Finnish.
+   signed-out visitor and for the guest the language cookie's, or Finnish.
 3. **Find the asset or the route.** An address listed under `assets` in `config/app.json` is answered with that
    file, to anyone. Every other address is looked up in `routes.ts`. Each route names who may open it: `public`,
-   `any` signed-in account, or `supervisor`. A signed-out visitor is sent to the sign-in page; a cleaner on a
-   supervisor's page gets "forbidden".
+   `any` signed-in account, `viewer` (the supervisor and the guest) or `supervisor`. A page of the supervisor
+   is `viewer`; everything that changes something is `supervisor`. A signed-out visitor is sent to the
+   sign-in page; a cleaner on a supervisor's page gets "forbidden", and so does the guest who sends a
+   change, with the text `notice.guest`. Give a new route that changes something `supervisor`, never `viewer`.
    A form sent by a signed-in account must carry that session's `csrf` value.
 4. **Run the handler.** It returns one of three things: a page with its values, a redirect (`go`), or a file's content.
    Returning nothing means "not found".
@@ -275,7 +277,7 @@ The HTML files use a small notation of their own, read by `template.ts`:
 | `{{#each shifts}}` … `{{/each}}` | Once for each item; inside, the item's own values come first. |
 | `{{#if staffed}}` … `{{else}}` … `{{/if}}` | One part or the other. |
 
-A view never holds a text of its own (Test 30): it names a key, and the text is in `locales/`.
+A view never holds a text of its own (Test 35): it names a key, and the text is in `locales/`.
 
 ### The schedule
 
@@ -307,7 +309,7 @@ supervisor, `/myshifts` for a cleaner.
   mixes in the light theme and colours of their own in the dark one, `#806453` and `#67697b`. Each of those
   two is as dark as a contrast of 3 with the page allows, which leaves white text 5.4 on it; a link on such a
   fill is therefore white in the dark theme, by the rule under the fills in `grid.css`. A darker fill has
-  less than 3 with the page and fails Test 338; a lighter one takes contrast from the text. In the column of
+  less than 3 with the page and fails Test 345; a lighter one takes contrast from the text. In the column of
   today, which is lighter than the page, the fills have 2.6.
 - **A shift** is drawn by `chip.html`: its times and the address of its customer, for the supervisor a link to
   the customer's page. The schedule shows no cleaners; the customer page does. On a day the
@@ -436,6 +438,24 @@ supervisor, `/myshifts` for a cleaner.
   `autofocus`, so that focus lands on the first of them. A new field of such a form needs the same three
   lines in its view. A field that must be filled in has `required`; the style sheet puts a star before its
   label, and the form starts with the line `form.required`, of the class `must`, which explains the star.
+  The sign-in form has no such field, star or line: the guest leaves the password empty, and an empty form
+  is answered like a wrong password, with the red text `error.signin` under the button.
+  The star is for the eye only: its `content` in `public/style.css` has an empty text for screen readers,
+  which hear "required" from the field itself.
+- **A field is named by its label alone.** A label that also holds a button, as the stepper of
+  `shiftform.html` and the password of `cleanerform.html` do, would lend the button's text to the name of
+  the field, so such a field has an `aria-label` with the same text of `locales/` as its label.
+- **A control without words has a tooltip.** A button, link or `summary` that shows only an icon or a sign,
+  as the menus of the top bar, the closing button of a popup, the stepper and an empty slot do, has a `title`
+  with the same text as its `aria-label`, so that a pointer resting on it shows what it is. Test 350 fails on
+  a control that has neither words nor a `title`. The two icons beside the menus are no controls: each is a
+  picture with a name, `role="img"` and an `aria-label`, and a `title`, so that a screen reader that reads
+  what is under the pointer has something to say there. Nothing that is seen may be `aria-hidden` unless
+  the part around it says the same in its name, as the short weekdays and the sums of the year do.
+- **Every table has a name** for screen readers. A grid takes it from the period above it,
+  `aria-labelledby="period"`, the `id` that `views/schedule/browse.html` gives the period; a month of the
+  year and every list have an `aria-label` with the text of their heading. Give a new table one of the two.
+  The header of a week in a month starts with the word "Viikko" of the class `unseen`.
 - **Regular cleaners.** The right margin of the customer page lists the regular cleaners of the customer,
   the table `regular`: each a link to the cleaner, with a button that takes the cleaner off the list. Under
   them is a chooser of the cleaners who work in the customer's city, the statement `regular.offered`; a pick
@@ -572,6 +592,7 @@ Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
   and only for a signed-in user. `body` is a grid of two columns in `style.css`: the panel fills the first from
   top to bottom, and the top bar and `main` share the second. In a window narrower than 56rem the panel is a
   row under the top bar. The sign-in page has one column, so its rules place the bar and `main` themselves.
+  There `main` does not scroll or cut: the text of a failed sign-in stands under the form, outside its box.
 - **The two menus** are `details` elements, which the browser opens and closes without a script, and only one
   at a time. `public/scripts/menus.js` closes an open one when anything outside it is clicked. An open menu
   lies over the page: its `z-index` in `bar.css` is 3, above the 1 and 2 of the sticky parts of a grid.
@@ -600,10 +621,12 @@ Example: to allow a longer note, raise `maxNotesLength` in `config/app.json`.
   last media query of `bar.css` lets the whole page scroll, the top bar and the side panel with it.
 - **Where the user is.** `present` in `app.ts` gives every page two values: `here`, the name of the page, and
   `place`, the item of the navigation the page belongs to, looked up in `places` in `config/app.json`. In
-  `layout.html` the item of the page itself is not a link and carries `aria-current="page"`; the item above a page
-  further in, such as a customer's page under "Asiakkaat", stays a link and carries `aria-current="true"`. The
-  style sheet marks both, and gives the item of the page itself the frame. The tabs of the schedule work the
-  same way, without the frame.
+  `layout.html` every item is a link, so that Tab reaches each of them, as a screen reader needs. The item of the
+  page itself carries `aria-current="page"`; the item above a page further in, such as a customer's page under
+  "Asiakkaat", carries `aria-current="true"`. `bar.css` styles them by that value, not by the element: "page"
+  is filled and in the side panel framed, "true" underlined. The tabs of the schedule and the choice of the
+  present period ("Tänään") work the same way, without the frame. Test 352 fails on such an item that Tab
+  does not reach.
 - **The page never scrolls.** `body` is as high as the window and hides what does not fit. `main`, below the top
   bar, scrolls by itself when it must. A page that is one long table puts the table in `<div class="scroll">`:
   then only the table scrolls, under its headings, which stay in place.
@@ -649,7 +672,7 @@ A statement that adds a row whose `id` is needed ends in `RETURNING id` and is r
 `add(store, 'customer.add', values)`, which gives the `id`. `all` gives every row, `get` the first, and
 `transaction` runs several statements as one. They are all in `src/store.ts`, the only file that knows the
 driver. Each of them answers later, so every call is waited for: `await run(store, 'customer.remove', { id })`. A
-call that is not waited for may run after the page is sent; Test 350 fails on one (Rule 52).
+call that is not waited for may run after the page is sent; Test 364 fails on one (Rule 52).
 
 A value that a statement names and the code does not give stops the request with the name of the value. The
 writes of one action of a user go into one `transaction` (Rule 43): if one fails, none is kept.
@@ -692,7 +715,7 @@ What a statement must mind:
 - A date is kept as `date`, a time of day as `time` and a moment as `timestamptz` (Rule 37). `types` in
   `src/store.ts` gives the code a date as the text `2026-12-01` and a time as `08:00`, which
   `src/domain/dates.ts` reckons with, and takes them back in that form. A moment is a `Date` in the code.
-- No `SELECT *`, `NOT IN`, `= NULL` or `OFFSET` (Rule 40); Test 346 looks for them. Name the columns, and write
+- No `SELECT *`, `NOT IN`, `= NULL` or `OFFSET` (Rule 40); Test 360 looks for them. Name the columns, and write
   `NOT EXISTS` and `IS NULL`.
 - A page reads its rows with a few statements, never with one statement for each row of another (Rule 41):
   `shift.seated` and `shift.candidates` read the cleaners of every shift of a week at once.
@@ -710,7 +733,7 @@ development running.
 2. **Never change a file that has been committed.** A database that has had it would not get the change. A
    correction is a new file.
 3. **Run the tests.** `npm test` starts every test from an empty schema and applies all the files in order.
-   Tests 340 to 342 fail when a table lacks a primary key, when a foreign key column is not the first column of
+   Tests 356 to 358 fail when a table lacks a primary key, when a foreign key column is not the first column of
    an index, or when a column has a type that Rule 37 does not allow.
 4. **Start the program.** `npm start` applies the new file to your own database and adds its name to the table
    `migration`. A file that fails changes nothing: each runs in a transaction of its own, and the program stops
@@ -767,6 +790,13 @@ like any other, and so gets the regular cleaners of the customer who are free th
   database of the server is given in `DATABASE_URL`. The program writes to its log only the errors of requests.
 - The supervisor's account comes from the seed file; cleaners' accounts are made with the cleaner, on the
   supervisor's pages.
+- **The guest** is the account whose `password_hash` is empty (`NULL`): it signs in with its username and no
+  password, opens every `viewer` route and no `supervisor` route, so it sees what the supervisor sees and
+  changes nothing. The pages still show it the buttons and forms; sending one is refused. The program makes
+  the account at its start, with the username `guestUsername` of `config/app.json`, unless that username
+  is taken. A constraint of the database keeps a cleaner's account from being without a password. The
+  language the guest chooses is kept in the browser only, as many people share the account. To have no
+  guest, remove the row from the table `account` and choose a `guestUsername` nobody knows.
 - After `signInMaxFailures` wrong passwords for one username within `signInWindowSeconds`, that username is refused
   until the time has passed.
 - The cookies are marked `Secure`. Browsers accept that over plain HTTP only from the computer itself
@@ -775,17 +805,17 @@ like any other, and so gets the regular cleaners of the customer who are free th
 ### Packages
 
 The program uses one package, `postgres`, the driver of the database. Developing uses three more, to check the
-types: `typescript`, `@types/node` and `undici-types`. `package-lock.json` was written by hand, and
+types: `typescript`, `types/node` and `undici-types`. `package-lock.json` was written by hand, and
 `npm ci --ignore-scripts` installs exactly what it lists, at the exact versions of `package.json` (Rule 48), and
 runs no script that a package brings.
 `npm install` is not used in this project. To change a version:
 
-1. **Ask the registry.** `npm view <name>@<version> dist.tarball dist.integrity dependencies`
+1. **Ask the registry.** `npm view <name><version> dist.tarball dist.integrity dependencies`
 2. **Write the answer** into `package-lock.json` (`version`, `resolved`, `integrity`) and the version into
    `package.json`. A dependency it names needs an entry of its own.
 3. **Check.** `npm ci --ignore-scripts` fails if a hash or a version does not match.
 
-Keep `@types/node` at version 22, the Node.js of the server, so that the type check refuses what the server lacks.
+Keep `types/node` at version 22, the Node.js of the server, so that the type check refuses what the server lacks.
 
 ### Tests
 

@@ -545,9 +545,12 @@ an earlier one, the earlier one is named after it, with its own link.
   window to its foot, its items one under the other. In a window narrower than 56rem it is a row under the
   top bar. The item of the page shown has a frame, as the unfolded row has.
   [2026-12-01 16:41:29](DEVLOG/DEVLOG3.md#164129-the-navigation-is-a-side-panel-a-folded-grid-unfolds-the-present-hour-and-the-schedule-has-a-year)
-- **The navigation marks where the user is.** The item of the page itself is marked and not a link; the item
-  above a page further in is marked and stays a link. `places` in `config/app.json` says which item each page
+- **The navigation marks where the user is,** each item a link that Tab reaches: the item of the page itself
+  carries `aria-current="page"`, the item above a page further in `aria-current="true"`; so do the tabs of the
+  schedule and the choice of the present period. `places` in `config/app.json` says which item each page
   belongs to.
+  [2026-12-03 16:21:57](DEVLOG/DEVLOG4.md#162157-tab-reaches-the-item-of-the-navigation-that-marks-where-the-user-is)
+  Replaced: the item of the page itself is marked and not a link.
   [2026-11-30 20:53:18](DEVLOG/DEVLOG1.md#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls)
 - **Four style sheets:** `style.css` for every page, `bar.css` for the top bar, `grid.css` for the schedule and
   `planner.css` for the customer page and the cleaner page, to keep each within Rule 13. `sheets` in
@@ -622,6 +625,27 @@ an earlier one, the earlier one is named after it, with its own link.
   `#737586`, with 3 or more against the column of today and white text 4.6.
   [2026-12-03 14:02:54](DEVLOG/DEVLOG4.md#140254-in-the-dark-theme-the-fills-of-unassigned-and-of-ended-stand-out-from-the-page)
   [2026-12-03 14:11:53](DEVLOG/DEVLOG4.md#141153-the-dark-fills-of-unassigned-and-of-ended-are-as-dark-as-the-page-allows)
+- **Every table has a name for screen readers:** a grid by `aria-labelledby` to the period above it, a month
+  of the year and a list by an `aria-label` with the text of its heading.
+  [2026-12-03 14:29:48](DEVLOG/DEVLOG4.md#142948-a-screen-reader-hears-the-name-of-every-table-and-the-label-of-a-field-without-star-or-button)
+- **A field is named by its label alone.** The star of a required field has an empty text for screen
+  readers, and a field whose label holds a button has an `aria-label` with the text of the label.
+  [2026-12-03 14:29:48](DEVLOG/DEVLOG4.md#142948-a-screen-reader-hears-the-name-of-every-table-and-the-label-of-a-field-without-star-or-button)
+- **A control that shows no words has a tooltip:** a `title` with the text of its `aria-label`. The two icons
+  beside the menus of the top bar are pictures with a name, not hidden from screen readers.
+  [2026-12-03 14:44:37](DEVLOG/DEVLOG4.md#144437-a-control-without-words-has-a-tooltip-and-the-icons-beside-the-menus-have-names)
+- **The guest is the account without a password:** `password_hash` is empty, and a constraint keeps the
+  account of a cleaner from being so. The program makes it at its start from `guestUsername` of
+  `config/app.json`; it is in no migration and not in the seed.
+  [2026-12-03 15:57:01](DEVLOG/DEVLOG4.md#155701-a-guest-signs-in-without-a-password-and-changes-nothing-and-a-failed-sign-in-is-told-in-red)
+- **A route is `viewer` or `supervisor`:** a page of the supervisor is opened by the supervisor and the guest,
+  a change by the supervisor alone. The guest is shown the buttons and forms, and is refused when one is sent.
+  [2026-12-03 15:57:01](DEVLOG/DEVLOG4.md#155701-a-guest-signs-in-without-a-password-and-changes-nothing-and-a-failed-sign-in-is-told-in-red)
+- **The language of the guest is kept in the browser,** not on the account.
+  [2026-12-03 15:57:01](DEVLOG/DEVLOG4.md#155701-a-guest-signs-in-without-a-password-and-changes-nothing-and-a-failed-sign-in-is-told-in-red)
+- **The sign-in form marks no field as required:** an empty form is answered like a wrong password, with a
+  red text under the button.
+  [2026-12-03 15:57:01](DEVLOG/DEVLOG4.md#155701-a-guest-signs-in-without-a-password-and-changes-nothing-and-a-failed-sign-in-is-told-in-red)
 
 ## Tests
 
@@ -648,7 +672,7 @@ an earlier one, the earlier one is named after it, with its own link.
   known fault is marked todo, and a run reports its failure without failing.
   [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested)
   [2026-12-03 13:36:10](DEVLOG/DEVLOG4.md#133610-tests-cite-requirements-only-and-no-test-is-set-aside)
-- **A test of a success criterion checks no more than the criterion asks.** Test 322 fails only on a control
+- **A test of a success criterion checks no more than the criterion asks.** Test 329 fails only on a control
   whose middle and corners all lie under filled content, as 2.4.11 says "entirely hidden".
   [2026-12-02 01:30:43](DEVLOG/DEVLOG3.md#013043-accessibility-is-tested)
 - **A test names what it proves:** a requirement as "Req. 54", a rule as "Rule 33". Replaced: a draft as
@@ -656,7 +680,7 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-02 00:14:10](DEVLOG/DEVLOG3.md#001410-drafts-of-requirements-tests-in-a-browser-rules-for-the-database-and-the-code-and-migrations)
   [2026-12-03 13:36:10](DEVLOG/DEVLOG4.md#133610-tests-cite-requirements-only-and-no-test-is-set-aside)
 - **A test of cut text measures the text itself, with "Laajenna kaikki" ticked.** `clipped` in `audit.js`
-  compares the boxes of the text with the box that cuts, and Test 328 ticks the box first: a low block cuts
+  compares the boxes of the text with the box that cuts, and Test 335 ticks the box first: a low block cuts
   its text until then.
   [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
 

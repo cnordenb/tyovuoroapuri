@@ -30,7 +30,7 @@
 </label>
 <label>{{t cleaner.password}}
 <span class="generated" data-length="{{generated.length}}" data-sets="{{generated.sets}}">
-<input type="password" name="password" autocomplete="new-password"
+<input type="password" name="password" autocomplete="new-password" aria-label="{{t cleaner.password}}"
 {{#if adding}}required{{else}}aria-describedby="keep"{{/if}}{{#if wrong.password}} aria-invalid="true"{{/if}}>
 <button type="button">{{t cleaner.generate}}</button>
 </span>

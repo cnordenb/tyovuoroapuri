@@ -119,7 +119,7 @@ export function text(html: string): string {
 }
 
 export function rows(body: string, table: string): string[] {
-  const [, section = ''] = new RegExp('<table\\sid="' + table + '">.*?<tbody>(.*?)</tbody>', 's').exec(body) ?? []
+  const [, section = ''] = new RegExp('<table\\sid="' + table + '"[^>]*>.*?<tbody>(.*?)</tbody>', 's').exec(body) ?? []
   return [...section.matchAll(tableRow)].map(([, row]) => text(row))
 }
 

@@ -43,19 +43,19 @@ apply:" and why.
 - [ ] [1.3.1 Info and Relationships][1.3.1] (A): structure shown on screen, such as headings, lists, tables, labels
       and groups, is also in the markup or otherwise exposed to assistive technology.
       **Partly automated; human verification required.**
-- [ ] [1.3.2 Meaningful Sequence][1.3.2] (A): where order matters to the meaning, assistive technology reads the
+- [x] [1.3.2 Meaningful Sequence][1.3.2] (A): where order matters to the meaning, assistive technology reads the
       content in the right order.
       **Human verification required.**
 - [x] [1.3.3 Sensory Characteristics][1.3.3] (A): instructions do not rely only on shape, colour, size, position,
       orientation or sound, as in "press the round button on the right".
       **Human verification required.**
-- [ ] [1.3.4 Orientation][1.3.4] (AA): content is not locked to portrait or landscape, unless one orientation is
+- [x] [1.3.4 Orientation][1.3.4] (AA): content is not locked to portrait or landscape, unless one orientation is
       essential.
       **Partly automated; human verification required.**
 - [x] [1.3.5 Identify Input Purpose][1.3.5] (AA): fields that ask for the user's own details, such as name, e-mail or
       address, state their purpose in code, as with `autocomplete`.
       **Partly automated; human verification required.**
-- [ ] [1.4.1 Use of Color][1.4.1] (A): colour is never the only way to convey information, show an action, ask for a
+- [x] [1.4.1 Use of Color][1.4.1] (A): colour is never the only way to convey information, show an action, ask for a
       response or tell elements apart.
       **Human verification required.**
 - [x] [1.4.2 Audio Control][1.4.2] (A): audio that plays by itself for more than 3 seconds can be paused or stopped,
@@ -73,7 +73,7 @@ apply:" and why.
 - [x] [1.4.10 Reflow][1.4.10] (AA): at a width of 320 CSS pixels, the same as 400% zoom at 1280, content needs no
       scrolling in two directions and loses nothing; maps, data tables and the like are exempt.
       **Partly automated; human verification required.**
-- [ ] [1.4.11 Non-text Contrast][1.4.11] (AA): the edges and states of controls, focus indicators, and the parts of
+- [x] [1.4.11 Non-text Contrast][1.4.11] (AA): the edges and states of controls, focus indicators, and the parts of
       graphics needed to understand them have a contrast of at least 3:1 with the colours next to them.
       **Human verification required.**
 - [x] [1.4.12 Text Spacing][1.4.12] (AA): nothing is lost or overlaps when line height is set to 1.5 times the font
@@ -108,74 +108,74 @@ apply:" and why.
 - [x] [2.4.1 Bypass Blocks][2.4.1] (A): blocks repeated on several pages, such as the navigation, can be skipped, as
       with a skip link, landmarks or headings.
       **Partly automated; human verification required.**
-- [ ] [2.4.2 Page Titled][2.4.2] (A): every page or screen has a title that says what it is about or for.
+- [x] [2.4.2 Page Titled][2.4.2] (A): every page or screen has a title that says what it is about or for.
       **Partly automated; human verification required.**
-- [ ] [2.4.3 Focus Order][2.4.3] (A): keyboard focus moves through the content in an order that keeps its meaning
+- [x] [2.4.3 Focus Order][2.4.3] (A): keyboard focus moves through the content in an order that keeps its meaning
       and use.
       **Human verification required.**
-- [ ] [2.4.4 Link Purpose (In Context)][2.4.4] (A): what a link does can be told from its text, or from its text and
+- [x] [2.4.4 Link Purpose (In Context)][2.4.4] (A): what a link does can be told from its text, or from its text and
       the sentence, paragraph, list item or table cell around it.
       **Partly automated; human verification required.**
-- [ ] [2.4.5 Multiple Ways][2.4.5] (AA): there is more than one way to find a page, such as a menu, a search and a
+- [x] [2.4.5 Multiple Ways][2.4.5] (AA): there is more than one way to find a page, such as a menu, a search and a
       site map, except for a page that is a step in a process.
       **Human verification required.**
-- [ ] [2.4.6 Headings and Labels][2.4.6] (AA): headings and labels say what their content or control is about or
+- [x] [2.4.6 Headings and Labels][2.4.6] (AA): headings and labels say what their content or control is about or
       for.
       **Human verification required.**
-- [ ] [2.4.7 Focus Visible][2.4.7] (AA): whatever has keyboard focus shows it visibly.
+- [x] [2.4.7 Focus Visible][2.4.7] (AA): whatever has keyboard focus shows it visibly.
       **Human verification required.**
-- [ ] [2.4.11 Focus Not Obscured (Minimum)][2.4.11] (AA): what has keyboard focus is never wholly hidden by the
+- [x] [2.4.11 Focus Not Obscured (Minimum)][2.4.11] (AA): what has keyboard focus is never wholly hidden by the
       project's own content, such as a sticky header, a cookie banner or a dialog that is not modal.
-      **Human verification required.**
-- [ ] [2.5.1 Pointer Gestures][2.5.1] (A): whatever is done with several fingers or along a path, such as a pinch or
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 14:36
+- [x] [2.5.1 Pointer Gestures][2.5.1] (A): whatever is done with several fingers or along a path, such as a pinch or
       a swipe, can also be done with a single tap or click, unless the gesture is essential.
-      **Human verification required.**
-- [ ] [2.5.2 Pointer Cancellation][2.5.2] (A): an action does not run when the pointer is pressed down: it runs on
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 14:37
+- [x] [2.5.2 Pointer Cancellation][2.5.2] (A): an action does not run when the pointer is pressed down: it runs on
       release, and can be cancelled by moving away first, or undone, unless acting on press is essential.
-      **Human verification required.**
-- [ ] [2.5.3 Label in Name][2.5.3] (A): the name that assistive technology gives a control contains the words of its
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 14:38
+- [x] [2.5.3 Label in Name][2.5.3] (A): the name that assistive technology gives a control contains the words of its
       visible label.
-      **Partly automated; human verification required.**
+      **Partly automated; human verification required.** Human verified, signed cnordenb 3.12.2026 16:07
 - [x] [2.5.4 Motion Actuation][2.5.4] (A): whatever is done by moving the device, or by a gesture toward it, can also
       be done with ordinary controls, and the response to motion can be turned off.
       **Human verification required.** Does not apply: nothing is done by moving the device.
-- [ ] [2.5.7 Dragging Movements][2.5.7] (AA): whatever is done by dragging can also be done with a single pointer
+- [x] [2.5.7 Dragging Movements][2.5.7] (AA): whatever is done by dragging can also be done with a single pointer
       without dragging, such as by clicks, unless dragging is essential.
-      **Human verification required.**
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 14:39
 - [ ] [2.5.8 Target Size (Minimum)][2.5.8] (AA): every target for a pointer is at least 24 by 24 CSS pixels, or is
       spaced so that a circle 24 pixels across, centred on it, meets no other target or circle; links within text,
       browser controls, targets with an equivalent that is big enough, and essential sizes are exempt.
-      **Partly automated; human verification required.**
+      **Partly automated; human verification required.** audit FAILED (cnordenb 3.12.2026 14:41) TODO: smallest button (edit on shift in customer page is 24x22)
 
 ## Understandable
 
 - [x] [3.1.1 Language of Page][3.1.1] (A): the language of every page or screen is set in code, as with `lang` on
       `<html>`, and is the language it is written in.
       **Automated.**
-- [ ] [3.1.2 Language of Parts][3.1.2] (AA): every passage or phrase in another language is marked with its language,
+- [x] [3.1.2 Language of Parts][3.1.2] (AA): every passage or phrase in another language is marked with its language,
       except proper names, technical terms and words that have become part of the language around them.
-      **Partly automated; human verification required.**
-- [ ] [3.2.1 On Focus][3.2.1] (A): moving focus to something does not by itself change the context, such as by
+      **Partly automated; human verification required.** Human verified, signed cnordenb 3.12.2026 14:41
+- [x] [3.2.1 On Focus][3.2.1] (A): moving focus to something does not by itself change the context, such as by
       opening a window, submitting a form or moving focus elsewhere.
-      **Human verification required.**
-- [ ] [3.2.2 On Input][3.2.2] (A): changing a setting, such as choosing an option or ticking a box, does not change
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 14:42
+- [x] [3.2.2 On Input][3.2.2] (A): changing a setting, such as choosing an option or ticking a box, does not change
       the context unless the user has been told beforehand that it will.
-      **Human verification required.**
-- [ ] [3.2.3 Consistent Navigation][3.2.3] (AA): navigation repeated on several pages comes in the same order on
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 14:43
+- [x] [3.2.3 Consistent Navigation][3.2.3] (AA): navigation repeated on several pages comes in the same order on
       each, unless the user changes it.
-      **Human verification required.**
-- [ ] [3.2.4 Consistent Identification][3.2.4] (AA): parts with the same function are named and shown the same way
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 14:43
+- [x] [3.2.4 Consistent Identification][3.2.4] (AA): parts with the same function are named and shown the same way
       on every page.
-      **Human verification required.**
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 14:44
 - [x] [3.2.6 Consistent Help][3.2.6] (A): help repeated on several pages, such as contact details, a contact form, a
       chat or a help page, comes in the same place relative to the rest of the page on each.
-      **Human verification required.** Does not apply: no page offers help.
-- [ ] [3.3.1 Error Identification][3.3.1] (A): an input error that is detected is pointed out, with the field named
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 14:45
+- [x] [3.3.1 Error Identification][3.3.1] (A): an input error that is detected is pointed out, with the field named
       and the error described in text.
-      **Human verification required.**
-- [ ] [3.3.2 Labels or Instructions][3.3.2] (A): every field and control that takes input has a label or
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 16:06
+- [x] [3.3.2 Labels or Instructions][3.3.2] (A): every field and control that takes input has a label or
       instructions.
-      **Partly automated; human verification required.**
+      **Partly automated; human verification required.** Human verified, signed cnordenb 3.12.2026 16:05
 - [ ] [3.3.3 Error Suggestion][3.3.3] (AA): when an input error is detected and a correction is known, the correction
       is suggested, unless that would undermine security or purpose.
       **Human verification required.**
@@ -183,10 +183,10 @@ apply:" and why.
       payment, changes or deletes the user's data, or submits test answers can be reversed, is checked for errors
       with a chance to correct them, or is confirmed before it is final.
       **Human verification required.**
-- [ ] [3.3.7 Redundant Entry][3.3.7] (A): what the user has already entered or been given in a process is filled in
+- [x] [3.3.7 Redundant Entry][3.3.7] (A): what the user has already entered or been given in a process is filled in
       or offered for selection, not asked for again, unless entering it again is essential, needed for security, or
       the information is no longer valid.
-      **Human verification required.**
+      **Human verification required.** Human verified, signed cnordenb 3.12.2026 16:05
 - [ ] [3.3.8 Accessible Authentication (Minimum)][3.3.8] (AA): logging in does not depend on a cognitive function
       test, such as recalling a password or solving a puzzle, unless another way is offered, the test can be passed
       with help such as a password manager or pasting, or it only asks to recognise objects or the user's own
@@ -195,9 +195,9 @@ apply:" and why.
 
 ## Robust
 
-- [ ] [4.1.2 Name, Role, Value][4.1.2] (A): every control tells assistive technology its name, role and state, and
+- [x] [4.1.2 Name, Role, Value][4.1.2] (A): every control tells assistive technology its name, role and state, and
       what the user can set can also be set by assistive technology, which is told of every change.
-      **Partly automated; human verification required.**
+      **Partly automated; human verification required.** Human verified, signed cnordenb 3.12.2026 16:12
 - [ ] [4.1.3 Status Messages][4.1.3] (AA): messages of a result, progress or an error that do not take focus are
       still announced by assistive technology, as with `role="status"` or `aria-live`.
       **Human verification required.**

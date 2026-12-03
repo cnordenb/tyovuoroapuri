@@ -430,3 +430,273 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
 - The light theme, the fill of a coming shift and the frames on the fills are as they were at 14:02:54.
 - crapper and mutator were not run: two colours and a probe of the tests changed.
 - The questions of 13:52:51 and of 14:02:54 are still open.
+
+### 14:29:48: a screen reader hears the name of every table, and the label of a field without star or button
+
+#### What changed
+
+- **Why.** Labels and headers were to be made readable by screen readers. What Chrome tells a screen reader,
+  its accessibility tree, was read on 19 pages with their popups shown. Four faults were found: no table had a
+  name; the name of a required field began with the star, as "* Käyttäjätunnus"; two fields took the text of
+  the buttons in their label into their name, "Siivoojia tarvitaan Vähemmän siivoojia Enemmän siivoojia" and
+  "Salasana Luo"; and the header of a week in a month was the bare number. The headings, the headers of the
+  columns and the other labels were found readable as they were.
+- **The star** of a required field has an empty text for screen readers: a second `content` in
+  `public/style.css`, after the plain one, which stays for a browser that does not know the form.
+- **A field with a button in its label,** the number of cleaners in `shiftform.html` and `repeatform.html` and
+  the password in `cleanerform.html`, has an `aria-label` with the text of its label.
+- **Tables.** A grid takes its name from the period above it: `aria-labelledby="period"` in `hourgrid.html`,
+  `monthgrid.html` and `absenceform.html`, and the `id` `period` in `browse.html`. A month of the year has an
+  `aria-label` with its name, and the five lists one with the text of their heading (`overview.html`,
+  `cleaners.html`, `myshifts.html`, and the absences and the weekly recurring shifts of `cleaner.html` and
+  `customer.html`).
+- **The header of a week** in a month starts with the word `schedule.week` as text of the class `unseen`, in
+  `monthgrid.html` and `absenceform.html`.
+- **Tests.** 356, up from 352. New accessibility tests: 339 (every table has a name), 340 (no field is named
+  with the star), 341 (no field is named with the text of a button) and 342 (the header of a week says
+  "Viikko"). The tests of the rules, 339 to 352 before, are 343 to 356. `rows` in `tests/support/harness.ts`
+  finds a table by its `id` whatever attributes follow it.
+- **Checked.** The four tests were written first and seen to fail: on 20 tables, on 26 names with a star, on
+  the two names of the password, and on five weeks. Test 341 at first read the buttons before the popups were
+  shown and missed the stepper; mended, and with the `aria-label` of `shiftform.html` taken out it failed and
+  named the stepper, and the label was put back. The tree was read again: the names are clean. `npm run check`
+  passes. `npm test`: 356 tests, all pass in the second run; in the first, Test 276 failed with "fetch failed:
+  bad port" and passed when run alone. `check-rules.sh` passes. A form was looked at in a picture: the star
+  shows. dryer at 0.8 on `src/`, `public/scripts/` and `tests/`: nothing.
+- **Documents.** `TESTS.md`: Tests 339 to 342, and the numbers of 343 to 356. `MAINTAINER.md`: the star, a
+  field named by its label alone, a name for every table, and three numbers of tests. `AGENTS.md`: Test 345.
+  `DECISIONS.md`.
+
+#### How the request was read
+
+- **"Labels"** was read as the names of the fields of a form as a screen reader hears them, and **"headers"**
+  as the headings and the headers of tables. What was already read well was left alone.
+- **The word of the week** stands before the link in the header and not inside it: Test 45 reads the label of
+  that link as the bare number.
+
+#### Obstacles met, and how they were solved
+
+- **37 tests failed** when the lists had their names: `rows` looked for `<table id="…">` with nothing after the
+  `id`. It now allows other attributes.
+- **A line of `browse.html`** passed 120 characters with the `id` and was broken inside a tag.
+- **"fetch failed: bad port"** came back, in one test of one run, as on 2026-12-03 10:47:39. Its cause was not
+  looked into.
+
+#### Not done
+
+- No screen reader was used: the names are those of Chrome's accessibility tree.
+- The period above a grid and the months of a year are not headings, so they are not found by a jump from
+  heading to heading.
+- The link of a week still reads as the number alone in a list of links.
+- The list of the legend has no name.
+- The parts of a date or a time field read "Day Day" and the like: Chrome names them, not the program.
+- The empty text of the star was tried in Chrome only.
+- crapper and mutator were not run: the change is in views, a style sheet and the tests.
+- The questions of 13:52:51 and of 14:02:54 are still open.
+
+#### Questions
+
+1. **Headings.** Should the period above a grid, as "Viikko 49", and the months of a year be headings?
+   Proposal: yes, as `h2`, and `h3` on the pages of a customer and a cleaner; their look would stay.
+2. **The link of a week.** Should the link itself read "Viikko 49"? Test 45 would then expect that text.
+   Proposal: yes.
+3. **Requirements.** Proposal for `REQUIREMENTS.md`: "Every table will have a name that a screen reader
+   reads." and "The name of a field will be the text of its label." Tests 339 to 341 would cite them.
+4. **The port.** Should the cause of "fetch failed: bad port" be looked for? It has failed one test in two of
+   the runs of this day.
+
+### 14:44:37: a control without words has a tooltip, and the icons beside the menus have names
+
+#### What changed
+
+- **Why.** What shows no words, as the menus of the theme and the language, was to have a tooltip, and a
+  screen reader that reads what is under the pointer was to have something to say wherever the pointer rests.
+- **Tooltips.** Every link, button and `summary` that shows no words has a `title` with the text of its
+  `aria-label`: the two menus of the top bar ("Teema: tumma", "Kieli: suomi"), the closing button of every
+  popup, the two buttons of a stepper, an empty slot of the hours, and the count of a folded row, whose
+  tooltip is the number with the word for shifts. The buttons on a block had a `title` before.
+- **The icons beside the menus** were hidden from screen readers, so nothing was to be read where they are
+  seen. Each is now a picture with a name, `role="img"` and an `aria-label`, and has the same text as `title`.
+- **Tests.** 358, up from 356. New accessibility tests: 343 (no control without words lacks a tooltip, on
+  every page with its popups shown, in a wide window and one 640 px wide) with the probe `wordless` of
+  `tests/support/audit.js`, and 344 (the icons beside the menus are named). The tests of the rules, 343 to 356
+  before, are 345 to 358.
+- **Checked.** Test 343 was written first and seen to fail: on the menus and the closing buttons on every
+  page, and on the counts, the slots and the steppers. Test 344 was seen to fail with no named picture, to
+  pass, to fail with one icon hidden again, and the icon was put back. `npm run check` passes. `npm test`: 358
+  tests, all pass. `check-rules.sh` passes. dryer at 0.8 on `src/`, `public/scripts/` and `tests/`: nothing.
+  What lies under the middle of every control was read on the week, a customer page and the year: only an
+  empty slot lies under a block, as is meant.
+- **"fetch failed: bad port"** came once more, in Test 239 of one run, and its cause was found. The tests
+  listen on port 0, so Windows chooses the port; on the machine of development it chooses from 1024 upwards
+  (`netsh int ipv4 show dynamicport tcp`), and `fetch` of Node.js refuses a list of ports in that range, 6000
+  and 6667 among them. Nothing was changed for it.
+- **Documents.** `TESTS.md`: Tests 343 and 344, and the numbers of 345 to 358. `MAINTAINER.md`: a point on
+  tooltips and on what may be hidden from screen readers, and three numbers of tests. `AGENTS.md`: Test 347.
+  `TERMINOLOGY.md`: tooltip. `DECISIONS.md`.
+
+#### How the request was read
+
+- **"Non-text elements"** was read as every control that shows no words, and the two icons beside the menus.
+- **"Screen reader should work on mouse hover"** was read as: whatever is seen under the pointer is a part
+  that a screen reader knows, with a name. Reading under the pointer is a setting of the screen reader, which
+  a page cannot turn on. A link with words, as "Aikataulu", was such a part before and was not changed.
+- **A tooltip is a `title`,** which the browser shows; no tooltip of the program's own was made.
+
+#### Not done
+
+- No screen reader was used. What Narrator says when the pointer rests on something was not heard.
+- A `title` shows to a pointer only: not on a touch screen, and not to focus from the keyboard.
+- With two icons named, a screen reader that reads the top bar in order says "Teema" and then "Teema: tumma".
+- The hourglass of loading stays hidden from screen readers; the status element says "loading" in its place.
+- The port of the tests was not mended.
+- crapper and mutator were not run: the change is in views, a probe and two tests.
+- The questions of 13:52:51, 14:02:54 and 14:29:48 are still open, but question 4 of 14:29:48, which the
+  finding above answers in part.
+
+#### Questions
+
+1. **Narrator.** Was something heard, or not heard, with Narrator that this change should mend? It is not
+   known whether Narrator read "Aikataulu" under the pointer before this change: no screen reader was run.
+2. **The port.** Should the tests ask for a new port when the one Windows gives is on the list `fetch`
+   refuses? Proposal: yes; the other way is to give the tests a fixed range of ports in `setup.json`.
+3. **Requirement.** Proposal for `REQUIREMENTS.md`: "A control that shows no words will have a tooltip." Test
+   343 would cite it.
+
+### 15:57:01: a guest signs in without a password and changes nothing, and a failed sign-in is told in red
+
+#### What changed
+
+- **Why.** Three things were asked for: no stars and no line about them on the sign-in page; a red text under
+  the button that says that the username or the password was wrong; and a user `testguest` for previews, who
+  signs in without a password, sees all that the supervisor sees and can change nothing.
+- **The sign-in form** has no field marked as required: `required` is gone from both fields of
+  `views/signin.html`, and with it the stars and the line `form.required`. An empty form is answered by the
+  program like a wrong password.
+- **The text of a failed sign-in** was not seen: it stood under the form but outside the box of `main`, which
+  cut it off and put a scroll bar in its place. On the sign-in page `main` no longer cuts
+  (`public/style.css`), and the text is of the colour `--danger`. Its words, `error.signin`, were left: "Väärä
+  käyttäjätunnus tai salasana."
+- **The guest** is the account without a password. `sql/migrations/0003-account-without-password.sql` lets
+  `account.password_hash` be empty and adds the constraint `account_of_cleaner_has_password`. `openApp` in
+  `src/app.ts` makes the account at every start with the statement `account.guest`, which does nothing when
+  the username is taken; the username is `guestUsername` in `config/app.json`. `signIn` in
+  `src/handlers/session.ts` asks no password of such an account.
+- **Who may open a route.** `src/routes.ts` has a fourth kind, `viewer`: the supervisor and the guest. The 12
+  pages of the supervisor are `viewer`; the 18 routes that change something stay `supervisor`. `session.account`
+  gives an account `viewer`, `supervisor` and `guest`, and `refusal` in `src/app.ts` reads them. A change sent
+  by the guest is answered with status 403 and the new text `notice.guest`, in three languages.
+- **The language of the guest** is kept in the cookie of the browser and not on the account, which many share.
+- **The seed** is sown when no account with a password exists, so the guest does not stop the first sowing.
+- **Tests.** 365, up from 358. New: Tests 7 to 11 in `tests/access.test.ts` (the guest opens every page of the
+  supervisor; is refused every change; is told why; sees the language chosen in the browser; leaves no language
+  on the account), and Tests 291 and 292 in `tests/browser/window.test.ts` (the guest signs in through the form
+  with the password empty; the text of a failed sign-in is seen without scrolling). Tests 7 to 285 before are
+  12 to 290, and 286 to 358 are 293 to 365.
+- **Checked.** The seven tests were written first and seen to fail. Test 291 failed again with `required` put
+  back on the password, and Test 292 with the rule of `main` taken out; both were put right again. `npm run
+  check` passes. `npm test`: 365 tests, all pass. `check-rules.sh` passes. dryer at 0.8 on `src/`,
+  `public/scripts/` and `tests/`: nothing. A failed sign-in was looked at in pictures at 1440, 640 and 320 px:
+  the text is under the button, red, and nothing is cut.
+- **Tools.** crapper on `src/app.ts`, `src/routes.ts`, `src/handlers/session.ts` and `src/handlers/outcomes.ts`:
+  no function reaches 10; the highest of the changed ones is `refusal`, 7.0. mutator, with one worker and the
+  tests of access, the top bar, the customer page and the locales: in the changed functions `refusal`,
+  `matching`, `signIn` and `chooseLanguage` every mutant was killed; in `contextOf` two survived, each `??`
+  turned into `||` on a value that is never an empty string, so they act alike and no test can tell them
+  apart. The other survivors lie in functions this change did not touch, which other test files cover. No
+  schema of the tests was left in the database of the tests.
+- **Documents.** `TESTS.md`: the seven tests and the numbers after them. `MAINTAINER.md`: the kinds of routes,
+  the guest, the sign-in form, `main` of the sign-in page, and eight mentions of test numbers, of which
+  "Tests 340 to 342" of the tables was out of date before this change and is now 355 to 357. `AGENTS.md`: Test
+  354. `DECISIONS.md`: the decisions, and Tests 329 and 335. `TERMINOLOGY.md`: guest. `README.md`: the guest.
+
+#### How the request was read
+
+- **"Login without password"** was read as: the username typed and the password left empty. Whatever is typed
+  as password is not looked at for the guest, so the guest is never refused for failed sign-ins.
+- **"Cannot edit anything"** was read as: every change is refused by the program. The buttons and forms are
+  still shown to the guest, as "sees everything" was read to take them in.
+- **"Delete asterisks"** was read with requirements 331 and 332, which ask for a star and its explanation on a
+  form with a field that must be filled in: the fields of the sign-in form no longer must be, so both hold.
+- **"Red error text label under login button"**: the text was there but could not be seen, and was not red.
+- **Where the guest comes from.** Not the seed, which is sown once and is not in the repository, and not a
+  migration, in which the username would be a value written into SQL (Rule 39): the program adds the account at
+  its start, so it comes to a database that is already filled.
+
+#### Not done
+
+- No requirement covers the guest, so Tests 7 to 11 and 291 cite none; proposals are below.
+- The sign-in page does not tell a visitor that `testguest` exists.
+- No test checks the colour of the text of a failed sign-in, or that the sign-in page has no star.
+- At 320 by 256 px the text of a failed sign-in is below the window and is reached by scrolling.
+- The migration was applied to the databases of the tests only. The database of development and the server
+  get it, and the guest, at their next start.
+- The questions of 13:52:51, 14:02:54, 14:29:48 and 14:44:37 are still open.
+
+#### Questions
+
+1. **Buttons and forms.** Should the guest be shown the buttons and forms that change something? Now they are
+   shown and refused when sent. Proposal: hide or disable them for the guest, as a next change.
+2. **The sign-in page.** Should it say that `testguest` signs in without a password, or have a button for it?
+3. **Requirements.** Proposals for `REQUIREMENTS.md`: "The guest will sign in with a username and no password."
+   "The guest will see every page that the supervisor sees." "A change sent by the guest will be refused."
+   "A change refused to the guest will say that the guest can only look." "The language chosen by the guest
+   will be remembered in the browser." "The text of a failed sign-in will be red." Requirement 7, "A user will
+   sign in with a username and a password", does not hold for the guest as it is worded.
+4. **The server.** The guest will exist on the public server after the next update. Is that meant? The data
+   is fabricated; the guest sees the names, phones and e-mails of the fabricated cleaners.
+
+### 16:21:57: tab reaches the item of the navigation that marks where the user is
+
+#### What changed
+
+- **Why.** With Narrator, Tab passed over "Aikataulu" in the side panel and "Tänään" in the bar above the schedule:
+  the item that marks the page or the period shown was text, not a link, and Tab moves only between what can be
+  used. Of three ways offered, making each such item a link marked `aria-current` was chosen.
+- **The items are links.** In `views/layout.html` every item of the side panel is one link, with
+  `aria-current="page"` on the page shown and `aria-current="true"` above a page further in, as before. The same
+  holds for the tabs of the schedule in `views/schedule/schedule.html` and for the choice of the present period in
+  `views/schedule/browse.html`, which carried `aria-current="true"` and now carries `aria-current="page"`. Each
+  link leads to the page it marks. Each item had been two branches, a link and a text; it is now one line.
+- **`public/bar.css`** styles the items by the value of `aria-current`, not by the element: "page" is filled and,
+  in the side panel, framed; "true" is underlined. The frame gives way to the ring of focus, so that focus shows.
+  The pages look as before.
+- **Tests.** 366, up from 365. New: Test 352, in `tests/accessibility/drawn.test.ts`, with the probe `untabbed`
+  of `tests/support/audit.js` and `audit.marked` of `setup.json`: on every page no item of a navigation marked
+  `aria-current` is out of the order of Tab. The period title, which marks today inside the navigation of steps,
+  is left out: it is a title, not an item. Changed: Tests 45, 60 and 89 expect a link where they expected a text.
+  Test 89 now reads only the navigation "Selaa", as the tab of the period also carries `aria-current="page"`.
+  The tests of the rules, 352 to 365 before, are 353 to 366.
+- **Checked.** Tests 45, 60 and 352 were changed or written first and seen to fail on the texts. With "Tänään"
+  made a text again, Test 352 failed and named it on `/` and `/day`; it was made a link again. Tests 288 (the
+  frame), 328 and 329 (focus) pass. `npm run check` passes. `npm test`: 366 tests, all pass. `check-rules.sh`
+  passes. dryer at 0.8 on `src/`, `public/scripts/` and `tests/`: nothing. The day, the customers page and a
+  customer page were looked at in pictures, and the side panel after two presses of Tab: focus is on
+  "Aikataulu", and the pages look as before.
+- **Documents.** `TESTS.md`: Test 352, the purposes and expectations of Tests 60 and 89, and the numbers of 353 to
+  366. `MAINTAINER.md`: "Where the user is", and four mentions of test numbers. `AGENTS.md`: Test 355.
+  `DECISIONS.md`.
+- **Replaced.** That the item of the page itself is not a link, of
+  [2026-11-30 20:53:18](DEVLOG1.md#205318-the-schedule-is-a-grid-customers-have-a-page-of-their-own-and-no-page-scrolls).
+
+#### How the request was read
+
+- **"The narrator skips labels such as Schedule and Today"** was read as: Tab does not stop on the item that marks
+  where the user is. Every such item was changed, in the side panel, the tabs and the choice of the present
+  period, not only the two named.
+
+#### Not done
+
+- Requirement 252, "The item of the navigation of the page shown will not be a link", no longer holds, and
+  `REQUIREMENTS.md` can be changed only by the chief developer. Test 60 no longer cites it, and Test 352 cites
+  no requirement.
+- No screen reader was used: what Narrator says on the links was not heard. Chrome gives them the state "current".
+- A click on the item of the page shown loads that page again.
+- crapper and mutator were not run: no code of `src/` changed.
+- The questions of 13:52:51, 14:02:54, 14:29:48, 14:44:37 and 15:57:01 are still open.
+
+#### Questions
+
+1. **Requirement 252.** Proposal: "252. The item of the navigation of the page shown will be marked as the page
+   shown." Test 60 would cite it again. And for Test 352: "The item of the navigation that marks the page shown
+   will be reached by Tab."

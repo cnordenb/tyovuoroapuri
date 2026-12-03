@@ -275,7 +275,7 @@
 249. A signed-out visitor will be shown no navigation.
 250. The navigation of the supervisor will lead to the schedule, the customers page and the cleaners page.
 251. The navigation of a cleaner will lead to the schedule and to the list of the cleaner's own shifts.
-252. The item of the navigation of the page shown will not be a link.
+252. (RESCINDED)
 253. The item of the navigation of the page shown will have a frame.
 254. On a page further in than a list, the item of the navigation of that list will be marked and stay a link.
 255. The top bar will show the username of the signed-in user.

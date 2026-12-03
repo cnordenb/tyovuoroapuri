@@ -1,5 +1,6 @@
 [![GitHub last commit](https://img.shields.io/github/last-commit/cnordenb/tyovuoroapuri)](#)
 [![language](https://img.shields.io/badge/language-TypeScript-FFFF00)](#)
+[![accessibility](https://img.shields.io/badge/accessibility-WCAG_2.2_AAA-A5FFCA)](https://www.w3.org/TR/WCAG22/)
 [![license](https://img.shields.io/badge/license-MIT-007FFF)](LICENSE)
 [![testing](https://img.shields.io/badge/testing-yes-C3FF00)](documentation/TESTS.md)
 [![maintainable](https://img.shields.io/badge/maintainable-yes-00FF72)](documentation/MAINTAINER.md)
@@ -13,6 +14,21 @@ each cleaner sees their own shifts. A demo prototype that holds fabricated data 
 
 ## Usage
 
+Use the demo login which was provided to you (if you don't have a login you can have read-only access to the entire site with username *testguest* (no password)).
+
+This website contains no real personal information. All person details are fabricated.
+
+Things to try:
+
+- A cleaner has called in sick for tomorrow. Go to the shift they have tomorrow in Työvuoroapuri and assign a different cleaner.
+- A cleaner has requested and gotten vacation approved for a week next month. Go to their page in Työvuoroapuri and register a absence for the last week of next month.
+- A customer has called in and wants a specific shift next week moved up to one day before because they're having a party all day. Go to their page in Työvuoroapuri and reschedule the shift in their schedule.
+- A cleaner reported difficulties reaching a certain area of the home that the customer wants clean but managed a solution. Go to the customer's page in Työvuoroapuri (either via search in customers or via the cleaner's schedule) and add a note of it for future reference.
+- A customer has requested they be assigned two cleaners instead of one. Go to the customer's page in Työvuoroapuri and assign another regular cleaner.
+- You need to get ahold of a cleaner. Find their page in Työvuoroapuri to see their phone number.
+
+## Local setup
+
 Työvuoroapuri needs [Node.js](https://nodejs.org) 22.18 or newer, its one package (`npm ci --ignore-scripts`), a
 [PostgreSQL](https://www.postgresql.org) 17 database at the address `database` of `config/app.json`, and a seed
 file: `seed/demo.json`, the fabricated demo data that fills an empty database. That file holds the usernames and
@@ -20,6 +36,7 @@ passwords of the demo accounts, so it is not in this repository, and the program
 
 To try the program without the demo data, make a seed file of your own from the small one that the tests use. It has
 the same form, with one supervisor, three cleaners and three customers. In the project's folder:
+
 
 ```
 mkdir seed
@@ -36,7 +53,7 @@ The first start makes the tables of the database and fills them from `seed/demo.
 minute with the demo data of 15,100 customers. Then open
 <http://127.0.0.1:8317/työvuoroapuri> in a browser and sign in with a username and password of the seed file: the
 supervisor's is under `supervisors`, each cleaner's under `cleaners`. In the database the passwords are kept only as
-hashes.
+hashes. The username `testguest` signs in with no password: it sees what the supervisor sees and changes nothing.
 
 - **The schedule** is the first page after signing in. It lays the shifts out by time: a day by hour and city,
   a week by hour and day, a month by week and day, each shift under its address. It opens on today and can be

@@ -2,11 +2,7 @@
 <h1>{{t title.schedule}}</h1>
 <nav class="tabs" aria-label="{{t schedule.period}}">
 {{#each tabs}}
-{{#if current}}
-<span aria-current="page">{{t schedule name}}</span>
-{{else}}
-<a href="{{base}}{{route}}">{{t schedule name}}</a>
-{{/if}}
+<a href="{{base}}{{route}}"{{#if current}} aria-current="page"{{/if}}>{{t schedule name}}</a>
 {{/each}}
 </nav>
 </div>

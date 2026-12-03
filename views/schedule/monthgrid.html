@@ -1,5 +1,5 @@
 <div class="scroll">
-<table id="schedule" class="grid weeks">
+<table id="schedule" class="grid weeks" aria-labelledby="period">
 <thead>
 <tr>
 <th scope="col">{{t schedule.week}}</th>
@@ -11,7 +11,7 @@
 <tbody>
 {{#each rows}}
 <tr>
-<th scope="row"><a href="{{base}}/week/{{path}}">{{week}}</a></th>
+<th scope="row"><span class="unseen">{{t schedule.week}} </span><a href="{{base}}/week/{{path}}">{{week}}</a></th>
 {{#each cells}}
 {{#if outside}}
 <td class="outside"></td>

@@ -18,28 +18,14 @@
 <p class="said unseen" role="status" data-loading="{{t loading}}" data-found="{{t list.found}}"></p>
 {{#if account}}
 <nav class="side" aria-label="{{t nav.label}}">
-{{#if here.schedule}}
-<span aria-current="page">{{t title.schedule}}</span>
+<a href="{{base}}/"{{#if here.schedule}} aria-current="page"{{/if}}>{{t title.schedule}}</a>
+{{#if account.viewer}}
+<a href="{{base}}/customers"{{#if here.overview}} aria-current="page"{{else}}{{#if place.customers}}
+ aria-current="true"{{/if}}{{/if}}>{{t nav.overview}}</a>
+<a href="{{base}}/cleaners"{{#if here.cleaners}} aria-current="page"{{else}}{{#if place.cleaners}}
+ aria-current="true"{{/if}}{{/if}}>{{t nav.cleaners}}</a>
 {{else}}
-<a href="{{base}}/">{{t title.schedule}}</a>
-{{/if}}
-{{#if account.supervisor}}
-{{#if here.overview}}
-<span aria-current="page">{{t nav.overview}}</span>
-{{else}}
-<a href="{{base}}/customers"{{#if place.customers}} aria-current="true"{{/if}}>{{t nav.overview}}</a>
-{{/if}}
-{{#if here.cleaners}}
-<span aria-current="page">{{t nav.cleaners}}</span>
-{{else}}
-<a href="{{base}}/cleaners"{{#if place.cleaners}} aria-current="true"{{/if}}>{{t nav.cleaners}}</a>
-{{/if}}
-{{else}}
-{{#if here.myshifts}}
-<span aria-current="page">{{t title.myshifts}}</span>
-{{else}}
-<a href="{{base}}/myshifts">{{t title.myshifts}}</a>
-{{/if}}
+<a href="{{base}}/myshifts"{{#if here.myshifts}} aria-current="page"{{/if}}>{{t title.myshifts}}</a>
 {{/if}}
 </nav>
 {{/if}}
@@ -63,9 +49,10 @@ data-part="second">{{clock.second}}</span>
 {{/if}}
 <div class="choices">
 <div class="choice">
-<span class="icon theme" aria-hidden="true"></span>
+<span class="icon theme" role="img" aria-label="{{t theme.label}}" title="{{t theme.label}}"></span>
 <details class="menu" name="choices">
-<summary aria-label="{{t theme.label}}: {{#each themes}}{{#if current}}{{t theme code}}{{/if}}{{/each}}">
+<summary aria-label="{{t theme.label}}: {{#each themes}}{{#if current}}{{t theme code}}{{/if}}{{/each}}"
+title="{{t theme.label}}: {{#each themes}}{{#if current}}{{t theme code}}{{/if}}{{/each}}">
 {{#each themes}}{{#if current}}<span class="icon {{icon}}"></span>{{/if}}{{/each}}
 </summary>
 <form method="post" action="{{base}}/theme">
@@ -79,9 +66,10 @@ data-part="second">{{clock.second}}</span>
 </details>
 </div>
 <div class="choice">
-<span class="icon globe" aria-hidden="true"></span>
+<span class="icon globe" role="img" aria-label="{{t language.label}}" title="{{t language.label}}"></span>
 <details class="menu" name="choices">
-<summary aria-label="{{t language.label}}: {{#each languages}}{{#if current}}{{name}}{{/if}}{{/each}}">
+<summary aria-label="{{t language.label}}: {{#each languages}}{{#if current}}{{name}}{{/if}}{{/each}}"
+title="{{t language.label}}: {{#each languages}}{{#if current}}{{name}}{{/if}}{{/each}}">
 {{#each languages}}{{#if current}}<img class="flag" src="{{base}}/flags/{{code}}.svg" alt="">{{/if}}{{/each}}
 </summary>
 <form method="post" action="{{base}}/language">
@@ -107,7 +95,8 @@ data-part="second">{{clock.second}}</span>
 <p class="actions">
 <button type="button" commandfor="ending" command="close" autofocus>{{t form.close}}</button>
 </p>
-<button type="button" class="shut" commandfor="ending" command="close" aria-label="{{t form.close}}">×</button>
+<button type="button" class="shut" commandfor="ending" command="close" aria-label="{{t form.close}}"
+title="{{t form.close}}">×</button>
 </dialog>
 {{/if}}
 <span class="loaded" hidden></span>

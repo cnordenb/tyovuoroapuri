@@ -40,6 +40,7 @@
     "/fonts/NunitoSans-Bold.woff": "public/fonts/NunitoSans-Bold.woff"
   },
   "seed": "seed/demo.json",
+  "guestUsername": "testguest",
   "languages": {
     "fi": "Suomi",
     "sv": "Svenska",

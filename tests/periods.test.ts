@@ -32,36 +32,36 @@ async function stepped(client: Client, label: string): Promise<string[]> {
   return names
 }
 
-test(async function test_039_week_without_shifts_shows_the_hours_from_08_to_18(context) {
+test(async function test_044_week_without_shifts_shows_the_hours_from_08_to_18(context) {
   const client = await supervising(context)
   assert.deepEqual(cells((await client.get(quiet)).body, 'hour'), setup.shown.hours)
 })
 
-test(async function test_040_schedule_is_viewed_by_day_week_or_month(context) {
+test(async function test_045_schedule_is_viewed_by_day_week_or_month(context) {
   const client = await supervising(context)
   const current: string[] = []
   for (const period of periods) {
     const [tabs] = parts((await client.get('/' + period)).body, 'nav', 'class="tabs"')
-    current.push(...parts(tabs, 'span', 'aria-current="page"'))
+    current.push(...parts(tabs, 'a', 'aria-current="page"'))
   }
   assert.deepEqual(current, periods.map((period) => fi.schedule[period]))
 })
 
-test(async function test_041_schedule_is_browsed_to_earlier_days_weeks_and_months(context) {
+test(async function test_046_schedule_is_browsed_to_earlier_days_weeks_and_months(context) {
   assert.deepEqual(await stepped(await supervising(context), fi.schedule.earlier), shown.earlier)
 })
 
-test(async function test_042_schedule_is_browsed_to_later_days_weeks_and_months(context) {
+test(async function test_047_schedule_is_browsed_to_later_days_weeks_and_months(context) {
   assert.deepEqual(await stepped(await supervising(context), fi.schedule.later), shown.later)
 })
 
-test(async function test_043_schedule_of_a_day_has_a_column_for_each_city(context) {
+test(async function test_048_schedule_of_a_day_has_a_column_for_each_city(context) {
   const client = await supervising(context)
   const columns = parts((await client.get(tomorrow)).body, 'th', 'class="place"').map(text)
   assert.deepEqual(columns, [second, first].map((customer) => cityOf(customer.address)))
 })
 
-test(async function test_044_schedule_of_a_week_has_a_column_for_each_day(context) {
+test(async function test_049_schedule_of_a_week_has_a_column_for_each_day(context) {
   const client = await supervising(context)
   const [head] = parts((await client.get('/week')).body, 'thead', '')
   const monday = addDays(today, 1 - weekdayOf(today))
@@ -69,31 +69,31 @@ test(async function test_044_schedule_of_a_week_has_a_column_for_each_day(contex
   assert.deepEqual([...head.matchAll(dayLink)].map(([, path]) => path), week)
 })
 
-test(async function test_045_schedule_of_a_month_has_a_row_for_each_week(context) {
+test(async function test_050_schedule_of_a_month_has_a_row_for_each_week(context) {
   const client = await supervising(context)
   const weeks = links((await client.get('/month')).body).filter((link) => link.route.startsWith('/week/'))
   assert.deepEqual(weeks.map((link) => link.label), shown.weeks)
 })
 
-test(async function test_046_shift_on_the_schedule_shows_the_address_of_its_customer(context) {
+test(async function test_051_shift_on_the_schedule_shows_the_address_of_its_customer(context) {
   const client = await supervising(context)
   const street = first.address.slice(0, first.address.lastIndexOf(' '))
   assert.ok(upcoming((await client.get(tomorrow)).body).some((chip) => chip.includes(street)))
 })
 
-test(async function test_047_shift_on_the_schedule_shows_the_city_of_its_customer(context) {
+test(async function test_052_shift_on_the_schedule_shows_the_city_of_its_customer(context) {
   const client = await supervising(context)
   assert.ok(cells((await client.get('/week')).body, 'city').includes(cityOf(first.address)))
 })
 
-test(async function test_048_schedule_marks_the_shift_that_is_ongoing(context) {
+test(async function test_053_schedule_marks_the_shift_that_is_ongoing(context) {
   const client = await supervising(context)
   const { page } = await follow(client, third.name)
   await client.post(actions(page.body, addingShift)[0], dated(inputs.ongoing))
   assert.equal(parts((await client.get('/')).body, 'div', 'class="chip\\songoing').length, 1)
 })
 
-test(async function test_049_period_shown_is_named_above_the_schedule(context) {
+test(async function test_054_period_shown_is_named_above_the_schedule(context) {
   const client = await supervising(context)
   assert.deepEqual(named((await client.get('/week')).body), [shown.period])
 })

@@ -18,6 +18,7 @@ cleaner - an employee which performs the cleaning service for the customer
 assignment - when a cleaner is assigned to a shift with a customer
 supervisor - the manager overseeing and assigning shifts
 account - a username and a password with which a supervisor or a cleaner signs in
+guest - the account without a password, which sees what the supervisor sees and changes nothing
 landing page - the first page an account sees after signing in
 upcoming - of a shift: not yet ended
 ongoing - of a shift: begun and not yet ended
@@ -71,6 +72,7 @@ asset - a file in public/ that a page loads by an address of its own, such as th
 flag - a picture of a country's flag that stands for a language in the menu of languages
 theme - the colours of the pages: light, dark, or auto, which follows the setting of the browser or system
 icon - a small one-coloured picture in public/icons/ that stands for a theme or labels a menu
+tooltip - the text a browser shows while the pointer rests on something, e.g. "Sulje" on the × of a popup
 hourglass - an icon that turns in the middle of the window while a page is loading
 seed - a file of fabricated data that fills an empty database, seed/demo.json
 fixture - the small seed that the tests use, tests/support/fixture.json

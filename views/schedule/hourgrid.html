@@ -1,6 +1,6 @@
 {{#if columns}}
 <div class="scroll">
-<table id="schedule" class="grid hours">
+<table id="schedule" class="grid hours" aria-labelledby="period">
 <thead>
 <tr>
 <th scope="col">{{t shift.time}}</th>
@@ -23,7 +23,8 @@
 {{#each cells}}
 <td class="{{#if today}}today{{/if}}{{#if off}} off{{/if}}">
 {{#if count}}
-<button type="button" class="count{{#if unassigned}} open{{/if}}">{{count}}
+<button type="button" class="count{{#if unassigned}} open{{/if}}"
+title="{{count}} {{#if single}}{{t schedule.shift}}{{else}}{{t schedule.shifts}}{{/if}}">{{count}}
 <span class="unit">{{#if single}}{{t schedule.shift}}{{else}}{{t schedule.shifts}}{{/if}}</span></button>
 <div class="held">
 {{#each shifts}}{{view chip}}{{/each}}
@@ -36,7 +37,8 @@
 <input type="hidden" name="start_time" value="{{hour}}:00">
 <input type="hidden" name="end_time" value="{{next}}:00" data-end>
 <input type="hidden" name="cleaners_needed" value="1">
-<button class="slot" data-lane="{{date}}" aria-label="{{t shift.add}}: {{day date}} {{hour}}:00"></button>
+<button class="slot" data-lane="{{date}}" aria-label="{{t shift.add}}: {{day date}} {{hour}}:00"
+title="{{t shift.add}}: {{day date}} {{hour}}:00"></button>
 </form>
 {{/if}}{{/if}}
 </td>

@@ -19,6 +19,7 @@ const shape = {
   locales: 'text',
   assets: 'map',
   seed: 'text',
+  guestUsername: 'text',
   languages: 'map',
   defaultLanguage: 'text',
   themes: 'map',

@@ -202,6 +202,7 @@
   "notice": {
     "missing": "The page was not found.",
     "forbidden": "You are not allowed to see this page.",
+    "guest": "The guest user can only look: nothing can be changed.",
     "back": "Back to the customer"
   },
   "refused": {

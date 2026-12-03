@@ -202,6 +202,7 @@
   "notice": {
     "missing": "Sivua ei löytynyt.",
     "forbidden": "Sinulla ei ole oikeutta tähän sivuun.",
+    "guest": "Vieraskäyttäjä voi vain katsella: tietoja ei voi muuttaa.",
     "back": "Takaisin asiakkaaseen"
   },
   "refused": {

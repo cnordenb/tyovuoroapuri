@@ -1,5 +1,8 @@
 [account.any]
-SELECT id FROM account LIMIT 1
+SELECT id FROM account WHERE password_hash IS NOT NULL LIMIT 1
+
+[account.guest]
+INSERT INTO account (username, language) VALUES (:username, :language) ON CONFLICT (username) DO NOTHING
 
 [account.byUsername]
 SELECT id, username, password_hash, cleaner_id FROM account WHERE username = :username
@@ -27,7 +30,9 @@ SELECT
   account.username,
   account.language,
   account.cleaner_id,
-  account.cleaner_id IS NULL AS supervisor,
+  account.cleaner_id IS NULL AS viewer,
+  account.cleaner_id IS NULL AND account.password_hash IS NOT NULL AS supervisor,
+  account.password_hash IS NULL AS guest,
   session.csrf,
   session.token_hash,
   session.expires_at

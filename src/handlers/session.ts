@@ -5,7 +5,7 @@ import { get, run, transaction } from '../store.ts'
 import { cookie, status } from '../web.ts'
 import { after } from './outcomes.ts'
 
-type Stored = { id: number; password_hash: string }
+type Stored = { id: number; password_hash: string | null }
 
 const routePattern = /^\/[\w/]*$/
 
@@ -41,11 +41,15 @@ async function opened(app: App, account_id: number): Promise<Outcome> {
   return { go: '/', cookies: [cookie(config, config.sessionCookie, token, config.sessionSeconds)] }
 }
 
+async function matching(app: App, typed: string, hash: string | null): Promise<boolean> {
+  return hash === null || verifyPassword(app.config, typed, hash)
+}
+
 export const signIn: Handler = async ({ app, form }) => {
   const username = field(form, 'username')
   if (await locked(app, username)) return refused('locked', username)
   const found = await get<Stored>(app.store, 'account.byUsername', { username })
-  const right = found && (await verifyPassword(app.config, field(form, 'password'), found.password_hash))
+  const right = found && (await matching(app, field(form, 'password'), found.password_hash))
   return found && right ? opened(app, found.id) : failed(app, username)
 }
 
@@ -69,7 +73,7 @@ export const chooseLanguage: Handler = async ({ app, account, form }) => {
   const { config, store } = app
   const language = field(form, 'language')
   if (!Object.hasOwn(config.languages, language)) return undefined
-  if (account) await run(store, 'account.setLanguage', { id: account.id, language })
+  if (account && !account.guest) await run(store, 'account.setLanguage', { id: account.id, language })
   return remembered(app, form, config.languageCookie, language)
 }
 

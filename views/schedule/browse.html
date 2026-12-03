@@ -1,17 +1,14 @@
 <div class="browse">
 <nav aria-label="{{t schedule.browse}}">
-{{#if away}}
-<a href="{{base}}{{present}}">{{t schedule.current name}}</a>
-{{else}}
-<span aria-current="true">{{t schedule.current name}}</span>
-{{/if}}
+<a href="{{base}}{{present}}"{{#if away}}{{else}} aria-current="page"{{/if}}>{{t schedule.current name}}</a>
 </nav>
 <nav class="steps" aria-label="{{t schedule.steps}}">
 <a href="{{base}}{{earlier}}">{{t schedule.earlier}}</a>
-{{#if period.day}}<p class="period dated"{{#if away}}{{else}} aria-current="date"{{/if}}>{{day shown}}</p>{{/if}}
-{{#if period.week}}<p class="period">{{t schedule.week}} {{week}}</p>{{/if}}
-{{#if period.month}}<p class="period">{{t month month}} {{year}}</p>{{/if}}
-{{#if period.year}}<p class="period">{{year}}</p>{{/if}}
+{{#if period.day}}<p id="period" class="period dated"{{#if away}}{{else}} aria-current="date"{{/if
+}}>{{day shown}}</p>{{/if}}
+{{#if period.week}}<p id="period" class="period">{{t schedule.week}} {{week}}</p>{{/if}}
+{{#if period.month}}<p id="period" class="period">{{t month month}} {{year}}</p>{{/if}}
+{{#if period.year}}<p id="period" class="period">{{year}}</p>{{/if}}
 <a href="{{base}}{{later}}">{{t schedule.later}}</a>
 </nav>
 <ul class="legend">

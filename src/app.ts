@@ -13,7 +13,7 @@ import { plant, toSeed } from './domain/seed.ts'
 import { notice } from './handlers/outcomes.ts'
 import { match, unasked } from './routes.ts'
 import type { Access, Asked } from './routes.ts'
-import { get, openStore } from './store.ts'
+import { get, openStore, run } from './store.ts'
 import type { Store } from './store.ts'
 import { loadLocales, loadViews, renderPage, translate } from './template.ts'
 import type { Locales, Model, Views } from './template.ts'
@@ -25,7 +25,9 @@ type Account = {
   username: string
   language: string
   cleaner_id: number | null
+  viewer: boolean
   supervisor: boolean
+  guest: boolean
   csrf: string
   token_hash: string
   expires_at: Date
@@ -85,6 +87,7 @@ export async function openApp(config: Config, now: () => Date = () => new Date()
   const store = await openStore(config)
   const { date } = momentOf(now(), config.timeZone, config.defaultLanguage)
   if (config.seed) await plant(config, store, toSeed(readJson(config.seed)), date)
+  await run(store, 'account.guest', { username: config.guestUsername, language: config.defaultLanguage })
   const assets = loadAssets(config)
   return {
     config,
@@ -129,10 +132,11 @@ async function contextOf(app: App, request: Request, route: string): Promise<Con
   const [, ...asked] = request.url.split('?')
   const now = app.now()
   const account = await get<Account>(store, 'session.account', { token_hash: digest(token), now })
+  const own = account?.guest ? undefined : account?.language
   return {
     app,
     account,
-    language: chosen(config.languages, config.defaultLanguage, account?.language ?? cookies[config.languageCookie]),
+    language: chosen(config.languages, config.defaultLanguage, own ?? cookies[config.languageCookie]),
     theme: chosen(config.themes, config.defaultTheme, cookies[config.themeCookie]),
     route,
     today: momentOf(now, config.timeZone, config.defaultLanguage),
@@ -147,7 +151,8 @@ function refusal(context: Context, access: Access, method: string): Outcome | un
   const { account, form } = context
   if (access === 'public') return undefined
   if (!account) return { go: '/signin' }
-  if (access === 'supervisor' && !account.supervisor) return notice('forbidden')
+  const allowed = { any: true, viewer: account.viewer, supervisor: account.supervisor }
+  if (!allowed[access]) return notice('forbidden', account.guest ? 'guest' : undefined)
   return method === 'POST' && form.get('csrf') !== account.csrf ? notice('forbidden') : undefined
 }
 

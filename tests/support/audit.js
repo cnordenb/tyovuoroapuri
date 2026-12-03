@@ -67,6 +67,11 @@ function faintness(element, style) {
   return ratio < needed(style) ? [where, ratio.toFixed(2)].join(' ') : ''
 }
 
+function said(control) {
+  const hidden = [...control.querySelectorAll('.unseen')].map((each) => each.innerText).join('')
+  return /[\p{L}\p{N}]{2}/u.test(control.innerText.replace(hidden, ''))
+}
+
 function reached(target) {
   return (target.type === 'checkbox' && target.closest('label')) || target
 }
@@ -213,6 +218,13 @@ Object.assign(globalThis.probes, {
     const page = ground(one('main'))
     const flat = seen(selector).filter((each) => contrast(ground(each), page) < 3)
     return distinct(flat.map((each) => [tagged(each.parentElement), tagged(each)].join(' > ')))
+  },
+  untabbed(selector) {
+    return distinct(seen(selector).filter((each) => each.tabIndex < 0).map(tagged))
+  },
+  wordless() {
+    const drawn = seen('a[href], button, summary').filter((control) => control.checkVisibility())
+    return distinct(drawn.filter((control) => !said(control) && !control.title.trim()).map(tagged))
   },
   spilling() {
     const loose = every('body *').filter((element) => shown(element) && !element.closest('table, dialog'))

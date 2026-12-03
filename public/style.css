@@ -312,6 +312,7 @@ label:has(:required) {
 
 label:has(:required)::before {
   content: "*";
+  content: "*" / "";
 }
 
 label:has(:required) > * {
@@ -349,6 +350,7 @@ body:has(.signin) header {
 body:has(.signin) main {
   grid-area: 2 / 1;
   width: 100%;
+  overflow: visible;
 }
 
 .signin {
@@ -363,6 +365,7 @@ body:has(.signin) main {
 
 .signin [role="alert"] {
   position: absolute;
+  color: var(--danger);
   top: 100%;
   right: 0;
   left: 0;

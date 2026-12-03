@@ -26,20 +26,20 @@ function known(key: string, varies: string): boolean {
   return varies ? keys(primary).some((candidate) => candidate.startsWith(key + '.')) : keys(primary).includes(key)
 }
 
-test(function test_027_second_language_has_every_key_of_the_primary() {
+test(function test_032_second_language_has_every_key_of_the_primary() {
   assert.deepEqual(keys(second), keys(primary))
 })
 
-test(function test_028_third_language_has_every_key_of_the_primary() {
+test(function test_033_third_language_has_every_key_of_the_primary() {
   assert.deepEqual(keys(third), keys(primary))
 })
 
-test(function test_029_every_text_key_of_the_views_is_in_the_primary_language() {
+test(function test_034_every_text_key_of_the_views_is_in_the_primary_language() {
   const wanted = views().flatMap((file) => [...readText(file).matchAll(used)])
   assert.deepEqual(wanted.filter(([, key, varies]) => !known(key, varies)).map(([, key]) => key), [])
 })
 
-test(function test_030_no_view_holds_text_of_its_own() {
+test(function test_035_no_view_holds_text_of_its_own() {
   const bare = (file: string): string => readText(file).replace(placeholder, '').replace(markup, '')
   assert.deepEqual(views().filter((file) => letter.test(bare(file))), [])
 })

@@ -28,27 +28,27 @@ function firstWord(name: string): string {
   return name.split(' ')[0]
 }
 
-test(async function test_115_supervisor_searches_the_overview_of_customers(context) {
+test(async function test_120_supervisor_searches_the_overview_of_customers(context) {
   assert.deepEqual(await listed(context, customers, { search: firstWord(first.name) }), [first.name])
 })
 
-test(async function test_116_supervisor_searches_the_list_of_cleaners(context) {
+test(async function test_121_supervisor_searches_the_list_of_cleaners(context) {
   assert.deepEqual(await listed(context, cleaners, { search: firstWord(bertil.name) }), [bertil.name])
 })
 
-test(async function test_117_supervisor_sorts_the_overview_by_a_column_heading(context) {
+test(async function test_122_supervisor_sorts_the_overview_by_a_column_heading(context) {
   const names = fixture.customers.map((customer) => customer.name)
   assert.deepEqual(await sortedBy(context, customers, fi.sort.name), names.sort())
 })
 
-test(async function test_118_supervisor_sorts_the_cleaners_by_a_column_heading(context) {
+test(async function test_123_supervisor_sorts_the_cleaners_by_a_column_heading(context) {
   assert.deepEqual(await sortedBy(context, cleaners, fi.sort.city), [bertil.name, aino.name, cecilia.name])
 })
 
-test(async function test_119_supervisor_narrows_the_overview_to_one_city(context) {
+test(async function test_124_supervisor_narrows_the_overview_to_one_city(context) {
   assert.deepEqual(await listed(context, customers, { city }), [second.name])
 })
 
-test(async function test_120_supervisor_narrows_the_cleaners_to_one_city(context) {
+test(async function test_125_supervisor_narrows_the_cleaners_to_one_city(context) {
   assert.deepEqual(await listed(context, cleaners, { city }), [aino.name, bertil.name])
 })

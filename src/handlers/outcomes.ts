@@ -13,8 +13,8 @@ export function after(app: App, seconds: number): Date {
   return new Date(app.now().getTime() + seconds * 1000)
 }
 
-export function notice(code: 'missing' | 'forbidden'): Outcome {
-  return { page: 'notice', model: { code }, status: status[code] }
+export function notice(code: 'missing' | 'forbidden', said: string = code): Outcome {
+  return { page: 'notice', model: { code: said }, status: status[code] }
 }
 
 export function formPage(page: string, values: Model, error?: string, extra: Model = {}): Outcome {

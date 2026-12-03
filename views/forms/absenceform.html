@@ -5,7 +5,7 @@
 <section class="week">
 {{view browse}}
 <div class="scroll">
-<table id="days" class="grid weeks pick">
+<table id="days" class="grid weeks pick" aria-labelledby="period">
 <thead>
 <tr>
 <th scope="col">{{t schedule.week}}</th>
@@ -17,7 +17,7 @@
 <tbody>
 {{#each rows}}
 <tr>
-<th scope="row">{{week}}</th>
+<th scope="row"><span class="unseen">{{t schedule.week}} </span>{{week}}</th>
 {{#each cells}}
 {{#if outside}}
 <td class="outside"></td>

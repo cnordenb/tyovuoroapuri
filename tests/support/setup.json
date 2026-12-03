@@ -204,6 +204,11 @@
     "counts": ".count",
     "telling": ".count[aria-expanded]",
     "vacant": ".chip.open",
+    "tables": ["table", "grid"],
+    "pictures": ["image", "img"],
+    "marked": "nav [aria-current]:not(.period)",
+    "star": "*",
+    "month": "/month",
     "fills": ".grid .open, .months .open, .legend .open, .grid .ended, .legend .ended"
   },
   "browser": {
@@ -250,6 +255,10 @@
     "retries": 10,
     "marks": {
       "menu": "details.menu summary",
+      "denied": ".signin [role=alert]",
+      "enter": ".signin button",
+      "signName": "[name=username]",
+      "signPassword": "[name=password]",
       "secondMenu": ".choice:last-child details.menu summary",
       "openMenu": "details.menu[open]",
       "menuForm": "details.menu[open] form",

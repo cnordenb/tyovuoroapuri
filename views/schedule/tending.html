@@ -39,7 +39,8 @@ closedby="any">
 <button type="button" commandfor="swap-{{id}}-{{holder_id}}" command="close">{{t form.cancel}}</button>
 </p>
 <button type="button" class="shut" commandfor="swap-{{id}}-{{holder_id}}" command="close"
-aria-label="{{t form.close}}">×</button>
+aria-label="{{t form.close}}"
+title="{{t form.close}}">×</button>
 </dialog>
 {{/if}}
 </form>
@@ -51,5 +52,6 @@ aria-label="{{t form.close}}">×</button>
 {{view shiftform}}
 <hr>
 {{view sure shift}}
-<button type="button" class="shut" commandfor="shift-{{id}}" command="close" aria-label="{{t form.close}}">×</button>
+<button type="button" class="shut" commandfor="shift-{{id}}" command="close" aria-label="{{t form.close}}"
+title="{{t form.close}}">×</button>
 </dialog>

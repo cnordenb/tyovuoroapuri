@@ -13,9 +13,10 @@ data-fault="{{t error.order}}">
 </label>
 <label>{{t shift.needed}}
 <span class="stepper">
-<input type="number" name="cleaners_needed" value="{{cleaners_needed}}" min="1" required>
-<button type="button" data-step="-1" aria-label="{{t shift.fewer}}">−</button>
-<button type="button" data-step="1" aria-label="{{t shift.more}}">+</button>
+<input type="number" name="cleaners_needed" value="{{cleaners_needed}}" min="1" required
+aria-label="{{t shift.needed}}">
+<button type="button" data-step="-1" aria-label="{{t shift.fewer}}" title="{{t shift.fewer}}">−</button>
+<button type="button" data-step="1" aria-label="{{t shift.more}}" title="{{t shift.more}}">+</button>
 </span>
 </label>
 {{#if oneoff}}

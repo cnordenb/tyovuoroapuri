@@ -202,6 +202,7 @@
   "notice": {
     "missing": "Sidan hittades inte.",
     "forbidden": "Du har inte rätt att se den här sidan.",
+    "guest": "Gästanvändaren kan bara titta: uppgifterna kan inte ändras.",
     "back": "Tillbaka till kunden"
   },
   "refused": {
