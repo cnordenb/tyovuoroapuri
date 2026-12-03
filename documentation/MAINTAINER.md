@@ -840,9 +840,14 @@ Run the tests with `npm test`, and the type check with `npm run check`. You need
 running, and Chrome, Chromium or Edge installed: the tests of `tests/browser/` open the pages in one, without a
 window. They look for it in the usual places (`browser.paths` in `tests/support/setup.json`); if yours is
 elsewhere, give its path in the environment variable `BROWSER`. Without a browser those tests fail and say so.
-All the tests take about a minute. GitHub runs them on every push and pull request, with a PostgreSQL 17 of its
+All the tests take about two minutes on a computer with many cores, and about five when the files run one at a
+time, as on a machine of two cores. GitHub runs them on every push and pull request, with a PostgreSQL 17 of its
 own that `.github/workflows/checks.yml` starts and the Chrome its machines have; a green tick in the
 repository's **Actions** tab means they all passed. That the browser tests pass there has not been seen yet.
+No test waits forever: a command Chrome does not answer within `browser.answer` of `setup.json`, 30 seconds,
+fails with the name of the command, as `Error: Runtime.evaluate`, and `--test-timeout` in `package.json` stops any
+test after two minutes. Node prints the results of the files in the order of `npm test`, so while a file runs
+the log stops at its last test that ended, and the files after it wait.
 
 | File | What its tests check |
 | --- | --- |

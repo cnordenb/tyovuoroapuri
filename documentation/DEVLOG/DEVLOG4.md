@@ -818,3 +818,37 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
    for; it was added so that the user knows where in the list they are, and can be taken out.
 2. **Remembering the choice.** Should the number of rows chosen be kept for the account, as the language is?
    Proposal: no, the address is enough for a demo.
+
+### 17:51:21: no test waits forever for the browser
+
+#### What changed
+
+- **Why.** On GitHub the step "Run the tests" had run for over ten minutes, its log ending at Test 363. Node prints
+  the results of the files in the order of `npm test`, a later file held back until those before it have ended,
+  as a small trial of three files, one of them stalled, showed. So `tests/accessibility/drawn.test.ts` had not
+  ended, and its Test 364, which takes about 5 seconds here, had been running for minutes. The tests before it
+  took about 1.5 times as long on GitHub as here, one file at a time; at that rate the whole suite takes about 7
+  minutes there.
+- **Commands to the browser.** `send` in `tests/support/browser.ts` waited without end for Chrome to answer a
+  command; only the wait for a page to load had a limit. A command not answered within `browser.answer` of
+  `tests/support/setup.json`, 30 seconds, now fails with its name, as `Error: Runtime.evaluate`. It is longer than
+  `browser.patience`, 10 seconds, as the probe `ticks` waits that long inside one command.
+- **Closing the browser.** If Chrome does not answer `Browser.close` after the last test of a file, its process is
+  killed, so that the file still ends.
+- **Every test.** `npm test` runs with `--test-timeout=120000`: a test still running after two minutes fails. The
+  longest test here takes 12 seconds.
+- **Tests.** 380, unchanged.
+- **Checked.** A throwaway test asked `ticks` to wait 60 seconds: it failed after 31 seconds with
+  `Error: Runtime.evaluate`, and its file ended; the test was moved to `deletion/`. All 380 tests passed, in 113
+  seconds, and in 287 seconds with one file at a time, as on a machine of two cores.
+  `check-rules.sh` passes.
+- **Documents.** `MAINTAINER.md`, "Tests": the time the tests take, the limits, and the order of the log.
+  `DECISIONS.md`.
+
+#### Not done
+
+- Why Test 364 stalls on GitHub is not known. It passes here, and Linux was not at hand to run it: the Ubuntu of
+  WSL has no PostgreSQL, and cannot reach the one of Windows. The next run on GitHub will fail within the limits
+  and name the command that was not answered, or pass.
+- The log of the stalled run was not read: the repository is private, and its run cannot be read without the
+  GitHub command line, which is not installed here.

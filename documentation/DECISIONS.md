@@ -702,6 +702,9 @@ an earlier one, the earlier one is named after it, with its own link.
   compares the boxes of the text with the box that cuts, and Test 349 ticks the box first: a low block cuts
   its text until then.
   [2026-12-03 10:47:39](DEVLOG/DEVLOG4.md#104739-what-the-accessibility-audit-found-is-mended)
+- **Every command to the browser has a limit, 30 seconds, and every test one of two minutes,** so that a test
+  that stalls fails with a name instead of holding up the run.
+  [2026-12-03 17:51:21](DEVLOG/DEVLOG4.md#175121-no-test-waits-forever-for-the-browser)
 
 ## Documents
 

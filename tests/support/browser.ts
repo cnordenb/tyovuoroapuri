@@ -77,8 +77,23 @@ async function connect(url: string): Promise<Wire> {
   return {
     send: (method, params = {}, sessionId) => {
       last += 1
-      socket.send(JSON.stringify({ id: last, method, params, sessionId }))
-      return new Promise((resolve, reject) => waiting.set(last, { resolve, reject }))
+      const id = last
+      socket.send(JSON.stringify({ id, method, params, sessionId }))
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          waiting.delete(id)
+          reject(new Error(method))
+        }, browser.answer)
+        const answered = (result: unknown): void => {
+          clearTimeout(timer)
+          resolve(result)
+        }
+        const failed = (error: Error): void => {
+          clearTimeout(timer)
+          reject(error)
+        }
+        waiting.set(id, { resolve: answered, reject: failed })
+      })
     },
     heard: (method, sessionId) => {
       return new Promise((resolve, reject) => {
@@ -118,7 +133,7 @@ after(async () => {
   if (!running) return
   const { wire, child, profile } = await running
   const gone = once(child, 'exit')
-  await wire.send('Browser.close')
+  await wire.send('Browser.close').catch(() => child.kill())
   await gone
   wire.close()
   rmSync(profile, { recursive: true, force: true, maxRetries: browser.retries, retryDelay: browser.step })

@@ -259,6 +259,7 @@
     },
     "clear": "rgba(0, 0, 0, 0)",
     "patience": 10000,
+    "answer": 30000,
     "tries": 60,
     "step": 50,
     "retries": 10,
