@@ -14,9 +14,11 @@ each cleaner sees their own shifts. A demo prototype that holds fabricated data 
 
 ## Usage
 
+https://nordenbrink.fi/työvuoroapuri
+
 Use the demo login which was provided to you (if you don't have a login you can have read-only access to the entire site with username *testguest* (no password)).
 
-This website contains no real personal information. All person details are fabricated.
+The website contains no real personal information. All person details are fabricated.
 
 Things to try:
 
