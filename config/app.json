@@ -1,6 +1,7 @@
 {
   "host": "127.0.0.1",
   "port": 8317,
+  "listeningFormat": "Työvuoroapuri is running at http://%s:%d%s (Ctrl+C stops it)",
   "basePath": "/työvuoroapuri",
   "aliasPaths": ["/tyovuoroapuri"],
   "database": "postgres://postgres@localhost:5433/tyovuoroapuri",

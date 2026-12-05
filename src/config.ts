@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 const shape = {
   host: 'text',
   port: 'number',
+  listeningFormat: 'text',
   basePath: 'text',
   aliasPaths: 'list',
   database: 'text',

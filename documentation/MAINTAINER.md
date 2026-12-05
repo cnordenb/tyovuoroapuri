@@ -73,9 +73,9 @@ PostgreSQL.
    names the missing file.
 7. **Try it by hand.** In `tyovuoroapuri`:
    `DATABASE_URL='postgres:///tyovuoroapuri?host=/var/run/postgresql' node src/main.ts config/app.json`. The first
-   start fills the database and hashes about a hundred passwords, which takes a while on a small computer. It
-   prints nothing and keeps running. From a second SSH session, `curl -i http://127.0.0.1:8317/tyovuoroapuri` answers
-   `308 Permanent Redirect`. Stop it with Ctrl+C. An `ExperimentalWarning` from Node is harmless.
+   start fills the database and hashes about a hundred passwords, which takes a while on a small computer. Then it
+   prints the address it is running at and keeps running. From a second SSH session,
+   `curl -i http://127.0.0.1:8317/tyovuoroapuri` answers `308 Permanent Redirect`. Stop it with Ctrl+C. An `ExperimentalWarning` from Node is harmless.
 8. **Make it a service.** Create `/etc/systemd/system/tyovuoroapuri.service` with `sudo nano`, with your user name and
    the paths of your server. `readlink -f "$(which node)"` gives the path of Node; one under `/run/user/`, as
    with fnm, lasts one login only, so first copy Node to `/usr/local/bin`:
@@ -200,7 +200,7 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | File or folder | What it holds |
 | --- | --- |
 | `src/` | The program, in TypeScript. See the [diagram](#diagram). |
-| `src/main.ts` | Where the program starts: reads the settings file named on the command line and starts listening. When it is told to stop (`SIGTERM`, `SIGINT`), `closeApp` finishes the open requests and closes the database. |
+| `src/main.ts` | Where the program starts: reads the settings file named on the command line, starts listening and prints the address, as `listeningFormat` of `config/app.json` words it. When it is told to stop (`SIGTERM`, `SIGINT`), `closeApp` finishes the open requests and closes the database. |
 | `src/app.ts` | Opens everything (`openApp`) and answers one request (`respond`). |
 | `src/routes.ts` | The list of addresses: which function answers which address, and who may open it. |
 | `src/handlers/` | One function per address: `session.ts` (sign in, sign out, language, theme), `schedule.ts` (the schedule), `customers.ts`, `shifts.ts`, `cleaners.ts`, and `outcomes.ts` with what they share. |
@@ -225,6 +225,7 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | `.claude/settings.json` | Stops Claude Code from committing and from changing `REQUIREMENTS.md`. |
 | `.github/` | What GitHub shows contributors: how to contribute, report a bug or a security hole, the pull request form, and the accessibility checklist. |
 | `.github/workflows/checks.yml` | Tells GitHub to run the checks and the tests on every push and pull request. |
+| `.forgejo/workflows/release.yml` | Tells Forgejo to run the checks and the tests on every push, on the Node.js of the Raspberry Pi, and to copy `master` to `/srv/tyovuoroapuri/` on the Pi and restart the service. Not in use until the steps of setting it up are done. |
 | `.github/scripts/check-rules.sh` | Checks the rules a script can check; see [Tests](#tests). |
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
 

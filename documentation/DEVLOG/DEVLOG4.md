@@ -1,7 +1,7 @@
 # Development log, part 4
 
-Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions made in the log are listed in
-[DECISIONS.md](../DECISIONS.md).
+Part 4 of the development log. It follows [part 3](DEVLOG3.md) and goes on in [part 5](DEVLOG5.md). The decisions
+made in the log are listed in [DECISIONS.md](../DECISIONS.md).
 
 - [2026-12-03](#2026-12-03)
 

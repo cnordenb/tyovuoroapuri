@@ -152,20 +152,59 @@ Työvuoroapuri needs [Node.js](https://nodejs.org) 22.18 or newer, its one packa
 file: `seed/demo.json`, the fabricated demo data that fills an empty database. That file holds the usernames and
 passwords of the demo accounts, so it is not in this repository, and the program does not start without it.
 
-To try the program without the demo data, make a seed file of your own from the small one that the tests use. It has
-the same form, with one supervisor, three cleaners and three customers. In the project's folder:
+The steps below are for Windows, in PowerShell, in the project's folder. They put PostgreSQL in a folder `postgresql`
+beside the project's folder, where it listens on port 5433 of this computer only and asks for no password, as
+`config/app.json` expects. Nothing of that folder is in this repository.
 
+### Once
+
+Install [Node.js](https://nodejs.org) 22.18 or newer. Download the zip of PostgreSQL 17 for Windows from
+<https://www.enterprisedb.com/download-postgresql-binaries> and unpack it beside the project's folder, so that its
+folder `pgsql` becomes `..\postgresql\pgsql`. Then:
+
+```
+npm ci --ignore-scripts
+..\postgresql\pgsql\bin\initdb -D ..\postgresql\data -U postgres -A trust -E UTF8 --locale=C
+Add-Content ..\postgresql\data\postgresql.conf "port = 5433", "listen_addresses = 'localhost'"
+..\postgresql\pgsql\bin\pg_ctl -D ..\postgresql\data -l ..\postgresql\server.log -w start
+..\postgresql\pgsql\bin\createdb -p 5433 -U postgres -T template0 -E UTF8 -l C tyovuoroapuri
+..\postgresql\pgsql\bin\createdb -p 5433 -U postgres -T template0 -E UTF8 -l C tyovuoroapuri_test
+```
+
+The second database, `tyovuoroapuri_test`, is for `npm test` only.
+
+Without the demo data, make a seed file of your own from the small one that the tests use. It has the same form,
+with one supervisor, three cleaners and three customers:
 
 ```
 mkdir seed
 cp tests/support/fixture.json seed/demo.json
 ```
 
-Change the passwords in your copy, as those of the tests' file are public. Then:
+Change the passwords in your copy, as those of the tests' file are public.
+
+### Each time
+
+Start the database, then the program:
 
 ```
+..\postgresql\pgsql\bin\pg_ctl -D ..\postgresql\data -l ..\postgresql\server.log -w -t 600 start
 npm start
 ```
+
+When the program is ready, it prints the address to open:
+`Työvuoroapuri is running at http://127.0.0.1:8317/työvuoroapuri (Ctrl+C stops it)`.
+
+If `npm start` stops with `ECONNREFUSED`, the database is not running. After the computer has shut down with the
+database running, it checks all its files before it opens, which can take minutes; `-t 600` waits up to ten.
+
+Stop the program with Ctrl+C, then stop the database before shutting the computer down:
+
+```
+..\postgresql\pgsql\bin\pg_ctl -D ..\postgresql\data -w stop
+```
+
+### Using it
 
 The first start makes the tables of the database and fills them from `seed/demo.json`, which takes about a
 minute with the demo data of 15,100 customers. Then open

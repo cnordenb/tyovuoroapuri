@@ -94,6 +94,12 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Code and files
 
+- **A push to `master` on Forgejo puts the program on the Pi,** through `.forgejo/workflows/release.yml` on the runner
+  of the development machine, after the checks and the tests pass on the Pi's Node.js; the files are copied to
+  `/srv/tyovuoroapuri/` as the user `portfolio`, as for nordenbrink.fi.
+  [2026-12-04 15:43:47](DEVLOG/DEVLOG5.md#154347-a-release-workflow-for-forgejo-puts-master-on-the-raspberry-pi)
+- **`npm start` prints the address the program runs at,** worded by `listeningFormat` of `config/app.json`.
+  [2026-12-04 10:20:52](DEVLOG/DEVLOG5.md#102052-npm-start-prints-the-address-the-program-is-running-at)
 - **TypeScript on Node.js with one runtime dependency,** the driver `postgres`, and PostgreSQL 17 as the
   database. Pages are built on the server. Replaced: no runtime dependencies, and SQLite through
   `node:sqlite`.
@@ -717,6 +723,10 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Documents
 
+- **The local setup of `README.md` gives exact steps for Windows in PowerShell,** with PostgreSQL 17 unpacked into
+  a folder `postgresql` beside the project's folder, on port 5433, as `config/app.json` expects; it is started
+  with `pg_ctl -t 600`, as the recovery after a crash can take minutes.
+  [2026-12-04 10:11:18](DEVLOG/DEVLOG5.md#101118-the-local-setup-of-readmemd-gives-every-step-to-start-the-database-and-the-program)
 - **Accessibility has one document, `.github/ACCESSIBILITY.md`,** the checklist.
   [2026-12-03 13:40:31](DEVLOG/DEVLOG4.md#134031-four-sections-of-the-log-are-rewritten-and-the-checklist-is-the-one-document-of-accessibility)
 - **A day of the log that takes up over 1000 lines is split at a section** (Rule 22 as amended): the sections
