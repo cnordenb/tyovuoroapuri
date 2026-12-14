@@ -14,9 +14,11 @@ each cleaner sees their own shifts. A demo prototype that holds fabricated data 
 
 ## Usage
 
+https://nordenbrink.fi/työvuoroapuri
+
 Use the demo login which was provided to you (if you don't have a login you can have read-only access to the entire site with username *testguest* (no password)).
 
-This website contains no real personal information. All person details are fabricated.
+The website contains no real personal information. All person details are fabricated.
 
 Things to try:
 
@@ -30,7 +32,7 @@ Things to try:
 ## How it works
 
 
-Demo setup: [available](https://nordenbrink.fi/työvuoroapuri) as a path on my portfolio site nordenbrink.fi. Backend+frontend served from an old Raspberry Pi 3B+ with a 8gb SD card connected to my router. The pi has Linux running nginx and hosts the site with TSL and HTTPS via Cloudflare Tunnel. CI/CD via Forgejo.
+Demo setup: [available](https://nordenbrink.fi/työvuoroapuri) as a path on my portfolio site nordenbrink.fi. Backend+frontend served from an old Raspberry Pi 3B+ with a 8gb SD card connected to my router. The pi has Linux running nginx and hosts the site with TLS and HTTPS via Cloudflare Tunnel. CI/CD via Forgejo.
 
 ### Tech stack
 
