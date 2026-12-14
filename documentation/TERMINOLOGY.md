@@ -80,6 +80,9 @@ seed - a file of fabricated data that fills an empty database, seed/demo.json
 fixture - the small seed that the tests use, tests/support/fixture.json
 migration - a numbered file in sql/migrations/ that changes the tables of the database once
 ledger - the table `migration` of the database, which lists the migrations that the database has had
+SQL statement - a text in SQL that the database runs, kept under a name in a file of sql/, e.g. "customer.remove"
+driver - the package `postgres`, through which the program and the tests send an SQL statement to the database
+built statement - an SQL statement whose text the code put together, instead of reading it whole from a file
 browser test - a test that opens a page in a browser without a window and clicks, drags or measures in it
 probe - a function of tests/support/probes.js or audit.js that a browser test runs in the page to learn about it
 accessibility tree - the role and the name of each part of a page, as a browser tells them to a screen reader

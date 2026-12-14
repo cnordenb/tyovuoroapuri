@@ -11,14 +11,13 @@
   "namespace": {
     "name": "test_%s",
     "bytes": 8,
-    "create": "CREATE SCHEMA %s",
-    "enter": "%s?search_path=%s",
-    "drop": "DROP SCHEMA %s CASCADE"
+    "enter": "%s?search_path=%s"
   },
   "rules": {
     "codeFolders": ["src", "tests", "sql", "views", "public"],
-    "scriptFolders": ["src", "tests"],
+    "scriptFolders": ["src", "tests", ".github/scripts"],
     "scriptExtension": ".ts",
+    "statementFiles": ["tests/support/harness.ts"],
     "functionLines": 60,
     "commentMarks": {
       ".sql": "--",

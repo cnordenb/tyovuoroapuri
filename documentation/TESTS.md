@@ -4444,40 +4444,40 @@ On every page no shown item of a `nav` marked `aria-current`, but the period tit
 ## Test 367
 
 ### File residence:
-`tests/rules.test.ts`, lines 57-62
+`tests/rules.test.ts`, lines 64-69
 
 ### Purpose:
 Enforce that the code has no comments (Rule 10).
 
 ### Assertion expectation:
-No `.ts` file in `src/` or `tests/` has a comment, and no `.sql`, `.html` or `.css` file a comment mark.
+No `.ts` file of `src/`, `tests/` or `.github/scripts/` has a comment, nor a `.sql`, `.html` or `.css` file its mark.
 
 ## Test 368
 
 ### File residence:
-`tests/rules.test.ts`, lines 64-67
+`tests/rules.test.ts`, lines 71-74
 
 ### Purpose:
 Enforce that no function exceeds 60 lines of code (Rule 11).
 
 ### Assertion expectation:
-No function in a `.ts` file of `src/` or `tests/` spans more than 60 lines; the failure names the file.
+No function in a `.ts` file of `src/`, `tests/` or `.github/scripts/` spans over 60 lines; the failure names the file.
 
 ## Test 369
 
 ### File residence:
-`tests/rules.test.ts`, lines 69-71
+`tests/rules.test.ts`, lines 76-78
 
 ### Purpose:
 Enforce that no text, SQL or HTML stands in the code (Rule 31).
 
 ### Assertion expectation:
-No string in a `.ts` file of `src/` or `tests/` holds two words or a letter outside ASCII.
+No string of a `.ts` file holds two words or a letter outside ASCII, but a statement the driver tags in `harness.ts`.
 
 ## Test 370
 
 ### File residence:
-`tests/rules.test.ts`, lines 149-151
+`tests/rules.test.ts`, lines 156-158
 
 ### Purpose:
 Enforce that every table has a primary key (Rule 33).
@@ -4488,7 +4488,7 @@ The catalog of a database made by the migrations lists no table without a primar
 ## Test 371
 
 ### File residence:
-`tests/rules.test.ts`, lines 153-155
+`tests/rules.test.ts`, lines 160-162
 
 ### Purpose:
 Enforce that every foreign key column is the first column of an index (Rule 35).
@@ -4499,7 +4499,7 @@ The catalog lists no foreign key whose column is not the first column of an inde
 ## Test 372
 
 ### File residence:
-`tests/rules.test.ts`, lines 157-159
+`tests/rules.test.ts`, lines 164-166
 
 ### Purpose:
 Enforce that a column has the type made for its value (Rule 37).
@@ -4510,7 +4510,7 @@ No column has a type outside the list; no key is other than `bigint`, no date or
 ## Test 373
 
 ### File residence:
-`tests/rules.test.ts`, lines 161-165
+`tests/rules.test.ts`, lines 168-172
 
 ### Purpose:
 Enforce that a migration is applied once, in order (Rule 38).
@@ -4521,7 +4521,7 @@ After the program is started a second time, the table `migration` lists each fil
 ## Test 374
 
 ### File residence:
-`tests/rules.test.ts`, lines 167-169
+`tests/rules.test.ts`, lines 174-176
 
 ### Purpose:
 Enforce that no query uses a form that Rule 40 forbids (Rule 40).
@@ -4532,7 +4532,7 @@ No file of `sql/queries/` holds `SELECT *`, `.*`, `NOT IN`, `= NULL` or `OFFSET`
 ## Test 375
 
 ### File residence:
-`tests/rules.test.ts`, lines 171-173
+`tests/rules.test.ts`, lines 178-180
 
 ### Purpose:
 Enforce that every wait on the database has a limit (Rule 44).
@@ -4543,7 +4543,7 @@ In a connection of the program none of the three timeouts of PostgreSQL is 0.
 ## Test 376
 
 ### File residence:
-`tests/rules.test.ts`, lines 175-178
+`tests/rules.test.ts`, lines 182-185
 
 ### Purpose:
 Enforce that every dependency is pinned to one exact version (Rule 48).
@@ -4554,18 +4554,18 @@ Every version in `package.json` is three numbers and nothing else.
 ## Test 377
 
 ### File residence:
-`tests/rules.test.ts`, lines 180-182
+`tests/rules.test.ts`, lines 187-189
 
 ### Purpose:
 Enforce that the code does not silence the compiler (Rule 50).
 
 ### Assertion expectation:
-No `.ts` file of `src/` or `tests/` holds `any`, a `!` assertion or an `as` other than `as const`.
+No `.ts` file of `src/`, `tests/` or `.github/scripts/` holds `any`, a `!` assertion or an `as` other than `as const`.
 
 ## Test 378
 
 ### File residence:
-`tests/rules.test.ts`, lines 184-186
+`tests/rules.test.ts`, lines 191-193
 
 ### Purpose:
 Enforce that every promise is awaited, returned or handled (Rule 52).
@@ -4576,21 +4576,21 @@ No statement leaves a promise unawaited and unhandled, and no async function is 
 ## Test 379
 
 ### File residence:
-`tests/rules.test.ts`, lines 188-190
+`tests/rules.test.ts`, lines 195-197
 
 ### Purpose:
 Enforce that only an `Error` is thrown (Rule 53).
 
 ### Assertion expectation:
-Every `throw` in a `.ts` file of `src/` or `tests/` throws a `new` object; the failure names the file.
+Every `throw` in a `.ts` file of `src/`, `tests/` or `.github/scripts/` throws a `new` object; the failure names it.
 
 ## Test 380
 
 ### File residence:
-`tests/rules.test.ts`, lines 192-194
+`tests/rules.test.ts`, lines 199-201
 
 ### Purpose:
 Enforce that no `catch` is empty (Rule 53).
 
 ### Assertion expectation:
-No `catch` in a `.ts` file of `src/` or `tests/` has an empty block; the failure names the file.
+No `catch` in a `.ts` file of `src/`, `tests/` or `.github/scripts/` has an empty block; the failure names the file.

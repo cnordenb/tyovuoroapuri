@@ -62,7 +62,7 @@ const keeper = postgres(config.database, { max: 1, unref_sockets: true, onnotice
 export async function start(test: TestContext): Promise<Client> {
   let now = setup.now
   const name = format(namespace.name, randomBytes(namespace.bytes).toString('hex'))
-  await keeper.unsafe(format(namespace.create, name))
+  await keeper`CREATE SCHEMA ${keeper.identifier(name)}`
   const database = format(namespace.enter, config.database, name)
   const app = await openApp({ ...config, database }, () => new Date(now))
   const server = serve(config, (request) => respond(app, request)).listen(config.port, config.host)
@@ -71,7 +71,7 @@ export async function start(test: TestContext): Promise<Client> {
     const closing = closeApp(app, server)
     server.closeAllConnections()
     await closing
-    await keeper.unsafe(format(namespace.drop, name))
+    await keeper`DROP SCHEMA ${keeper.identifier(name)} CASCADE`
   })
   const listening = server.address()
   const port = typeof listening === 'object' && listening ? listening.port : config.port

@@ -39,6 +39,9 @@ jobs:
       - name: Check the types
         if: always()
         run: npm run check
+      - name: Check that no SQL statement is built from strings
+        if: always()
+        run: node .github/scripts/check-sql.ts
       - name: Run the tests
         if: always()
         env:

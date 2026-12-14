@@ -4,6 +4,7 @@
     "noUncheckedIndexedAccess": false
   },
   "include": [
-    "../tests"
+    "../tests",
+    "../.github/scripts"
   ]
 }

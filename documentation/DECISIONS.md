@@ -12,6 +12,16 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Rules, and how they are read
 
+- **Rule 39 is about what the code and the database put together.** A statement is built when its text is made
+  by the code, or by `EXECUTE` in the database; a constant written in a statement of a file is part of its text.
+  Nothing is exempt. Replaced: the two statements of the tests that make and remove a schema are built with
+  `format` and exempt.
+  [2026-12-14 12:25:53](DEVLOG/DEVLOG5.md#122553-a-script-checks-on-every-push-that-no-sql-statement-is-built-from-strings)
+  [2026-12-14 12:53:11](DEVLOG/DEVLOG5.md#125311-the-schema-of-a-test-is-made-by-a-statement-the-driver-quotes-and-no-statement-is-exempt)
+- **The two statements that make and remove the schema of a test are written in `tests/support/harness.ts`,** as
+  templates that the driver tags, with the name quoted by the driver's `identifier`; Rule 31 as amended allows
+  it there, and Test 369 passes such a template only in the files of `rules.statementFiles`.
+  [2026-12-14 12:53:11](DEVLOG/DEVLOG5.md#125311-the-schema-of-a-test-is-made-by-a-statement-the-driver-quotes-and-no-statement-is-exempt)
 - **Data, by Rule 31,** are the texts a user reads, HTML, SQL, settings, limits, headers and demo data. Paths of
   routes, names of form fields, of SQL statements and of views, HTTP status numbers and regular expressions are code.
   [2026-11-30 13:40:08](DEVLOG/DEVLOG1.md#134008-the-first-version-of-the-demo-runs-and-is-tested)
@@ -94,6 +104,19 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Code and files
 
+- **Rule 39 is checked by a script of its own, `.github/scripts/check-sql.ts`,** not by a test: both workflows
+  run it on every push, after the packages are installed. It finds the calls of the driver by their types,
+  follows each text back to its origin, and trusts two functions, `readText` and `numbered`. Its settings and
+  texts are in `check-sql.json` beside it. It ends with a table of the files that hold statements, their
+  `queries` and `unparameterised`, a last row `total`, and a line that ends in a green OK or a red NOT OK. A template that the driver tags passes, as the
+  driver sends what is put into it as values.
+  [2026-12-14 12:25:53](DEVLOG/DEVLOG5.md#122553-a-script-checks-on-every-push-that-no-sql-statement-is-built-from-strings)
+  [2026-12-14 12:34:01](DEVLOG/DEVLOG5.md#123401-the-check-of-sql-ends-with-a-table-of-the-files-that-hold-statements)
+  [2026-12-14 12:53:11](DEVLOG/DEVLOG5.md#125311-the-schema-of-a-test-is-made-by-a-statement-the-driver-quotes-and-no-statement-is-exempt)
+  [2026-12-14 13:01:25](DEVLOG/DEVLOG5.md#130125-the-check-of-sql-ends-with-a-line-that-says-ok-or-not-ok)
+- **The TypeScript of `.github/scripts/` is checked as the tests are:** by `config/tests.tsconfig.json`, and by
+  Tests 367 to 369 and 377 to 380.
+  [2026-12-14 12:25:53](DEVLOG/DEVLOG5.md#122553-a-script-checks-on-every-push-that-no-sql-statement-is-built-from-strings)
 - **A push to `master` on Forgejo puts the program on the Pi,** through `.forgejo/workflows/release.yml` on the runner
   of the development machine, after the checks and the tests pass on the Pi's Node.js; the files are copied to
   `/srv/tyovuoroapuri/` as the user `portfolio`, as for nordenbrink.fi.

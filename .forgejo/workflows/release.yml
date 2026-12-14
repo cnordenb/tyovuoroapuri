@@ -17,6 +17,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Check the types
         run: npm run check
+      - name: Check that no SQL statement is built from strings
+        run: node .github/scripts/check-sql.ts
       - name: Run the tests
         run: npm test
       - name: Keep only the package the program runs with

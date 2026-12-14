@@ -1,0 +1,26 @@
+{
+  "project": "config/tests.tsconfig.json",
+  "list": ["ls-files", "--cached", "--others", "--exclude-standard"],
+  "scripts": [".ts", ".js", ".mts", ".mjs", ".cts", ".cjs"],
+  "statements": ".sql",
+  "driver": "node_modules/postgres/",
+  "harmless": ["postgres", "end", "describe", "values", "identifier"],
+  "senders": {
+    "unsafe": 0,
+    "begin": 0
+  },
+  "trusted": ["src/config.ts#readText", "src/store.ts#numbered"],
+  "texts": {
+    "built": "the text of a statement is made in the code, not read whole from a file (Rule 39)",
+    "unknown": "a call of the driver that this check does not know; see SQL in MAINTAINER.md (Rule 39)",
+    "dynamic": "a statement is built inside the database, with EXECUTE (Rule 39)",
+    "fail": "FAIL  %s:%s: %s",
+    "file": "file",
+    "queries": "queries",
+    "wrong": "unparameterised",
+    "total": "total",
+    "verdict": "\n%s/%s queries are unparameterised: %s",
+    "good": "\u001b[32mOK\u001b[0m",
+    "bad": "\u001b[31mNOT OK\u001b[0m"
+  }
+}

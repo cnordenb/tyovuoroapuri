@@ -212,7 +212,7 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | `views/` | The HTML of the pages: `layout.html` around every page, `pager.html` below a list, `pages/`, `forms/`, and `schedule/` with the schedule and its parts. |
 | `locales/` | Every text of the pages, one file per language. |
 | `public/` | The assets: `style.css` and `bar.css`, the style sheets of every page and of its top bar; `grid.css`, the style sheet of the pages with a grid; `planner.css`, that of the customer page and the cleaner page; in `scripts/` the seven scripts; in `flags/` one flag per language; in `icons/` the icons of the two menus and of the two buttons of a shift; in `fonts/` the font and its licence, `OFL.txt`. |
-| `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types of the program, `config/tests.tsconfig.json` those of the tests. |
+| `config/app.json` | The settings. `config/tsconfig.json` tells TypeScript how to check the types of the program, `config/tests.tsconfig.json` those of the tests and of `.github/scripts/`. |
 | `seed/demo.json` | Fabricated customers (15,100 homes in and around Helsinki), cleaners, shifts of the year 2026 and accounts for the demo, passwords included. Git leaves it out; copy it by hand to where the program runs. |
 | `tests/` | The tests: in `tests/pages/` those of the pages, in `tests/browser/` those that need a browser, in `tests/accessibility/` those of the success criteria, and in `tests/support/` what they share: `harness.ts`, `browser.ts`, `probes.js` and `audit.js` (see [Tests](#tests)), `fixture.json` (a small seed) and `setup.json` (the tests' settings and inputs). |
 | `package.json`, `package-lock.json` | The commands (`npm start`, `npm test`, `npm run check`), the one package the program uses and the three used while developing. |
@@ -227,6 +227,7 @@ without them. The supervisor's pages change the data; a cleaner's page only read
 | `.github/workflows/checks.yml` | Tells GitHub to run the checks and the tests on every push and pull request. |
 | `.forgejo/workflows/release.yml` | Tells Forgejo to run the checks and the tests on every push, on the Node.js of the Raspberry Pi, and to copy `master` to `/srv/tyovuoroapuri/` on the Pi and restart the service. Not in use until the steps of setting it up are done. |
 | `.github/scripts/check-rules.sh` | Checks the rules a script can check; see [Tests](#tests). |
+| `.github/scripts/check-sql.ts`, `.github/scripts/check-sql.json` | Checks that no SQL statement is built from strings (Rule 39), and the settings and texts of that check; see [SQL](#sql). |
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
 
 ### Diagram
@@ -715,6 +716,49 @@ belong together are run with `inside`, not with `store`; one run with `store` is
 In `src/domain/roster.ts`, `atomic` does the same for a function that also needs the settings. A statement
 that fails ends its transaction, and nothing of it is kept.
 
+No statement is built from strings (Rule 39): the text of a statement is read whole from a file, and its values
+travel beside it. `.github/scripts/check-sql.ts` checks that, and GitHub and Forgejo run it on every push. Run it
+yourself before you commit, from the project's folder, after `npm ci --ignore-scripts`:
+
+```
+node .github/scripts/check-sql.ts
+```
+
+It reads every `.ts`, `.js` and `.sql` file that Git knows. It finds every call of the driver by its type,
+whatever the variable is named, and for each text given to the driver it goes back to where the text came from:
+through a constant to its value, through a parameter to every call of its function, and through a field to every
+place that writes the field. The text passes when every way back ends at a text written whole, such as a line of
+`tests/support/setup.json`, or at one of the two functions named under `trusted` in
+`.github/scripts/check-sql.json`: `readText`, which reads a file, and `numbered`, which writes `$1` for `:name`.
+Those two it does not look into, so read a change of them with care. Anything else fails: a `+`, a template with
+a value in it, a call of any other function. In a `.sql` file it fails on a statement that is built inside the
+database with `EXECUTE`; the `EXECUTE FUNCTION` of a trigger passes. Each `FAIL` names the file and the line:
+
+- **"the text of a statement is made in the code"**: move the statement into a file of `sql/queries/` under a
+  name, write each value as a `:name`, and run it with the functions of `src/store.ts`.
+- **"a call of the driver that this check does not know"**: the code calls the driver in another way than
+  `unsafe`, `begin`, `describe`, `values`, `end`, `identifier`, a tagged template and `postgres` itself. Use
+  the functions of `src/store.ts`. If the call is truly needed, name it in `check-sql.json`: under `harmless`
+  when no text of a statement goes through it, or under `senders` with the place of that text among its
+  arguments, counted from 0.
+
+Two statements are written in the code, in `start` of `tests/support/harness.ts`: those that make and remove
+the schema of a test. The name of a schema cannot be given as a value, so each is a template that the driver
+tags, `` keeper`CREATE SCHEMA ${keeper.identifier(name)}` ``: the driver quotes the name itself, and would send
+any other `${...}` as a value. The check passes such a template and counts it as a query. Rule 31 allows SQL in
+the code in `harness.ts` for this alone, and Test 369 passes only a template that the driver tags, only in the
+files of `rules.statementFiles` in `tests/support/setup.json`.
+
+The check ends with a table: a row for every file that holds statements, with how many it holds under
+`queries` and how many of them are built under `unparameterised`, and the sums in the last row, `total`. A
+file of `sql/queries/` counts its named statements, a migration counts as one, as it is run whole, and a file of
+code or JSON counts each text that reaches the driver from it. After the table comes one line, such as
+"0/82 queries are unparameterised: OK", with OK in green. When the first number is not 0 it ends in NOT OK, in
+red, and the check fails.
+
+A constant written in a statement, such as `'oneoff'` or `LIMIT 1`, is part of its text and passes. The check
+does not follow a text that is handed on in another way than those above, such as `unsafe.call(...)`.
+
 ### PostgreSQL
 
 The program keeps its data in PostgreSQL 17, through the package `postgres`. The setting `database` of
@@ -953,7 +997,7 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 
 ### Rules for changing the code
 
-`RULES.md` has the full list; the tests and `check-rules.sh` check most of it.
+`RULES.md` has the full list; the tests, `check-rules.sh` and `check-sql.ts` check most of it.
 
 - No file over 400 lines of code, no function over 60, and no line over 120 characters.
 - No folder over 7 files, except `documentation/DEVLOG/`; the main folder may hold 8, and holds 8 now.
@@ -973,6 +1017,8 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 - Rule 32: whatever opens must lie above the page, as a popup, a menu or a list does, and move or resize
   nothing. A part that shows only sometimes keeps its place while hidden, with `visibility`, not `display`.
 - No data in the code; see [No data in the code](#no-data-in-the-code).
+- No SQL statement is built from strings (Rule 39): a statement stays whole in its file and its values are given
+  beside it. `node .github/scripts/check-sql.ts` checks it; see [SQL](#sql).
 - Every call of the store is waited for with `await`, and inside a transaction it is given the store of that
   transaction; see [SQL](#sql).
 - TypeScript only of the kind Node.js can run by removing the types: no `enum`, no `namespace`, and imports end

@@ -5,6 +5,7 @@ Part 5 of the development log. It follows [part 4](DEVLOG4.md). The decisions ma
 
 - [2026-12-04](#2026-12-04)
 - [2026-12-05](#2026-12-05)
+- [2026-12-14](#2026-12-14)
 
 ## 2026-12-04
 
@@ -145,3 +146,174 @@ Part 5 of the development log. It follows [part 4](DEVLOG4.md). The decisions ma
 
 - The workflow itself has not run: the repository is not on Forgejo yet, and the Pi's folder and its rule for
   `sudo` are not made.
+
+## 2026-12-14
+
+### 12:25:53: a script checks on every push that no SQL statement is built from strings
+
+#### What changed
+
+- **Why.** Rule 39 was kept by how `src/store.ts` is made, and nothing checked it: no step of
+  `.github/workflows/checks.yml` and no test. A new call of the driver with a text put together in the code
+  would have passed every check.
+- **The check.** `.github/scripts/check-sql.ts` reads every `.ts`, `.js` and `.sql` file that Git knows. With
+  the type checker of TypeScript it finds every call whose declaration lies in the driver, whatever the variable
+  is named: 11 now, in `src/store.ts` and `tests/support/harness.ts`. A call that is not `unsafe`, `begin`,
+  `describe`, `values`, `end` or `postgres` itself fails as not known, a tagged template among them. The text
+  given to `unsafe`, and to `begin` before its function, is followed back to its origin: through a constant to
+  its value, through a parameter to every call of its function, through a destructured name or a field to
+  every object and assignment that writes the field. A way back that ends at a text written whole, such as a
+  line of `tests/support/setup.json`, passes. One that ends at a `+`, a template with a value, a variable that is
+  not a constant, or a call of a function fails, with the file and the line.
+- **Two trusted functions.** `readText` of `src/config.ts`, which reads a file, and `numbered` of `src/store.ts`,
+  which writes `$1` for `:name`, are named under `trusted` in `check-sql.json`; the check does not look into
+  them.
+- **The SQL files.** In each of the 8 files of `sql/` the check fails on `EXECUTE` that is not followed by
+  `FUNCTION` or `PROCEDURE`, as that builds a statement inside the database. It counts the named statements,
+  69 now, and prints the count.
+- **Two exemptions.** `start` in `tests/support/harness.ts` makes and removes the schema of a test with
+  `format(namespace.create, name)` and `format(namespace.drop, name)`. Both are built statements. The name of a
+  schema cannot be a value in PostgreSQL, and the name is 16 hexadecimal digits made by the harness. They are
+  listed under `exempt` in `check-sql.json`, by file and exact text, and each run prints them as `skip`.
+- **Where it runs.** A step of its own after the type check, in `.github/workflows/checks.yml` and in
+  `.forgejo/workflows/release.yml`, where a failure also stops the release. By hand:
+  `node .github/scripts/check-sql.ts`, with the packages installed.
+- **The script as code.** Its texts, names and lists are in `.github/scripts/check-sql.json` (Rule 31).
+  `config/tests.tsconfig.json` now includes `.github/scripts`, so `npm run check` checks its types, and
+  `rules.scriptFolders` of `tests/support/setup.json` names the folder, so Tests 367 to 369 and 377 to 380 hold
+  for it too. It has 161 lines of code, and no function over 20.
+- **Tests.** 380, unchanged in number. The check is a script, as `check-rules.sh` is, and not a test.
+- **Checked.** The check passes on the code as it is. Nine breakages were made one at a time, and each failed
+  with the right file and line, and was undone: a `+` at the call of `unsafe` in `send`; a `+` in the text that
+  Test 370 asks; a `Statement` written outside `numbered`; a text changed through a variable; a tagged template
+  of the driver; `EXECUTE` in `sql/queries/accounts.sql`; a template in `crowded` of
+  `tests/pages/lists.test.ts`; `+=` on the field `text`; a variable that is not a constant. `npm run check`
+  and `check-rules.sh` pass, and `npm test` passed all 380 tests. dryer found no code written twice.
+- **Documents.** `MAINTAINER.md`: the check in the chapter SQL, with what each message asks for; the rows of
+  the two new files and of `config/tests.tsconfig.json`; two lines of the rules for changing the code.
+  `TESTS.md`: the folder in the expectations of Tests 367 to 369, 377, 379 and 380. `TERMINOLOGY.md`: SQL
+  statement, driver, built statement. `AGENTS.md`: the command, and that a change is done when it passes.
+  `DECISIONS.md`.
+
+#### Not done
+
+- Neither workflow has run with the new step; nothing was pushed.
+- No test runs the script (Rule 25), so crapper has no coverage for it and its CRAP scores are not under 10: the
+  highest complexity is 10, of `callers`. mutator was not run on it for the same reason.
+- The check follows a text only in the ways named above. It does not see a text handed to the driver through
+  `unsafe.call(...)` or `Reflect.apply`, nor a function that is passed on as a value and called under another
+  type; and it believes `readText` and `numbered` without reading them.
+- The statements kept in `tests/support/setup.json` pass as texts written whole. Whether they should move to
+  `.sql` files was not looked into.
+
+#### Questions
+
+1. **The two exemptions.** The statements that make and remove the schema of a test are built with `format`, as
+   the name of a schema cannot be a value. Should they stay exempt, or be made in another way, such as with the
+   driver's own quoting of a name, which would put SQL into `harness.ts` against Rule 31? Proposal: they stay
+   exempt.
+2. **Constants in a statement.** Rule 39 says "every value". The statements of `sql/queries/` hold constants
+   such as `'oneoff'`, `'YYYY-MM-DD HH24:MI'` and `LIMIT 1`. The check reads them as part of the text, not as
+   values. Should a constant be a `:name` too? Proposal: no, as nothing that comes from outside can reach it.
+
+### 12:34:01: the check of SQL ends with a table of the files that hold statements
+
+#### What changed
+
+- **The table.** `.github/scripts/check-sql.ts` printed one line with two counts when it passed. It now always
+  ends with a table: a row for every file that holds statements, the columns `queries` and `unparameterised`,
+  and a last row `total`. Now 10 files, 82 queries and 2 unparameterised. The lines `FAIL` and `skip` still
+  come before it, and the check still fails on a built statement that is not exempt.
+- **What is counted.** A file of `sql/queries/` and `sql/ledger.sql` count their named statements. A migration
+  counts as one, as it is run whole. A file of code or JSON counts each text that reaches the driver from it: a
+  text written whole, of which `tests/support/setup.json` has 8, or a built statement.
+- **The exempt statements are counted as unparameterised,** as they are built: `tests/support/harness.ts` shows
+  2 of 2, and the total is 2 while the check passes.
+- **More kinds of script.** `scripts` of `check-sql.json` also names `.mts`, `.mjs`, `.cts` and `.cjs`, so a
+  file of such a kind would be read without a change of the check.
+- **Tests.** 380, unchanged.
+- **Checked.** The check passes and prints the table. With a `+` put into the text that Test 370 asks, it
+  failed, a row of `tests/rules.test.ts` showed 1 of 1 and the total 3; the `+` was taken out. `npm run check`
+  and `check-rules.sh` pass, and the 14 tests of `tests/rules.test.ts` pass.
+- **Documents.** `MAINTAINER.md`: the table, in the chapter SQL. `DECISIONS.md`.
+
+#### Not done
+
+- The whole of `npm test` was not run again; only `tests/rules.test.ts`, as no other test reads what changed.
+- The questions of 12:25:53 are still open.
+
+### 12:53:11: the schema of a test is made by a statement the driver quotes, and no statement is exempt
+
+#### What changed
+
+- **Answers.** Of the questions of 12:25:53, in
+  [a script checks on every push that no SQL statement is built from strings](#122553-a-script-checks-on-every-push-that-no-sql-statement-is-built-from-strings):
+  the two statements do not stay exempt; they are made with the driver's own quoting of a name, and Rule 31
+  was amended to allow that in `harness.ts` (1). Question 2, on constants in a statement, is still open.
+- **Rules.** Rule 31 now ends: "For the scope of ensuring rule 39 compliance, harness.ts has exemption from
+  this rule."
+- **The harness.** `start` in `tests/support/harness.ts` makes and removes the schema of a test with two
+  templates that the driver tags, the name given through the driver's `identifier`, which quotes it. They were
+  built with `format` from `namespace.create` and `namespace.drop` of `tests/support/setup.json`; those two
+  texts were removed from it.
+- **The check.** `.github/scripts/check-sql.ts` passes a template that the driver tags and counts it as a query,
+  as the driver sends what is put into it as values; it failed on one as a call not known. `identifier` is
+  named under `harmless` in `check-sql.json`. A call of the driver inside such a template is still checked by
+  itself. The list `exempt`, the line `skip` and what read them were removed. The table now shows
+  `tests/support/harness.ts` with 2 queries and 0 unparameterised, and a total of 82 and 0.
+- **Test 369.** It passes a text of two words only inside a template with a tag, and only in the files of the
+  new `rules.statementFiles` of `tests/support/setup.json`, which names `tests/support/harness.ts`.
+- **Tests.** 380, unchanged in number. Test 369 changed; the lines of Tests 367 to 380 moved by 8.
+- **Checked.** `npm test` passed all 380 tests, each in a schema made and removed by the new statements.
+  `npm run check`, `check-rules.sh` and the check of SQL pass. Four breakages were made one at a time and
+  undone. A plain text of two words in `harness.ts`: Test 369 failed. A template tagged by the driver in
+  `src/store.ts`: Test 369 failed. `unsafe` with a text joined by `+` inside the template of `start`: the check
+  of SQL failed at line 65 as built. The driver called as a function inside that template: the check failed
+  at line 65 as a call not known.
+- **Replaced.** The two exemptions of
+  [a script checks on every push that no SQL statement is built from strings](#122553-a-script-checks-on-every-push-that-no-sql-statement-is-built-from-strings),
+  and that an exempt statement is counted as unparameterised, of
+  [the check of SQL ends with a table of the files that hold statements](#123401-the-check-of-sql-ends-with-a-table-of-the-files-that-hold-statements).
+- **Documents.** `MAINTAINER.md`: the chapter SQL, where the two statements of the harness replace the line on
+  `skip`. `TESTS.md`: the expectation of Test 369, and the lines of Tests 367 to 380. `DECISIONS.md`.
+
+#### Not done
+
+- Neither workflow has run with the new step; nothing was pushed.
+- Schemas left in `tyovuoroapuri_test` by earlier runs that were cut short were not looked for.
+
+### 13:01:25: the check of SQL ends with a line that says OK or NOT OK
+
+#### What changed
+
+- **The last line.** After its table, `.github/scripts/check-sql.ts` prints "0/82 queries are unparameterised:
+  OK", the two numbers being the sums of the table, with OK in green. When the first number is over 0 the line
+  ends in NOT OK, in red, and the check fails. It replaces the line that counted the failures. The words and the
+  colours are in `texts` of `check-sql.json`; the colours are written as the codes a terminal reads.
+- **Tests.** 380, unchanged.
+- **Checked.** As the code is, the line read 0/82 and OK, and the check passed. With a `+` at the call of
+  `unsafe` in `send` it read 1/83 and NOT OK, and the check failed; the `+` was taken out. The codes of green
+  and red were seen in the output. `npm run check`, `check-rules.sh` and the 14 tests of `tests/rules.test.ts`
+  pass.
+- **Documents.** `MAINTAINER.md`: the line, in the chapter SQL. `DECISIONS.md`.
+
+#### Not done
+
+- The whole of `npm test` was not run again, as no other test reads what changed.
+- The colours were not looked at in the log of GitHub or of Forgejo; neither workflow has run with the step.
+
+### 13:16:19: a blank line stands between the table of the check of SQL and its last line
+
+#### What changed
+
+- **The blank line.** `verdict` in `texts` of `.github/scripts/check-sql.json` now starts with a new line, so
+  the line that ends in OK or NOT OK stands apart from the table.
+- **Tests.** 380, unchanged.
+- **Checked.** The check was run: the blank line is there, the line read 0/82 and OK, and the check passed.
+  Twice before, a new file `src/probe.ts` was made to see what the check finds in a file it has not seen, and
+  moved to `deletion/` afterwards: a call of `unsafe` with a `+`, a tagged template and `reserve()` each failed.
+- **Documents.** None but this log.
+
+#### Not done
+
+- The tests were not run, as only a text of `check-sql.json` changed. `deletion/` holds two probe files.

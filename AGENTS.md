@@ -16,6 +16,7 @@ customers, and each cleaner sees their own shifts. A demo prototype that holds f
 - Run the tests: `npm test`, with the PostgreSQL of development running (`../postgresql/start.cmd`) and Chrome,
   Chromium or Edge installed (or its path in `BROWSER`)
 - Check the rules a script can check: `bash .github/scripts/check-rules.sh` (Git Bash on Windows)
+- Check that no SQL statement is built from strings (Rule 39): `node .github/scripts/check-sql.ts`
 
 ## Read before changing anything
 
@@ -42,7 +43,7 @@ customers, and each cleaner sees their own shifts. A demo prototype that holds f
 3. `MAINTAINER.md` still explains the code and how to maintain it, its first chapter still first (Rules 7 and 8).
 4. `TERMINOLOGY.md` defines every new term (Rule 9).
 5. The development log has a section on the change, and `DECISIONS.md` lists every decision in it (Rules 16 to 23).
-6. `bash .github/scripts/check-rules.sh` passes.
+6. `bash .github/scripts/check-rules.sh` and `node .github/scripts/check-sql.ts` pass.
 
 Then report what was done, how it was checked, and what was not done. "Not done" is never left out to look complete.
 

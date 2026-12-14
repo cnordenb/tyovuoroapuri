@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
-import { dirname, extname, join } from 'node:path'
+import { dirname, extname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
 import pack from '../package.json' with { type: 'json' }
@@ -49,9 +49,16 @@ function longest(file: string): number {
   return Math.max(0, ...spans)
 }
 
+function stated(file: string, node: ts.Node): boolean {
+  const allowed = rules.statementFiles.some((listed) => resolve(listed) === resolve(file))
+  return allowed && ts.findAncestor(node, ts.isTaggedTemplateExpression) !== undefined
+}
+
 function worded(file: string): boolean {
-  const { all } = nodes(file)
-  return all.some((node) => (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) && words.test(node.text))
+  const texted = (node: ts.Node): boolean => {
+    return (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) && words.test(node.text)
+  }
+  return nodes(file).all.some((node) => texted(node) && !stated(file, node))
 }
 
 test(function test_367_no_code_file_holds_a_comment() {
